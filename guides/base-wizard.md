@@ -35,7 +35,7 @@ Good examples are adding a user and onboarding a provider.
 - **There is no check answers page.** The commit runs on check answers. A journey that saves on its last form page is a different shape.
 - **Each page saves as you go.** Edit pages that update a record on every submit do not need a wizard.
 - **The check answers page needs other actions.** An example is removing an item from a list. You can add an action to your controller that writes to `wizard.state_store`, but the base class does not help with it.
-- **The form starts from an existing record.** An edit journey needs the first page filled from the record. There is no hook for this yet. There is a workaround, but it adds code to the controller. See [Routes](#routes) under Limitations and gotchas.
+- **The journey edits an existing record.** Edit journeys are not supported. An edit journey needs routes for one record, answers filled from the record, a commit that updates instead of creates, and a way to save one page without going through every step. Edit support is being added to the dfe-wizard gem separately. Do not build an edit journey on `BaseWizard` until then.
 
 ## The parts
 
@@ -464,42 +464,30 @@ You do not need specs for the graph, routes, cache or controller actions. `spec/
   # GET /users/invitation/wizard/:state_key/:step  users/invitations#show
   ```
 
-- **There are no routes for an existing record.** The concern draws collection routes only. It does not work inside `member`:
+- **The journey can start only from route params, with empty answers.** `new` makes the context from `wizard_context`, which reads route params. Query params are not used, and the first page starts empty. This is a problem for a create journey that starts from a selected record, such as adding a study site from a school that the user found in a search: `/study-sites/new?urn=123456` loses the URN.
+
+  **Workaround:** put the selected record in the path, so that `wizard_context` can read it:
 
   ```ruby
-  resources :users, only: [] do
-    member { concerns :base_wizard, controller: "edit_user_wizards" }
-  end
-  # ArgumentError: can't use new outside resource(s) scope
-  ```
-
-  **Workaround:** put the wizard on a resource with no actions of its own (`only: []`), nested inside the resource. The id of the record is then a route param, so `wizard_context` can include it.
-
-  ```ruby
-  resources :users do
-    resource :edit_details, only: [], path: "edit-details" do
-      concerns :base_wizard, controller: "users/edit_details"
+  resources :schools, only: [], param: :urn do
+    resource :study_site, only: [] do
+      concerns :base_wizard, controller: "study_site_wizards"
     end
   end
-  # GET /users/:user_id/edit-details/new                     new_user_edit_details
-  # GET /users/:user_id/edit-details/wizard/:state_key/:step  wizard_user_edit_details
+  # GET /schools/:school_urn/study_site/new  new_school_study_site
   ```
 
-  To fill the first page from the record, see the next item.
-
-- **The journey can start only from route params, with empty answers.** `new` makes the context from `wizard_context`, which reads route params. Query params are not used, and the first page starts empty.
-
-  **Workaround:** put the selected record in the path, as in the workaround above. To fill the first page, override `new` in your controller, and write the answers before the redirect:
+  To fill the first page from the selected record, override `new` in your controller, and write the answers before the redirect:
 
   ```ruby
   def new
     wizard = wizard_class.start(context: wizard_context)
-    wizard.state_store.write(first_name: user.first_name, last_name: user.last_name, email: user.email)
+    wizard.state_store.write(location_name: school.name, postcode: school.postcode)
     redirect_to wizard.current_step_path
   end
   ```
 
-  Write the attributes as a flat hash. If you write them under the step id, as in `details: { first_name: "Ada" }`, they are not used and no error shows.
+  Write the attributes as a flat hash. If you write them under the step id, as in `details: { location_name: "Oak Academy" }`, they are not used and no error shows.
 
 - **Other actions need routes outside the concern.** An action on check answers, such as removing a school from a list, needs a route of its own.
 
