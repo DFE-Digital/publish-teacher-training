@@ -35,7 +35,7 @@ Good examples are adding a user and onboarding a provider.
 - **There is no check answers page.** The commit runs on check answers. A journey that saves on its last form page is a different shape.
 - **Each page saves as you go.** Edit pages that update a record on every submit do not need a wizard.
 - **The check answers page needs other actions.** An example is removing an item from a list. You can add an action to your controller that writes to `wizard.state_store`, but the base class does not help with it.
-- **The form starts from an existing record.** An edit journey needs the first page filled from the record. There is no hook for this yet.
+- **The form starts from an existing record.** An edit journey needs the first page filled from the record. There is no hook for this yet. There is a workaround, but it adds code to the controller. See [Routes](#routes) under Limitations and gotchas.
 
 ## The parts
 
@@ -426,29 +426,45 @@ You do not need specs for the graph, routes, cache or controller actions. `spec/
 
 ### Routes
 
-- **One wizard for each resource.** The concern always uses the route name `wizard_<resources>` and the path `wizard/:state_key/:step`. A second wizard on the same resource stops the app from booting:
+- **The routes of the concern can collide with other routes.** The concern always draws the same names and paths in the block that you put it in: `new_<resource>` at `new`, and `wizard_<resources>` at `wizard/:state_key/:step`. A collision can stop the app from booting, or it can make a route unreachable with no error:
+
+  - **Two wizards in one block: the app does not boot.** The second wizard needs the same route names:
+
+    ```ruby
+    resources :users, only: [] do
+      concerns :base_wizard, controller: "add_user_wizards"
+      concerns :base_wizard, controller: "invite_user_wizards"
+    end
+    # ArgumentError: Invalid route name, already in use: 'wizard_users'
+    ```
+
+  - **The resource has its own `new` action: that action is unreachable, with no error.** The concern is drawn first, so it takes `/users/new` and the `new_user` name. The `new` route of the resource stays in the route table, but no request can get to it. This can happen when you move an existing form to a wizard and keep the old form behind a feature flag.
+
+    ```ruby
+    resources :users, only: %i[index new create] do
+      concerns :base_wizard, controller: "add_user_wizards"
+    end
+    # GET /users/new  new_user  add_user_wizards#new
+    # GET /users/new            users#new  (not reachable)
+    ```
+
+  - **A more general route comes first: the wizard is unreachable, with no error.** A route earlier in the same block, such as `get ":user_id/:section/:id", on: :collection`, matches `/users/wizard/abc/details` before the concern does.
+
+  **Workaround:** wrap each wizard in a resource block of its own, so that its routes cannot collide. Provider onboarding does this. Draw the concern first in its block.
 
   ```ruby
-  resources :users, only: [] do
-    concerns :base_wizard, controller: "add_user_wizards"
-    concerns :base_wizard, controller: "invite_user_wizards"
+  namespace :users do
+    resource :invitation, only: [] do
+      concerns :base_wizard, controller: "invitations"
+    end
   end
-  # ArgumentError: Invalid route name, already in use: 'wizard_users'
+  resources :users
+  # GET /users/new                                users#new
+  # GET /users/invitation/new                     users/invitations#new
+  # GET /users/invitation/wizard/:state_key/:step  users/invitations#show
   ```
 
-- **The concern replaces the `new` action of the resource, with no error.** The concern is drawn first, so it takes `/users/new` and the `new_user` name. The `new` route of the resource stays in the route table, but no request can get to it:
-
-  ```ruby
-  resources :users, only: %i[index new create] do
-    concerns :base_wizard, controller: "add_user_wizards"
-  end
-  # GET /users/new  new_user  add_user_wizards#new
-  # GET /users/new            users#new  (not reachable)
-  ```
-
-  Remove `new` from the resource, as with `except: %i[new create]` or `only: []`. This is important when you move an existing form to a wizard and keep the old form behind a feature flag.
-
-- **There are no routes for an existing record.** The concern draws collection routes only. It does not work inside `member`, so an edit journey such as `/users/:id/edit/wizard/:state_key/:step` is not possible:
+- **There are no routes for an existing record.** The concern draws collection routes only. It does not work inside `member`:
 
   ```ruby
   resources :users, only: [] do
@@ -457,10 +473,54 @@ You do not need specs for the graph, routes, cache or controller actions. `spec/
   # ArgumentError: can't use new outside resource(s) scope
   ```
 
-- **The journey can start only from route params.** `new` makes the context from `wizard_context`, which reads route params. Query params are not used. A journey that starts from a selected record, such as `/study-sites/new?urn=123456`, cannot fill its first step.
+  **Workaround:** put the wizard on a resource with no actions of its own (`only: []`), nested inside the resource. The id of the record is then a route param, so `wizard_context` can include it.
 
-- **Other actions need routes outside the concern.** An action on check answers, such as removing a school from a list, needs a route of its own beside the concern. Its path helper must include the `state_key` segment.
+  ```ruby
+  resources :users do
+    resource :edit_details, only: [], path: "edit-details" do
+      concerns :base_wizard, controller: "users/edit_details"
+    end
+  end
+  # GET /users/:user_id/edit-details/new                     new_user_edit_details
+  # GET /users/:user_id/edit-details/wizard/:state_key/:step  wizard_user_edit_details
+  ```
+
+  To fill the first page from the record, see the next item.
+
+- **The journey can start only from route params, with empty answers.** `new` makes the context from `wizard_context`, which reads route params. Query params are not used, and the first page starts empty.
+
+  **Workaround:** put the selected record in the path, as in the workaround above. To fill the first page, override `new` in your controller, and write the answers before the redirect:
+
+  ```ruby
+  def new
+    wizard = wizard_class.start(context: wizard_context)
+    wizard.state_store.write(first_name: user.first_name, last_name: user.last_name, email: user.email)
+    redirect_to wizard.current_step_path
+  end
+  ```
+
+  Write the attributes as a flat hash. If you write them under the step id, as in `details: { first_name: "Ada" }`, they are not used and no error shows.
+
+- **Other actions need routes outside the concern.** An action on check answers, such as removing a school from a list, needs a route of its own.
+
+  **Workaround:** draw the route beside the concern, under the same `wizard/:state_key` path, and add the action to your controller. The action reads and writes `wizard.state_store`, and its path helper must include `state_key`.
+
+  ```ruby
+  resources :schools, only: [] do
+    concerns :base_wizard, controller: "add_school_wizards"
+    collection do
+      delete "wizard/:state_key/schools/:urn", to: "add_school_wizards#remove_school", as: :remove_school_wizard
+    end
+  end
+  # DELETE /schools/wizard/:state_key/schools/:urn  remove_school_wizard_schools
+  ```
 
 - **The `state_key` is the only key for the answers.** The key is not related to the user. A person who opens a copied wizard URL, and who passes the checks in the controller, sees the same answers.
 
-- **The order of routes is important.** A more general route earlier in the same block, such as `get ":user_id/:section/:id", on: :collection`, matches `/users/wizard/abc/details` before the concern does. Draw the concern before other routes in the block.
+  **Workaround:** add the user to `wizard_context`. Context values go into the cache key, so a copied URL then opens an empty journey for a different user.
+
+  ```ruby
+  def wizard_context
+    { recruitment_cycle_year: params[:recruitment_cycle_year], user_id: current_user.id }
+  end
+  ```
