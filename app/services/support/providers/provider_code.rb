@@ -24,7 +24,7 @@ module Support
       def valid_codes
         CHARACTERS.repeated_permutation(3).filter_map do |characters|
           code = characters.join
-          code if Support::ProviderForm::PROVIDER_CODE_FORMAT.match?(code)
+          code if Support::AddProviderWizard::Steps::ProviderDetails::PROVIDER_CODE_FORMAT.match?(code)
         end
       end
     end

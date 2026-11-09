@@ -9,16 +9,6 @@ module GotoConfirmationHelper
     goto_confirmation_value(param_form_key:, params:) == "true"
   end
 
-  def back_link_for_onboarding_path(param_form_key:, params:, recruitment_cycle_year:)
-    if goto_confirmation?(param_form_key:, params:)
-      support_recruitment_cycle_providers_onboarding_check_path(recruitment_cycle_year)
-    elsif param_form_key == :support_provider_form
-      support_recruitment_cycle_providers_path(recruitment_cycle_year)
-    elsif param_form_key == :support_provider_contact_form
-      new_support_recruitment_cycle_providers_onboarding_path(recruitment_cycle_year)
-    end
-  end
-
   # Needs ReturnToSupport in the controller (support_return_params etc.).
   def publish_back_link_for_adding_provider_partnership_path(param_form_key:, params:, recruitment_cycle_year:, provider:)
     if goto_confirmation?(param_form_key:, params:)
