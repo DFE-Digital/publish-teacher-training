@@ -150,7 +150,7 @@ flowchart TB
 
 ## Step by step: provider onboarding
 
-This walks through an example wizard, `Support::AddProviderWizard`. This wizard is not in the app. It has two form pages, provider details and contact details, then check answers. When the user confirms, it creates a provider in the recruitment cycle.
+This walks through `Support::AddProviderWizard`. It has two form pages, provider details and contact details, then check answers. When the user confirms, it creates a provider in the recruitment cycle.
 
 ### 1. Write a step class for each page
 
@@ -427,7 +427,9 @@ You do not need specs for the graph, routes, cache or controller actions. `spec/
 
 ## Implemented wizards
 
-No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWizard` in a later change.
+- `Support::AddProviderWizard`: two steps, `provider_details` and `contact_details`. Routes under `/support/:year/providers/onboarding`.
+
+`Support::AddUserWizard` will move to `BaseWizard` in a later change.
 
 ## Limitations and gotchas
 

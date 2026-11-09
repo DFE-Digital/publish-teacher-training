@@ -87,7 +87,7 @@ The largest multi-step flow in the app.
 
 ### BaseWizard journeys
 
-For the wizards that use `BaseWizard`, see "Implemented wizards" in [base-wizard.md](base-wizard.md). No wizard uses it yet.
+For the wizards that use `BaseWizard`, see "Implemented wizards" in [base-wizard.md](base-wizard.md).
 
 ## Course edit pages
 
@@ -114,17 +114,6 @@ Single-page form (edit/update) for GCSE requirements. Not multi-step, but could 
 
 - **Controller:** `app/controllers/publish/courses/gcse_requirements_controller.rb`
 - **Form:** `app/forms/publish/gcse_requirements_form.rb`
-
-### Provider onboarding (Support)
-
-3-step flow for support users to onboard a new provider.
-
-- **Controllers:**
-  - `app/controllers/support/providers/onboardings_controller.rb` - provider details
-  - `app/controllers/support/providers/onboarding/contacts_controller.rb` - contact details
-  - `app/controllers/support/providers/onboarding/checks_controller.rb` - check and confirm
-- **Forms:** `app/forms/support/provider_form.rb`, `app/forms/support/provider_contact_form.rb`
-- **Pattern:** Uses session stashing between steps
 
 ### Provider onboarding (Public)
 
