@@ -11,8 +11,8 @@ en:
           view_ticket: "View ticket #%{number}"
           zendesk_ticket: Zendesk ticket
           admin: Admin
-          no_changes: No changes have been recorded for this provider.
           no_results: No changes match ‘%{search}’.
+          no_changes_html: <p class="govuk-body"> No changes have been made yet this recruitment cycle. </p> <p class="govuk-body"> When a support agent makes a change, or the provider updates the status of a course, this will appear here. </p>
           system_user: System
           deleted_user: Deleted user
         zendesk_tickets:
