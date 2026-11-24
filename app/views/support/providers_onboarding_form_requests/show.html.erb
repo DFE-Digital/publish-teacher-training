@@ -9,7 +9,12 @@
   <%= f.govuk_error_summary link_base_errors_to: :onboard_provider %>
 
   <span class="govuk-caption-l"><%= t(".caption") %></span>
-  <h1 class="govuk-heading-l"><%= t(".provider_details", form_name: @onboarding_request.form_name) %></h1>
+  <h1 class="govuk-heading-l"><%= t(".provider_details", form_name: @onboarding_request.form_name) %>
+    <%= govuk_tag(
+    text: @onboarding_request.status.titleize,
+    colour: status_colour(@onboarding_request.status),
+  ) %>
+  </h1>
 
   <!-- Onboarding Details -->
   <%= govuk_summary_list do |summary_list| %>
