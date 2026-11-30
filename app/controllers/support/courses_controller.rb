@@ -13,6 +13,10 @@ module Support
       redirect_to support_recruitment_cycle_providers_path
     end
 
+    def show
+      course
+    end
+
     def edit
       @edit_course_form = Support::EditCourseForm.new(course)
     end
@@ -22,7 +26,7 @@ module Support
       @edit_course_form.assign_attributes(update_course_params)
 
       if @edit_course_form.save
-        redirect_to support_recruitment_cycle_provider_courses_path(provider.recruitment_cycle_year, provider), flash: { success: t("support.flash.updated", resource: "Course") }
+        redirect_to support_recruitment_cycle_provider_course_path(provider.recruitment_cycle_year, provider, course), flash: { success: t("support.flash.updated", resource: "Course") }
       else
         render :edit
       end

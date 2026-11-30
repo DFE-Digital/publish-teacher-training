@@ -3,9 +3,10 @@
 <% content_for :before_content do %>
   <%= govuk_back_link(
       text: "Back",
-      href: support_recruitment_cycle_provider_courses_path(
+      href: support_recruitment_cycle_provider_course_path(
         @provider.recruitment_cycle.year,
         @provider,
+        @course,
       ),
     ) %>
 <% end %>
@@ -69,6 +70,6 @@
   <% end %>
 
     <p class="govuk-body">
-      <%= govuk_link_to(t("cancel"), support_recruitment_cycle_provider_courses_path) %>
+      <%= govuk_link_to(t("cancel"), support_recruitment_cycle_provider_course_path(@provider.recruitment_cycle_year, @provider, @course)) %>
     </p>
   </div>

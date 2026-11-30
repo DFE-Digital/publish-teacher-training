@@ -72,10 +72,23 @@ RSpec.describe "Support::CoursesController#index", travel: mid_cycle do
     get_courses(provider)
 
     expect(response.body).to include("2 courses")
-    expect(headers).to eq(["Course", "Course information", "Status", ""])
+    expect(headers).to eq(["Course", "Course information", "Status", "View in Publish"])
 
     primary = response.parsed_body.css(".course-row").find { |row| row.text.include?("Primary") }
     expect(primary.at_css(".name a")[:class]).to include("govuk-!-font-weight-bold")
+    expect(primary.at_css(".name a")[:href]).to eq(
+      support_recruitment_cycle_provider_course_path(provider.recruitment_cycle_year, provider, provider.courses.find_by!(name: "Primary")),
+    )
+    expect(primary.at_css(".view-in-publish a").text.strip).to eq("View course")
+    expect(primary.at_css(".view-in-publish a")[:href]).to eq(
+      publish_provider_recruitment_cycle_course_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider.courses.find_by!(name: "Primary").course_code,
+        anchor: "description",
+      ),
+    )
+    expect(primary.at_css(".change")).to be_nil
     expect(primary.at_css(".govuk-hint").text.strip).to eq("Ages 5 to 11")
     expect(primary.at_css(".course-information").text).to include("Fee-paying", "QTS with PGCE", "Full time", "September #{cycle_year}")
     expect(primary.at_css(".course-information span")[:class]).to include("govuk-!-margin-bottom-0")
@@ -130,7 +143,7 @@ RSpec.describe "Support::CoursesController#index", travel: mid_cycle do
 
     get_courses(provider)
 
-    expect(headers).to eq(["Course", "Accredited provider", "Status", ""])
+    expect(headers).to eq(["Course", "Accredited provider", "Status", "View in Publish"])
     accredited_provider_header = response.parsed_body.css("th").find { |header| header.text.strip == "Accredited provider" }
     expect(accredited_provider_header[:class]).to include("govuk-!-width-one-quarter")
     expect(response.body).to include("University of Chester")
@@ -151,7 +164,7 @@ RSpec.describe "Support::CoursesController#index", travel: mid_cycle do
 
     get_courses(provider)
 
-    expect(headers).to eq(["Course", "Accredited provider", "Course information", "Status", ""])
+    expect(headers).to eq(["Course", "Accredited provider", "Course information", "Status", "View in Publish"])
 
     biology = response.parsed_body.css(".course-row").find { |row| row.text.include?("Biology") }
     information = biology.at_css(".course-information").text

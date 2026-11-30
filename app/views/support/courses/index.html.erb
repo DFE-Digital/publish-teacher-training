@@ -29,7 +29,7 @@
         <% row.with_cell text: t(".course_information") %>
       <% end %>
       <% row.with_cell text: t(".status") %>
-      <% row.with_cell %>
+      <% row.with_cell text: t(".view_in_publish") %>
     <% end %>
   <% end %>
 
@@ -40,7 +40,7 @@
         <% row.with_cell classes: %w[name] do %>
           <%= govuk_link_to(
                 course.name_and_code,
-                publish_provider_recruitment_cycle_course_url(@provider.provider_code, @provider.recruitment_cycle_year, course.course_code),
+                support_recruitment_cycle_provider_course_path(@provider.recruitment_cycle_year, @provider, course),
                 class: "govuk-!-font-weight-bold",
               ) %>
           <% if course.primary_course? && course.age_range_in_years.present? %>
@@ -66,7 +66,17 @@
 
         <% row.with_cell text: decorated.status_tag, classes: %w[status] %>
 
-        <% row.with_cell text: govuk_link_to("Change", edit_support_recruitment_cycle_provider_course_url(@provider.recruitment_cycle_year, @provider, course)), classes: %w[change] %>
+        <% row.with_cell classes: %w[view-in-publish] do %>
+          <%= govuk_link_to(
+                t(".view_course"),
+                publish_provider_recruitment_cycle_course_path(
+                  @provider.provider_code,
+                  @provider.recruitment_cycle_year,
+                  course.course_code,
+                  anchor: "description",
+                ),
+              ) %>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

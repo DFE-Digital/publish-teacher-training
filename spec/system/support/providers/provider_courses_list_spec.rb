@@ -38,6 +38,6 @@ RSpec.describe "View provider courses" do
 
     expect(support_provider_courses_index_page.courses_row.first.name).to have_text(course.name)
     expect(support_provider_courses_index_page.courses_row.first.name).to have_text(course.course_code)
-    expect(support_provider_courses_index_page.courses_row.first.change_link).to have_text("Change")
+    expect(support_provider_courses_index_page.courses_row.first.view_in_publish).to have_text("View course")
   end
 end
