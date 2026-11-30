@@ -169,12 +169,11 @@ private
   def and_i_cannot_edit_the_provider_code
     expect(page).to have_no_field("Provider code")
     expect(page).to have_content(@original_provider_code)
-    expect(page).to have_content("You cannot change the provider code because this provider has had a published course. Courses are sent to Apply when they are published and remain available there after they are withdrawn.")
+    expect(page).to have_content("This provider code cannot be changed because the provider has published a course.")
   end
 
   def and_i_see_the_provider_code_hint
-    expect(page).to have_content("Provider code must be exactly 3 characters with at least one number. All letters must be in upper case.")
-    expect(page).to have_content("We’ll check that the provider code is valid and is not already in use on Publish for this recruitment cycle.")
+    expect(page).to have_content("You can only change the provider code before the provider publishes their first course.")
   end
 
   def when_i_enter_a_provider_code(provider_code)
