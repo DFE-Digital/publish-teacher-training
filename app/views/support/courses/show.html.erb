@@ -1,0 +1,59 @@
+<%= render PageTitle.new(title: "support.providers.courses.show") %>
+
+<%= content_for(:breadcrumbs) do %>
+  <%= render GovukComponent::BackLinkComponent.new(
+    text: "Back",
+    href: support_recruitment_cycle_provider_courses_path(@provider.recruitment_cycle_year, @provider),
+  ) %>
+<% end %>
+
+<p class="govuk-caption-l"><%= @provider.name_and_code %></p>
+<h1 class="govuk-heading-l">
+  <%= @course.name_and_code %>
+  <%= @course.decorate.status_tag %>
+</h1>
+
+<%= govuk_summary_list do |summary_list| %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key { t(".course_name") } %>
+    <% row.with_value { @course.name } %>
+    <% row.with_action(text: t(".change"), href: edit_support_recruitment_cycle_provider_course_path, visually_hidden_text: t(".course_name")) %>
+  <% end %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key { t(".course_code") } %>
+    <% row.with_value { @course.course_code } %>
+    <% row.with_action(text: t(".change"), href: edit_support_recruitment_cycle_provider_course_path, visually_hidden_text: t(".course_code")) %>
+  <% end %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key { t(".accredited_provider") } %>
+    <% row.with_value { @course.accrediting_provider&.provider_name } %>
+    <% row.with_action(text: t(".change"), href: edit_support_recruitment_cycle_provider_course_path, visually_hidden_text: t(".accredited_provider")) %>
+  <% end %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key { t(".send") } %>
+    <% row.with_value { @course.is_send? ? t(".yes") : t(".no") } %>
+    <% row.with_action(text: t(".change"), href: edit_support_recruitment_cycle_provider_course_path, visually_hidden_text: t(".send")) %>
+  <% end %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key { t(".publish_without_schools") } %>
+    <% row.with_value { @course.publish_without_schools_allowed? ? t(".yes") : t(".no") } %>
+    <% row.with_action(text: t(".change"), href: edit_support_recruitment_cycle_provider_course_path, visually_hidden_text: t(".publish_without_schools")) %>
+  <% end %>
+  <% summary_list.with_row do |row| %>
+    <% row.with_key { t(".start_date") } %>
+    <% row.with_value { @course.start_date&.strftime("%B %Y") } %>
+    <% row.with_action(text: t(".change"), href: edit_support_recruitment_cycle_provider_course_path, visually_hidden_text: t(".start_date")) %>
+  <% end %>
+<% end %>
+
+<p class="govuk-body">
+  <%= govuk_link_to(
+        t(".view_course_in_publish"),
+        publish_provider_recruitment_cycle_course_path(
+          @provider.provider_code,
+          @course.recruitment_cycle_year,
+          @course.course_code,
+          anchor: "description",
+        ),
+      ) %>
+</p>

@@ -20,7 +20,7 @@ RSpec.describe "Edit provider course details", travel: mid_cycle do
       and_i_change_the_ratifying_provider
       and_i_select_the_send_checkbox
       and_i_click_the_continue_button
-      then_i_am_redirected_back_to_the_support_provider_courses_index_page
+      then_i_am_redirected_back_to_the_course_show_page
       and_the_course_name_code_and_ratifying_provider_are_updated
       and_the_applications_open_date_is_unchanged
       when_i_return_to_the_edit_page
@@ -95,7 +95,8 @@ private
   end
 
   def and_click_on_the_first_course_change_link
-    support_provider_courses_index_page.courses_row.first.change_link.click
+    support_provider_courses_index_page.courses_row.first.name_link.click
+    click_on "Change", match: :first
   end
 
   def then_i_am_on_the_support_provider_course_edit_page
@@ -167,14 +168,20 @@ private
     support_provider_course_edit_page.continue.click
   end
 
-  def then_i_am_redirected_back_to_the_support_provider_courses_index_page
-    expect(support_provider_courses_index_page).to be_displayed
+  def then_i_am_redirected_back_to_the_course_show_page
+    expect(page).to have_current_path(
+      support_recruitment_cycle_provider_course_path(
+        Find::CycleTimetable.current_year,
+        provider,
+        provider.courses.first,
+      ),
+    )
   end
 
   def and_the_course_name_code_and_ratifying_provider_are_updated
-    expect(support_provider_courses_index_page).to have_text(course_code)
-    expect(support_provider_courses_index_page).to have_text(course_name)
-    expect(support_provider_courses_index_page).to have_text(ratifying_provider_name)
+    expect(page).to have_text(course_code)
+    expect(page).to have_text(course_name)
+    expect(page).to have_text(ratifying_provider_name)
   end
 
   def and_i_note_the_applications_open_date

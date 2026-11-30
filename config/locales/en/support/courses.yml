@@ -9,8 +9,21 @@ en:
         course_information: Course information
         status: Status
         accredited_provider: Accredited provider
+        view_in_publish: View in Publish
+        view_course: View course
         downloads:
           heading: Download course information
           course_information: Download basic course information (CSV)
           schools: Download the schools attached to each course (CSV)
           full_course_information: Download full course information (CSV)
+      show:
+        course_name: Course name
+        course_code: Course code
+        accredited_provider: Accredited provider
+        send: Special educational needs and disability (SEND)
+        publish_without_schools: Publishing this course without schools
+        start_date: Start date
+        change: Change
+        view_course_in_publish: View course in Publish
+        "yes": "Yes"
+        "no": "No"

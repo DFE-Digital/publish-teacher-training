@@ -6,7 +6,8 @@ module PageObjects
   module Sections
     class Course < PageObjects::Sections::Base
       element :name, ".name"
-      element :change_link, ".change a.govuk-link"
+      element :name_link, ".name a"
+      element :view_in_publish, ".view-in-publish a"
     end
   end
 end

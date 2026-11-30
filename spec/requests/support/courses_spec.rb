@@ -24,6 +24,7 @@ RSpec.describe "Support::Courses publish_without_schools_allowed", travel: mid_c
 
       update_course(course)
 
+      expect(response).to redirect_to(support_recruitment_cycle_provider_course_path(year, provider, course))
       expect(course.reload.publish_without_schools_allowed).to be(true)
     end
 

@@ -445,6 +445,7 @@ en:
             new: Copy courses
           courses:
             index: "Courses"
+            show: "Course"
             edit: "Edit course details"
           schools:
             index: "Schools"
