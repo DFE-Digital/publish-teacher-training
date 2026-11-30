@@ -2,13 +2,12 @@
   <% details = content %>
 <% else %>
   <% details = capture do %>
-    <% hint = course_hint %>
-    <h3 class="govuk-heading-s<%= " govuk-!-margin-bottom-0" if application_status_tag || hint.present? %>"><%= course_link %></h3>
+    <h3 class="govuk-heading-s<%= " govuk-!-margin-bottom-0" if application_status_tag || course_hint.present? %>"><%= course_link %></h3>
     <% if application_status_tag %>
-      <div class="app-saved-course__status-tag <%= hint.present? ? "govuk-!-margin-bottom-1" : "govuk-!-margin-bottom-4" %>"><%= application_status_tag %></div>
+      <div class="app-saved-course__status-tag <%= course_hint.present? ? "govuk-!-margin-bottom-1" : "govuk-!-margin-bottom-4" %>"><%= application_status_tag %></div>
     <% end %>
-    <% if hint.present? %>
-      <p class="govuk-hint govuk-!-font-size-16 govuk-!-margin-top-0"><%= hint %></p>
+    <% if course_hint.present? %>
+      <p class="govuk-hint govuk-!-font-size-16 govuk-!-margin-top-0"><%= course_hint %></p>
     <% end %>
 
     <% if no_employing_schools? %>
