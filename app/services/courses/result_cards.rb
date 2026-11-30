@@ -15,8 +15,6 @@ module Courses
   class ResultCards
     Row = Data.define(:course_id, :card_number, :total_cards)
 
-    FEE_SORTS = %w[fee_uk_ascending fee_intl_ascending].freeze
-
     def initialize(query:, page:, per_page:)
       @query = query
       @page = page
@@ -87,7 +85,7 @@ module Courses
     end
 
     def positioned_courses
-      fee_sort? ? salaried_after_fee_courses : ranked_courses
+      @query.funding_first? ? salaried_after_fee_courses : ranked_courses
     end
 
     # Moves each salaried or apprenticeship course to just after the last fee
@@ -116,10 +114,6 @@ module Courses
       @query.scope
         .unscope(:select, :order)
         .select("course.id, course.provider_id, course.master_subject_id, course.funding, ROW_NUMBER() OVER (ORDER BY #{@query.order_sql}) AS position")
-    end
-
-    def fee_sort?
-      FEE_SORTS.include?(@query.applied_scopes[:order])
     end
 
     def first_card
