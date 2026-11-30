@@ -1,4 +1,5 @@
 class Session < ApplicationRecord
+  audited only: %i[sessionable_type sessionable_id]
   INACTIVITY_TIMEOUT = 30.minutes
 
   belongs_to :sessionable, polymorphic: true
