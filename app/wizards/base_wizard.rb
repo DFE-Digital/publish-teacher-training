@@ -7,6 +7,7 @@
 # Answers are kept in Rails.cache under a key built from the wizard class,
 # the context values and a per-journey state_key. Attribute names must be
 # unique across steps, because the gem stores all answers in one hash.
+# step raises if they are not.
 #
 #   class Support::AddUserWizard < BaseWizard
 #     step :details, Steps::Details
@@ -31,7 +32,17 @@ class BaseWizard
   class_attribute :commit_operation
 
   class << self
+    # Raises if the step reuses an attribute name from another step, because
+    # the gem stores all answers in one hash and one would overwrite the other.
     def step(step_id, step_class)
+      form_steps.except(step_id).each do |other_step_id, other_step_class|
+        shared = step_class.attribute_names & other_step_class.attribute_names
+        next if shared.empty?
+
+        raise ArgumentError, "Step :#{step_id} reuses #{shared.join(', ')} from step :#{other_step_id}. " \
+                             "Attribute names must be unique across steps."
+      end
+
       self.form_steps = form_steps.merge(step_id => step_class)
     end
 
