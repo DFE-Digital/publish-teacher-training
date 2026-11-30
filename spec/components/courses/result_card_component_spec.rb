@@ -236,8 +236,8 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
         end
       end
 
-      # Design's 7 October mock-up shows the age range on every course once
-      # any of them differs, not only on the one that's different.
+      # Once any course's age range differs, every course on the card shows its
+      # own, not only the one that's different.
       context "when only one course on the card has a different age range" do
         let(:courses) do
           [fee_course, salaried_course] + %w[M003 M004 M005].map do |course_code|
