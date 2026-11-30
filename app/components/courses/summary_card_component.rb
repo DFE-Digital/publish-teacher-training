@@ -117,11 +117,9 @@ module Courses
     end
 
     def course_hint
-      age_range = t(".age_range", range: course.age_range_in_years.humanize) if @show_age_range && course.age_range_in_years.present?
-      return age_range unless accredited_provider_name.present? && accredited_provider_under_course?
-      return t(".accredited_by", provider: accredited_provider_name) if age_range.blank?
+      return @course_hint if defined?(@course_hint)
 
-      t(".age_range_and_accredited_by", range: course.age_range_in_years.humanize, provider: accredited_provider_name)
+      @course_hint = build_course_hint
     end
 
     def qualification_and_study_mode
@@ -136,6 +134,14 @@ module Courses
     end
 
   private
+
+    def build_course_hint
+      age_range = t(".age_range", range: course.age_range_in_years.humanize) if @show_age_range && course.age_range_in_years.present?
+      return age_range unless accredited_provider_name.present? && accredited_provider_under_course?
+      return t(".accredited_by", provider: accredited_provider_name) if age_range.blank?
+
+      t(".age_range_and_accredited_by", range: course.age_range_in_years.humanize, provider: accredited_provider_name)
+    end
 
     def school_term
       t(".location_value.school_term.#{course.funding}", default: t(".location_value.school_term.default"))
