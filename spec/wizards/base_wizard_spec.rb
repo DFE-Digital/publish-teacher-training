@@ -222,7 +222,7 @@ RSpec.describe BaseWizard, type: :wizard do
     it "keys answers by wizard class, context and state key" do
       repository = BaseWizardSpecWizard.repository_for(state_key:, context:)
 
-      expect(repository.cache_key).to eq("base_wizard_spec_wizard_2027_spec-state-key")
+      expect(repository.cache_key).to eq("base_wizard_spec_wizard:year=2027:state_key=spec-state-key")
     end
 
     it "gives the same key whatever order the context is in" do
@@ -230,7 +230,17 @@ RSpec.describe BaseWizard, type: :wizard do
       other = BaseWizardSpecWizard.repository_for(state_key:, context: { code: "A1", year: "2027" })
 
       expect(one.cache_key).to eq(other.cache_key)
-      expect(one.cache_key).to eq("base_wizard_spec_wizard_A1_2027_spec-state-key")
+      expect(one.cache_key).to eq("base_wizard_spec_wizard:code=A1:year=2027:state_key=spec-state-key")
+    end
+
+    it "gives different keys to contexts whose values join to the same text" do
+      keys = [
+        { code: "A1_2027" },
+        { code: "A1", year: "2027" },
+        { code: "A1:year=2027" },
+      ].map { |context| BaseWizardSpecWizard.repository_for(state_key:, context:).cache_key }
+
+      expect(keys.uniq.size).to eq(3)
     end
 
     it "keeps journeys with different state keys apart" do
