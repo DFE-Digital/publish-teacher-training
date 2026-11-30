@@ -50,6 +50,7 @@ RSpec.describe "Support copies courses between providers", service: :publish do
     end
 
     click_on courses.first.name_and_code
+    click_on "View course in Publish"
     click_on "Basic details"
     expect(page).to have_content("Shared Placement School")
   end
