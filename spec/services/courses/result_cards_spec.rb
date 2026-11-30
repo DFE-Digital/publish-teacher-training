@@ -232,6 +232,29 @@ RSpec.describe Courses::ResultCards do
       end
     end
 
+    # With a subjects filter, courses whose main subject was searched for sort
+    # first, ahead of funding. So a salaried course only follows the fee courses
+    # of its own main subject, not the provider's cheaper Physics course after.
+    context "when searching for a subject" do
+      let(:params) { { subjects: [mathematics.subject_code], order: "fee_uk_ascending" } }
+
+      before do
+        create_fee_course(provider: ashford, course_code: "A001", fee: 9_000)
+        create_fee_course(provider: bexley, course_code: "B001", fee: 10_000)
+        create_course(provider: ashford, course_code: "A002", funding: "salary")
+        create(
+          :course, :secondary, :with_full_time_sites, :published,
+          provider: ashford, course_code: "A003", name: "Physics with mathematics",
+          subjects: [physics, mathematics], master_subject_id: physics.id,
+          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 8_000)]
+        )
+      end
+
+      it "puts the salaried course on the provider's card for that subject" do
+        expect(card_codes(result_cards.cards)).to eq([%w[A001 A002], %w[B001], %w[A003]])
+      end
+    end
+
     # The cards are counted and numbered over the search's own scope, so the
     # same provider's courses in another cycle never join a card or the count.
     context "when the provider has the same courses in the previous cycle" do

@@ -92,8 +92,9 @@ module Courses
 
     # Moves each salaried or apprenticeship course to just after the last fee
     # course with its provider and main subject. The fee sorts already put it
-    # after every fee course, so ordering by that position, then its own, keeps
-    # it below them. A course with no fee course to join stays where it was.
+    # after every fee course with its main subject (a subjects filter sorts by
+    # main subject first), so ordering by that position, then its own, keeps it
+    # below them. A course with no fee course to join stays where it was.
     def salaried_after_fee_courses
       Course.unscoped.from(anchored_courses, :anchored).select(<<~SQL)
         anchored.id, anchored.provider_id, anchored.master_subject_id,
