@@ -167,6 +167,16 @@ RSpec.describe BaseWizard, type: :wizard do
 
       expect(wizard_on(:second, return_to_review: "second")).to have_previous_step(:first)
     end
+
+    it "goes back to check answers when the edit on this step is not valid" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      wizard = wizard_on(:first, return_to_review: "first", first: { name: "" })
+
+      expect(wizard.save_current_step).to be(false)
+      expect(wizard).to have_previous_step(:check_answers)
+    end
   end
 
   describe "#save_current_step" do
