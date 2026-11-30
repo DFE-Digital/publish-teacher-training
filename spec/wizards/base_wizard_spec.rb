@@ -76,6 +76,20 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
+  describe ".step" do
+    it "raises when a step reuses an attribute name from another step" do
+      stub_const("BaseWizardSpecOtherName", Class.new do
+        include DfE::Wizard::Step
+
+        attribute :name, :string
+      end)
+
+      expect {
+        Class.new(BaseWizardSpecWizard) { step :other_name, BaseWizardSpecOtherName }
+      }.to raise_error(ArgumentError, "Step :other_name reuses name from step :first. Attribute names must be unique across steps.")
+    end
+  end
+
   describe ".page_step_id" do
     it "finds a form step or check answers from its name in a URL" do
       expect(BaseWizardSpecWizard.page_step_id("second")).to eq(:second)

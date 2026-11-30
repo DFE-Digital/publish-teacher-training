@@ -133,7 +133,7 @@ flowchart TB
 
 ## Assumptions
 
-- **Attribute names are unique across the steps of a wizard.** The gem stores every answer in one flat hash, and finds the step for an attribute by its name. Two steps with an `email` attribute would overwrite each other.
+- **Attribute names are unique across the steps of a wizard.** The gem stores every answer in one flat hash, and finds the step for an attribute by its name. Two steps with an `email` attribute would overwrite each other. `step` raises an `ArgumentError` when the class loads if a step reuses an attribute name.
 - **Answers live in `Rails.cache`.** Production uses Solid Cache, which every pod shares. In development the cache is `:null_store` unless you run `bin/rails dev:cache`. With `:null_store`, every answer is lost between requests. The pages still move forward, but check answers shows empty values and the commit has no answers to save.
 - **Answers are not cleared on Cancel.** They expire after 24 hours. They are cleared after a successful commit.
 - **The context identifies the scope of the journey.** `wizard_context` must give the same hash on every request of a journey, usually from route params. Its values go into the cache key.
