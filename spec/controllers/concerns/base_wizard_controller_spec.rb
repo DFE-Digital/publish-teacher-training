@@ -36,6 +36,12 @@ RSpec.describe BaseWizardController do
     }.new("ada")
   end
 
+  it "keeps the wizard and its step readers private" do
+    expect(test_class.private_method_defined?(:wizard)).to be(true)
+    expect(test_class.private_method_defined?(:current_step)).to be(true)
+    expect(test_class.private_method_defined?(:current_step_name)).to be(true)
+  end
+
   describe "#complete" do
     before do
       controller.wizard = wizard
