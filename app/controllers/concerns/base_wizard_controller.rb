@@ -41,7 +41,7 @@ private
 
   attr_reader :wizard
 
-  delegate :current_step, :current_step_name, to: :wizard
+  delegate :current_step, :current_step_name, to: :wizard, private: true
 
   # The completed path and the success message are built before the answers
   # are cleared, so an override of either can read the answers.
