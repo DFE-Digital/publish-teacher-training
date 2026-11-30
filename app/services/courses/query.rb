@@ -87,6 +87,12 @@ module Courses
       @scope.arel.orders.map { |order| order.respond_to?(:to_sql) ? order.to_sql : order.to_s }.join(", ")
     end
 
+    # Whether the sort puts salaried and apprenticeship courses after every
+    # fee-paying course, as the fee sorts do.
+    def funding_first?
+      order_sql.include?(FUNDING_SORT_SQL)
+    end
+
     # Pairs of [provider_id, master_subject_id] where the provider offers the
     # same subject through more than one accredited provider in these results.
     # Find shows the accredited provider under the course name on those cards.

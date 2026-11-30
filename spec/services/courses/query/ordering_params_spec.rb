@@ -323,4 +323,26 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
       end
     end
   end
+
+  describe "#funding_first?" do
+    def funding_first?(params)
+      described_class.new(params:).tap(&:call).funding_first?
+    end
+
+    %w[fee_uk_ascending fee_intl_ascending].each do |order|
+      it "is true when ordering by #{order}" do
+        expect(funding_first?(order:)).to be(true)
+      end
+    end
+
+    %w[distance course_name_ascending provider_name_ascending newest_course start_date_ascending].each do |order|
+      it "is false when ordering by #{order}" do
+        expect(funding_first?(order:, latitude: 52.4862, longitude: -1.8904)).to be(false)
+      end
+    end
+
+    it "is false without an order" do
+      expect(funding_first?({})).to be(false)
+    end
+  end
 end
