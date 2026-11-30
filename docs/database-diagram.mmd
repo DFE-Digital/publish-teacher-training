@@ -208,6 +208,12 @@ erDiagram
 		string status
 		string type
 	}
+	DeletedEntity {
+		jsonb deleted_records
+		integer entity_id
+		string entity_name
+		integer id PK
+	}
 	FeatureFlagState {
 		boolean active
 		integer id PK
@@ -368,13 +374,6 @@ erDiagram
 		date available_in_publish_from
 		integer id PK
 		string year
-	}
-	RetentionDeletion {
-		datetime deleted_at
-		jsonb deleted_records
-		text entity_id
-		text entity_type
-		integer id PK
 	}
 	SavedCourse {
 		integer candidate_id FK

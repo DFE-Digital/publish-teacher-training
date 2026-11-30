@@ -400,16 +400,15 @@ A key an email address holds to authenticate against the public API, so its hold
 
 ---
 
-## RetentionDeletion
+## DeletedEntity
 
-**Table:** `retention_deletion`
-**Model:** [`app/models/retention_deletion.rb`](../app/models/retention_deletion.rb)
+**Table:** `deleted_entity`
+**Model:** [`app/models/deleted_entity.rb`](../app/models/deleted_entity.rb)
 
-An append-only record of what a data retention policy deleted, streamed to analytics so Data & Insights can apply the same deletion. See [Data retention](data-retention.md).
+An append-only record of what a data retention policy deleted, streamed to analytics so Data & Insights can apply the same deletion. Matches Apply's `deleted_entities`. See [Data retention](data-retention.md).
 
-- `entity_type` and `entity_id`: what the policy deleted, for example `candidate` and its id.
-- `deleted_records`: every row removed, as table name => array of id strings.
-- `deleted_at`: when the deletion happened.
+- `entity_name` and `entity_id`: what the policy deleted, for example `candidate` and its id.
+- `deleted_records`: every row removed, as table name => array of ids.
 
 ---
 
