@@ -109,7 +109,7 @@ flowchart TB
 | Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. |
 | Commit | `BaseWizard#steps_operator` | Runs your commit operation when check answers is submitted. Form steps use the gem defaults, validate then persist. |
 | State store | `BaseWizard::StateStore` | The gem state store, with an accessor for each step attribute. |
-| Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, the context values sorted by key, and the `state_key`. Answers expire after 24 hours. |
+| Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, each context key and value sorted by key, and the `state_key`, joined with `:`. Values are escaped, so two different contexts cannot give the same key. For example, `support_add_user_wizard:recruitment_cycle_year=2027:state_key=<uuid>`. Answers expire after 24 hours. |
 | Routes for steps | `BaseWizard#route_strategy` | Calls your two path methods. |
 | Change links | `#change_path`, `#handle_return_to_review`, `#handle_back_to_review` | A Change link adds `return_to_review` to the URL. Continue then returns to check answers, if every step before check answers is valid. Back returns to check answers if every step before the current step is valid, also after the current step fails validation. |
 | Empty submits | `#extract_step_params_from_request` | Check answers posts no step params. This stops the gem from raising on that. |
