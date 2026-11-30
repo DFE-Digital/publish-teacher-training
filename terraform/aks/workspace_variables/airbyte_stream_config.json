@@ -2408,7 +2408,7 @@
         ]
       },
       {
-        "name": "retention_deletion",
+        "name": "deleted_entity",
         "syncMode": "incremental_append",
         "cursorField": [
           "_ab_cdc_lsn"
@@ -2441,12 +2441,12 @@
           },
           {
             "fieldPath": [
-              "entity_type"
+              "entity_id"
             ]
           },
           {
             "fieldPath": [
-              "entity_id"
+              "entity_name"
             ]
           },
           {
@@ -2456,12 +2456,12 @@
           },
           {
             "fieldPath": [
-              "deleted_at"
+              "created_at"
             ]
           },
           {
             "fieldPath": [
-              "created_at"
+              "updated_at"
             ]
           }
         ]

@@ -342,13 +342,13 @@ shared:
     - revoked_at
     - created_at
     - updated_at
-  retention_deletion:
+  deleted_entity:
     - id
-    - entity_type
     - entity_id
+    - entity_name
     - deleted_records
-    - deleted_at
     - created_at
+    - updated_at
   user:
     - id
     - email
