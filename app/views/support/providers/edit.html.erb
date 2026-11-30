@@ -22,15 +22,15 @@
   label: { text: "Provider name", size: "s" } %>
 
   <% if @provider.has_had_published_course? %>
-    <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">
-      <%= t(".provider_code") %>
-    </p>
-    <p class="govuk-body"><%= @provider.provider_code %></p>
-    <p class="govuk-hint"><%= t(".provider_code_locked_hint") %></p>
+    <div class="govuk-form-group">
+      <p class="govuk-label govuk-label--s"><%= t(".provider_code") %></p>
+      <div class="govuk-hint"><%= t(".provider_code_locked_hint") %></div>
+      <p class="govuk-body"><%= @provider.provider_code %></p>
+    </div>
   <% else %>
     <%= f.govuk_text_field :provider_code,
       label: { text: t(".provider_code"), size: "s" },
-      hint: { text: t(".provider_code_hint_html") },
+      hint: { text: t(".provider_code_hint") },
       value: @update_provider_form&.submitted_provider_code || @provider.provider_code,
       width: 5 %>
   <% end %>
