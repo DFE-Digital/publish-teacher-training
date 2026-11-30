@@ -136,10 +136,12 @@ class BaseWizard
   end
 
   # After a Change link, Back returns to check answers, once every step
-  # before check answers is valid. Otherwise Back goes to the previous step.
+  # before this one is valid. Otherwise Back goes to the previous step.
+  # This step is not checked, so Back still returns to check answers after
+  # an edit on this step fails validation.
   def handle_back_to_review
     return if return_to_review_param.blank?
-    return unless valid_path_to?(:check_answers)
+    return unless valid_path_to?(current_step_name)
 
     handle_back_in_check_your_answers(:check_answers, return_to_review_param)
   end

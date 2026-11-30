@@ -111,7 +111,7 @@ flowchart TB
 | State store | `BaseWizard::StateStore` | The gem state store, with an accessor for each step attribute. |
 | Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, the context values sorted by key, and the `state_key`. Answers expire after 24 hours. |
 | Routes for steps | `BaseWizard#route_strategy` | Calls your two path methods. |
-| Change links | `#change_path`, `#handle_return_to_review`, `#handle_back_to_review` | A Change link adds `return_to_review` to the URL. Continue and Back then return to check answers, if every step before it is valid. |
+| Change links | `#change_path`, `#handle_return_to_review`, `#handle_back_to_review` | A Change link adds `return_to_review` to the URL. Continue then returns to check answers, if every step before check answers is valid. Back returns to check answers if every step before the current step is valid, also after the current step fails validation. |
 | Empty submits | `#extract_step_params_from_request` | Check answers posts no step params. This stops the gem from raising on that. |
 | Controller actions | `BaseWizardController` | `new` starts a journey with a new `state_key` and redirects to the first step. `show` renders a step. `update` saves the step, then goes to the next step or commits. A step in the URL that has no page, such as a mistyped step or `exit`, gives a 404. |
 | Page layout | `app/views/base_wizards/show.html.erb` | Back link, form, error summary, the step partial and a Cancel link. |
@@ -140,7 +140,7 @@ flowchart TB
 - **The route params are `state_key` and `step`.** The routes concern gives these. If you write the routes by hand, use the same names.
 - **Step partials are at `<controller_path>/steps/_<step_id>.html.erb`.** The check answers partial is `_check_answers.html.erb`.
 - **The form scope is the step id.** Params arrive as `params[:provider_details]`, not as a model param key.
-- **Continue and Back return to check answers only when every step before it is valid.** If a Change link is followed on a journey with a step that is empty or no longer valid, Continue and Back go to the next or previous step instead.
+- **Continue and Back return to check answers only when the earlier steps are valid.** Continue checks every step before check answers. Back checks every step before the current step. If a Change link is followed on a journey with a step that is empty or no longer valid, Continue and Back go to the next or previous step instead.
 
 ## Step by step: provider onboarding
 
