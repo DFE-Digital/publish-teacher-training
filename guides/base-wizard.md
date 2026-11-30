@@ -267,7 +267,7 @@ end
 
 ### 4. Write the controller
 
-Include the concern and define three methods. Override `wizard_completed_path` when the journey must end somewhere other than the exit path. Onboarding goes to the new provider.
+Include the concern and define three methods. Override `wizard_completed_path` when the journey must end somewhere other than the exit path. Onboarding goes to the new provider. `wizard_completed_path` and `wizard_success_message` run before the answers are cleared, so they can read the answers.
 
 ```ruby
 # app/controllers/support/providers/onboardings_controller.rb
