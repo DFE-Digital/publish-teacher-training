@@ -35,16 +35,18 @@ module Find
 
     # @return Candidate
     def sign_in!
-      authentication.authenticable.tap do |candidate|
-        unless candidate.email_address.casecmp?(email_address)
-          candidate.update(email_address:)
+      Candidate.transaction do
+        Candidate.lock_for_sign_in(authentication.authenticable_id)&.tap do |candidate|
+          unless candidate.email_address.casecmp?(email_address)
+            candidate.update(email_address:)
+          end
         end
       end
     end
 
     # @return Authentication
     def authentication
-      @authentication ||= ::Authentication.find_by(subject_key: oauth.uid)
+      @authentication ||= ::Authentication.find_by(subject_key: oauth.uid, authenticable_type: "Candidate")
     end
 
     def email_address
