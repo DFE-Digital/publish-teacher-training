@@ -26,14 +26,17 @@ module OrderingHelper
     visit find_results_path(location: "London, UK")
   end
 
+  # Each course on the page, in order, as "Provider Course (CODE)". A card can
+  # list several courses under one provider name.
   def result_titles
-    # Read the provider name and course link only so status tags
+    # Read the provider name and course links only so status tags
     # (e.g. "Not accepting applications") do not affect ordering assertions.
-    page.all(".course-summary-card", minimum: 1).map do |card|
-      [
-        card.find(".app-search-result__provider-name").text,
-        visible_course_name(card.find(".app-search-result__course-name")),
-      ].join(" ")
+    page.all(".course-summary-card", minimum: 1).flat_map do |card|
+      provider_name = card.find(".app-search-result__provider-name").text
+
+      card.all(".app-search-result__course-name").map do |link|
+        "#{provider_name} #{visible_course_name(link)}"
+      end
     end
   end
 
