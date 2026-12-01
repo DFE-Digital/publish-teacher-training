@@ -357,6 +357,13 @@ RSpec.describe Courses::ResultCards do
       expect(result_cards(page: 3, per_page: 2).count).to eq(3)
     end
 
+    it "shows nothing on a page number too big for the database" do
+      page = result_cards(page: 10**20, per_page: 2)
+
+      expect(page.courses).to be_empty
+      expect(page.count).to eq(3)
+    end
+
     it "numbers the cards once for a page's courses and card count" do
       page = result_cards(page: 1, per_page: 2)
       numbering_queries = []

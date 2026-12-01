@@ -70,6 +70,12 @@ describe "/results" do
         expect(response).to have_http_status(:ok)
       end
 
+      it "handles a page number too big for the database" do
+        get "/results", params: { page: "99999999999999999999" }
+
+        expect(response).to have_http_status(:ok)
+      end
+
       it "still counts courses" do
         expect(page.text).to include("12 results")
       end
