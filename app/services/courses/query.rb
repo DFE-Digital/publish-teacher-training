@@ -115,7 +115,7 @@ module Courses
     # each course's provider and cycle.
     #
     # Provider searches get names for all the results. Other searches only get
-    # them for the given courses (a page of grouped results), where they show
+    # them for the given courses (a page of results), where they show
     # when they tell a card's courses apart.
     def accredited_provider_names(courses = nil)
       if @applied_scopes.key?(:provider)

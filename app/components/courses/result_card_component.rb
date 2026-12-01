@@ -5,7 +5,7 @@ module Courses
   # provider once in the heading, then each course's details underneath.
   #
   # The courses share a provider and main subject, so the first course's card
-  # heading is right for all of them. A group of one is today's card.
+  # heading is right for all of them. A group of one is a single course's card.
   class ResultCardComponent < ViewComponent::Base
     attr_reader :courses
 
@@ -32,10 +32,10 @@ module Courses
 
   private
 
-    # Secondary age ranges are nearly all 11 to 16 or 11 to 18, so with grouped
-    # results they only show when they tell a card's courses apart.
+    # Secondary age ranges are nearly all 11 to 16 or 11 to 18, so they only
+    # show when they tell a card's courses apart.
     def show_age_range?(course)
-      return true unless FeatureFlag.active?(:group_search_results) && course.secondary_course?
+      return true unless course.secondary_course?
 
       courses.many? && courses.map(&:age_range_in_years).uniq.many?
     end

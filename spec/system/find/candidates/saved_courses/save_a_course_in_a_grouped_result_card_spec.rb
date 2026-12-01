@@ -3,7 +3,6 @@ require "rails_helper"
 RSpec.describe "Saving a course in a grouped result card", :js, service: :find do
   before do
     FeatureFlag.activate(:candidate_accounts)
-    FeatureFlag.activate(:group_search_results)
     CandidateAuthHelper.mock_auth
     given_a_provider_has_two_maths_courses
   end

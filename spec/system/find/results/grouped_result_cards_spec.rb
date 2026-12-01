@@ -5,7 +5,6 @@ require "rails_helper"
 RSpec.describe "Grouped result cards", :js, service: :find do
   before do
     FeatureFlag.activate(:candidate_accounts)
-    FeatureFlag.activate(:group_search_results)
     given_a_provider_has_several_maths_courses
   end
 

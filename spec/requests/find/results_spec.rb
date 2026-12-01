@@ -28,83 +28,64 @@ describe "/results" do
     before do
       allow(Settings.features).to receive(:send_request_data_to_bigquery).and_return(true)
       allow(Find::Analytics::SearchResultsEvent).to receive(:new).and_return(event)
+      get "/results"
     end
 
-    context "when the group_search_results flag is on" do
+    it "shows one card per provider, with each course listed on it" do
+      expect(page.css(".app-search-results__item").size).to eq(6)
+      expect(page.css(".app-search-results__item h2.govuk-summary-card__title").size).to eq(6)
+      expect(page.css(".app-search-results__item h3 a.app-search-result__course-name").size).to eq(12)
+      expect(page.css(".govuk-pagination__next")).to be_empty
+    end
+
+    it "lists each provider's own courses on its card" do
+      page.css(".app-search-results__item").each do |card|
+        provider = Provider.find_by!(provider_name: card.at_css("h2").text.strip)
+        course_names = card.css("h3 a").map { |link| link.text.squish }
+
+        expect(course_names).to match_array(provider.courses.map { |course| "#{course.name_and_code} at #{provider.provider_name}" })
+      end
+    end
+
+    it "shows a provider with one course as a single-course card" do
+      provider = create(:provider, provider_name: "Solo SCITT")
+      create(:course, :secondary, :with_full_time_sites, :published, provider:, name: "Mathematics", subjects: [mathematics], master_subject_id: mathematics.id)
+
+      get "/results"
+      card = page.css("li.app-search-results__item").find { |item| item.at_css("h2")&.text&.include?("Solo SCITT") }
+
+      expect(card.css("> .govuk-summary-card h2.govuk-summary-card__title").text).to include("Solo SCITT")
+      expect(card.css(".govuk-summary-card__content > h3 > a.app-search-result__course-name").size).to eq(1)
+      expect(card.css(".app-search-result__course")).to be_empty
+    end
+
+    it "handles a search with a question mark" do
+      get "/results", params: { provider_name: "Who?" }
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "counts courses, not cards" do
+      expect(page.text).to include("12 results")
+    end
+
+    context "when candidates can save courses" do
       before do
-        FeatureFlag.activate(:group_search_results)
+        FeatureFlag.activate(:candidate_accounts)
         get "/results"
       end
 
-      it "shows one card per provider, with each course listed on it" do
-        expect(page.css(".app-search-results__item").size).to eq(6)
-        expect(page.css(".app-search-results__item h2.govuk-summary-card__title").size).to eq(6)
-        expect(page.css(".app-search-results__item h3 a.app-search-result__course-name").size).to eq(12)
-        expect(page.css(".govuk-pagination__next")).to be_empty
-      end
+      it "gives each course on a card its own Save" do
+        course_ids = page.css("a[href*='saved-courses/sign_in']").map { |link| Rack::Utils.parse_query(URI(link["href"]).query)["course_id"].to_i }
 
-      it "lists each provider's own courses on its card" do
-        page.css(".app-search-results__item").each do |card|
-          provider = Provider.find_by!(provider_name: card.at_css("h2").text.strip)
-          course_names = card.css("h3 a").map { |link| link.text.squish }
-
-          expect(course_names).to match_array(provider.courses.map { |course| "#{course.name_and_code} at #{provider.provider_name}" })
-        end
-      end
-
-      it "shows a provider with one course as today's card" do
-        provider = create(:provider, provider_name: "Solo SCITT")
-        create(:course, :secondary, :with_full_time_sites, :published, provider:, name: "Mathematics", subjects: [mathematics], master_subject_id: mathematics.id)
-
-        get "/results"
-        card = page.css("li.app-search-results__item").find { |item| item.at_css("h2")&.text&.include?("Solo SCITT") }
-
-        expect(card.css("> .govuk-summary-card h2.govuk-summary-card__title").text).to include("Solo SCITT")
-        expect(card.css(".govuk-summary-card__content > h3 > a.app-search-result__course-name").size).to eq(1)
-        expect(card.css(".app-search-result__course")).to be_empty
-      end
-
-      it "handles a search with a question mark" do
-        get "/results", params: { provider_name: "Who?" }
-
-        expect(response).to have_http_status(:ok)
-      end
-
-      it "still counts courses" do
-        expect(page.text).to include("12 results")
-      end
-
-      context "when candidates can save courses" do
-        before do
-          FeatureFlag.activate(:candidate_accounts)
-          get "/results"
-        end
-
-        it "gives each course on a card its own Save" do
-          course_ids = page.css("a[href*='saved-courses/sign_in']").map { |link| Rack::Utils.parse_query(URI(link["href"]).query)["course_id"].to_i }
-
-          expect(course_ids.uniq).to match_array(courses.map(&:id))
-        end
-      end
-
-      it "sends the courses on the page to analytics" do
-        expect(Find::Analytics::SearchResultsEvent).to have_received(:new) do |args|
-          expect(args.slice(:total, :page)).to eq(total: 12, page: 1)
-          expect(args[:results].map(&:id)).to match_array(courses.map(&:id))
-        end
+        expect(course_ids.uniq).to match_array(courses.map(&:id))
       end
     end
 
-    context "when the group_search_results flag is off" do
-      before { get "/results" }
-
-      it "shows 10 courses a page" do
-        expect(page.css(".app-search-results__item").size).to eq(10)
-        expect(page.css(".govuk-pagination__next")).to be_present
-      end
-
-      it "counts courses" do
-        expect(page.text).to include("12 results")
+    it "sends the courses on the page to analytics" do
+      expect(Find::Analytics::SearchResultsEvent).to have_received(:new) do |args|
+        expect(args.slice(:total, :page)).to eq(total: 12, page: 1)
+        expect(args[:results].map(&:id)).to match_array(courses.map(&:id))
       end
     end
   end
@@ -130,22 +111,10 @@ describe "/results" do
       create_course(provider: ashford, course_code: "A002", funding: "salary")
     end
 
-    context "when the group_search_results flag is on" do
-      before { FeatureFlag.activate(:group_search_results) }
+    it "puts a provider's salaried course on its fee card" do
+      get "/results", params: { order: "fee_uk_ascending" }
 
-      it "puts a provider's salaried course on its fee card" do
-        get "/results", params: { order: "fee_uk_ascending" }
-
-        expect(cards).to eq([%w[A001 A002], %w[B001]])
-      end
-    end
-
-    context "when the group_search_results flag is off" do
-      it "puts salaried courses last, as today" do
-        get "/results", params: { order: "fee_uk_ascending" }
-
-        expect(cards).to eq([%w[A001], %w[B001], %w[A002]])
-      end
+      expect(cards).to eq([%w[A001 A002], %w[B001]])
     end
   end
 
@@ -175,8 +144,6 @@ describe "/results" do
   end
 
   context "when the order is not one the results page offers" do
-    before { FeatureFlag.activate(:group_search_results) }
-
     it "responds successfully" do
       get "/results", params: { order: "invalid_order" }
 
