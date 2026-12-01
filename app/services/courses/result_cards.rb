@@ -15,6 +15,10 @@ module Courses
   class ResultCards
     Row = Data.define(:course_id, :card_number, :total_cards)
 
+    # The largest card number the database can compare with: a bigint. No
+    # search has that many cards, so a page past it is empty anyway.
+    MAX_CARD = (2**63) - 1
+
     def initialize(query:, page:, per_page:)
       @query = query
       @page = page
@@ -117,11 +121,11 @@ module Courses
     end
 
     def first_card
-      ((@page - 1) * @per_page) + 1
+      [((@page - 1) * @per_page) + 1, MAX_CARD].min
     end
 
     def last_card
-      @page * @per_page
+      [@page * @per_page, MAX_CARD].min
     end
   end
 end
