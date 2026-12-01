@@ -10,10 +10,10 @@
 
   <span class="govuk-caption-l"><%= t(".caption") %></span>
   <h1 class="govuk-heading-l"><%= t(".provider_details", form_name: @onboarding_request.form_name) %>
-    <%= govuk_tag(
-    text: @onboarding_request.status.titleize,
-    colour: status_colour(@onboarding_request.status),
-  ) %>
+<%= govuk_tag(
+  text: @onboarding_request.status_label,
+  colour: status_colour(@onboarding_request.status),
+) %>
   </h1>
 
   <!-- Onboarding Details -->

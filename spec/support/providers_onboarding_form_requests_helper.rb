@@ -107,7 +107,7 @@ module ProvidersOnboardingFormRequestsHelper
   def then_see_the_page_heading_with_status(onboarding_request)
     expect(page).to have_content("Provider details for #{onboarding_request.form_name}")
     expect(page).to have_content(onboarding_request.form_name)
-    expect(page).to have_content(onboarding_request.status.titleize)
+    expect(page).to have_content(onboarding_request.status_label)
   end
 
   def then_i_see_form_name_and_link(request)
