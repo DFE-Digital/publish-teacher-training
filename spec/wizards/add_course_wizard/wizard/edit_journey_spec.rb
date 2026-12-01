@@ -81,6 +81,7 @@ RSpec.describe "CourseWizard edit journey", type: :wizard do
 
   describe "navigation" do
     it "asks the visa questions a funding change brings, then goes to the course page" do
+      course.update!(can_sponsor_student_visa: false, visa_sponsorship_application_deadline_at: nil)
       start_edit_of(:funding_type)
 
       expect(answer(:funding_type, funding_type: "salary").next_step).to eq(:skilled_worker_visa)
@@ -90,6 +91,14 @@ RSpec.describe "CourseWizard edit journey", type: :wizard do
         .to eq(:course_page)
     end
 
+    it "keeps the course's deadline answers when the new visa question is answered yes, and does not ask them again" do
+      start_edit_of(:funding_type)
+      answer(:funding_type, funding_type: "salary")
+
+      expect(answer(:skilled_worker_visa, can_sponsor_skilled_worker_visa: "true").next_step).to eq(:course_page)
+      expect(edit_request.state_store.visa_sponsorship_application_deadline_required).to be(true)
+    end
+
     it "goes straight to the course page when the funding is unchanged" do
       start_edit_of(:funding_type)
 
@@ -97,6 +106,7 @@ RSpec.describe "CourseWizard edit journey", type: :wizard do
     end
 
     it "retraces the questions it asked, then goes back to the course page" do
+      course.update!(can_sponsor_student_visa: false, visa_sponsorship_application_deadline_at: nil)
       start_edit_of(:funding_type)
       answer(:funding_type, funding_type: "salary")
       answer(:skilled_worker_visa, can_sponsor_skilled_worker_visa: "true")

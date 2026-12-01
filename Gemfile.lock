@@ -32,7 +32,7 @@ GIT
 
 GIT
   remote: https://github.com/DFE-Digital/dfe-wizard.git
-  revision: 91e6ceaeda60c4b80a419bc5c0ab6e5a2d4ee26e
+  revision: 6b65afd00d603c21a3c3a989503d0d2da5be9920
   branch: journeys
   specs:
     dfe-wizard (1.0.0)
