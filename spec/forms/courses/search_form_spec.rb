@@ -240,6 +240,20 @@ RSpec.describe Courses::SearchForm do
       end
     end
 
+    context "when the order is not one the results page offers" do
+      %w[invalid_order course_name_descending].each do |order|
+        it "resets #{order} to course_name_ascending" do
+          expect(described_class.new(order:).search_params[:order]).to eq("course_name_ascending")
+        end
+      end
+
+      it "resets it to distance with a location" do
+        form = described_class.new(formatted_address: "London, UK", location: "London, UK", latitude: 51.5074, longitude: -0.1278, order: "invalid_order")
+
+        expect(form.search_params[:order]).to eq("distance")
+      end
+    end
+
     context "when ordering is provided" do
       context "when new params" do
         let(:form) { described_class.new(order: "course_name_ascending") }

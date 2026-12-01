@@ -173,4 +173,14 @@ describe "/results" do
       )
     end
   end
+
+  context "when the order is not one the results page offers" do
+    before { FeatureFlag.activate(:group_search_results) }
+
+    it "responds successfully" do
+      get "/results", params: { order: "invalid_order" }
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end
