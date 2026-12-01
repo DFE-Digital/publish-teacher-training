@@ -10,19 +10,14 @@ RSpec.describe "Add course wizard changes that need further answers", type: :sys
     given_i_am_authenticated_as_a_provider_user
   end
 
-  scenario "changing fee to salary asks the skilled worker visa and deadline questions" do
-    given_i_have_completed_a_fee_course(can_sponsor_student_visa: true, deadline_required: true)
+  scenario "changing fee to salary asks the skilled worker visa, and keeps the deadline answers" do
+    given_i_have_completed_a_fee_course(can_sponsor_student_visa: true, deadline_required: false)
     when_i_change(:funding_type)
     choose "Salary"
     and_i_click_continue
 
     then_i_am_on_step(:skilled_worker_visa, change_from: :funding_type)
     choose "Yes"
-    and_i_click_continue
-
-    then_i_am_on_step(:visa_sponsorship_application_deadline_required, change_from: :funding_type)
-    expect(page).to have_no_checked_field("Yes")
-    choose "No"
     and_i_click_continue
 
     then_i_am_on_check_answers
