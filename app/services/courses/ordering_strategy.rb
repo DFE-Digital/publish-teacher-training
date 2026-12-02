@@ -2,6 +2,17 @@ module Courses
   class OrderingStrategy
     DEFAULT_ORDER = "course_name_ascending".freeze
     LOCATED_ORDER = "distance".freeze
+    # The sorts Courses::Query knows. Anything else, from an old link or a
+    # hand-edited URL, falls back to the default.
+    ORDERS = %w[
+      distance
+      course_name_ascending
+      provider_name_ascending
+      newest_course
+      start_date_ascending
+      fee_uk_ascending
+      fee_intl_ascending
+    ].freeze
 
     # The default order for a given location — used by callers (SearchForm,
     # SearchParamDefaults, HashExtractor) that need to know "what would the
@@ -30,7 +41,7 @@ module Courses
     end
 
     def should_reset_to_default?
-      @current_order.blank? || fee_order_without_fee_funding?
+      ORDERS.exclude?(@current_order) || fee_order_without_fee_funding?
     end
 
     def distance_without_location?

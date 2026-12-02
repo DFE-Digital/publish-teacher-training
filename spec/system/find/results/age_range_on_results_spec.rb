@@ -8,21 +8,12 @@ RSpec.describe "Search results show the age range when it tells courses apart", 
     given_providers_with_maths_and_primary_courses
   end
 
-  context "with grouped results" do
-    before { FeatureFlag.activate(:group_search_results) }
-
-    scenario "searching for courses" do
-      when_i_visit_the_results_page
-      then_a_card_whose_secondary_courses_share_an_age_range_does_not_show_it
-      and_a_card_whose_secondary_courses_have_different_age_ranges_shows_each
-      and_a_secondary_course_on_its_own_card_does_not_show_it
-      and_primary_courses_always_show_it
-    end
-  end
-
-  scenario "searching for courses without grouped results" do
+  scenario "searching for courses" do
     when_i_visit_the_results_page
-    then_every_course_shows_its_age_range
+    then_a_card_whose_secondary_courses_share_an_age_range_does_not_show_it
+    and_a_card_whose_secondary_courses_have_different_age_ranges_shows_each
+    and_a_secondary_course_on_its_own_card_does_not_show_it
+    and_primary_courses_always_show_it
   end
 
   def given_providers_with_maths_and_primary_courses
@@ -56,12 +47,6 @@ RSpec.describe "Search results show the age range when it tells courses apart", 
   def and_primary_courses_always_show_it
     expect(course_on_card("Primary (R001)")).to have_css("p.govuk-hint", exact_text: "Ages 5 to 11")
     expect(course_on_card("Primary (R002)")).to have_css("p.govuk-hint", exact_text: "Ages 5 to 11")
-  end
-
-  def then_every_course_shows_its_age_range
-    expect(result_card("Mathematics (B001)")).to have_css("p.govuk-hint", exact_text: "Ages 11 to 16")
-    expect(result_card("Mathematics (B002)")).to have_css("p.govuk-hint", exact_text: "Ages 11 to 16")
-    expect(result_card("Mathematics (S001)")).to have_css("p.govuk-hint", exact_text: "Ages 11 to 18")
   end
 
   def create_course(provider:, course_code:, age_range_in_years:, level: :secondary, subject: mathematics)

@@ -14,55 +14,39 @@ RSpec.describe "Search results show the accredited provider when searching by pr
     and_i_do_not_see_it_on_the_accredited_providers_own_course
   end
 
-  scenario "searching by a training partner that offers the same subject through different accredited providers" do
+  scenario "a training partner offers a subject through 2 accredited providers" do
     given_a_training_partner_offers_biology_through_two_accredited_providers
     when_i_search_by_provider("Oakwood Academy")
-    then_i_see_the_accredited_provider_under_each_course_name
+    then_the_training_partner_has_one_card
+    and_each_course_shows_its_own_accredited_provider
   end
 
-  context "with grouped results" do
-    before { FeatureFlag.activate(:group_search_results) }
-
-    scenario "a training partner offers a subject through 2 accredited providers" do
-      given_a_training_partner_offers_biology_through_two_accredited_providers
-      when_i_search_by_provider("Oakwood Academy")
-      then_the_training_partner_has_one_card
-      and_each_course_shows_its_own_accredited_provider
-    end
-
-    scenario "a training partner offers a subject through 1 accredited provider" do
-      given_a_training_partner_offers_biology_twice_through_one_accredited_provider
-      when_i_search_by_provider("Oakwood Academy")
-      then_the_training_partner_has_one_card
-      and_the_accredited_provider_shows_once_in_the_header
-    end
-
-    scenario "searching by an accredited provider with 2 training partners" do
-      given_an_accredited_provider_with_two_training_partners
-      when_i_search_by_provider("Manchester Metropolitan University")
-      then_each_training_partner_has_its_own_card_naming_the_accredited_provider
-      and_i_do_not_see_it_on_the_accredited_providers_own_card
-    end
-
-    scenario "searching by subject when a training partner offers it through 2 accredited providers" do
-      given_a_training_partner_offers_biology_through_two_accredited_providers
-      when_i_search_for_biology
-      then_the_training_partner_has_one_card
-      and_each_course_shows_its_own_accredited_provider
-    end
-
-    scenario "searching by subject when a training partner offers it through 1 accredited provider" do
-      given_a_training_partner_offers_biology_twice_through_one_accredited_provider
-      when_i_search_for_biology
-      then_the_training_partner_has_one_card
-      and_i_do_not_see_an_accredited_provider
-    end
+  scenario "a training partner offers a subject through 1 accredited provider" do
+    given_a_training_partner_offers_biology_twice_through_one_accredited_provider
+    when_i_search_by_provider("Oakwood Academy")
+    then_the_training_partner_has_one_card
+    and_the_accredited_provider_shows_once_in_the_header
   end
 
-  scenario "searching by subject without grouped results" do
+  scenario "searching by an accredited provider with 2 training partners" do
+    given_an_accredited_provider_with_two_training_partners
+    when_i_search_by_provider("Manchester Metropolitan University")
+    then_each_training_partner_has_its_own_card_naming_the_accredited_provider
+    and_i_do_not_see_it_on_the_accredited_providers_own_card
+  end
+
+  scenario "searching by subject when a training partner offers it through 2 accredited providers" do
     given_a_training_partner_offers_biology_through_two_accredited_providers
     when_i_search_for_biology
-    then_i_do_not_see_an_accredited_provider
+    then_the_training_partner_has_one_card
+    and_each_course_shows_its_own_accredited_provider
+  end
+
+  scenario "searching by subject when a training partner offers it through 1 accredited provider" do
+    given_a_training_partner_offers_biology_twice_through_one_accredited_provider
+    when_i_search_for_biology
+    then_the_training_partner_has_one_card
+    and_i_do_not_see_an_accredited_provider
   end
 
   def given_an_accredited_provider_with_a_training_partner
@@ -108,17 +92,6 @@ RSpec.describe "Search results show the accredited provider when searching by pr
   def and_i_do_not_see_it_on_the_accredited_providers_own_course
     within(result_card("Biology (MMU1)")) do
       expect(page).not_to have_content("Accredited by")
-    end
-  end
-
-  def then_i_see_the_accredited_provider_under_each_course_name
-    within(result_card("Biology (OAK1)")) do
-      expect(page).to have_css(".govuk-summary-card__content", text: "Ages 11 to 18, accredited by Manchester Metropolitan University")
-      expect(page).not_to have_css(".govuk-summary-card__title", text: "Accredited by")
-    end
-    within(result_card("Biology (OAK2)")) do
-      expect(page).to have_css(".govuk-summary-card__content", text: "Ages 11 to 18, accredited by Edge Hill University")
-      expect(page).not_to have_css(".govuk-summary-card__title", text: "Accredited by")
     end
   end
 
