@@ -285,6 +285,30 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
         )
       end
     end
+
+    [%w[qts qts_with_pgce_or_pgde], %w[qts_with_pgce_or_pgde qts]].each do |qualifications|
+      context "when filter by #{qualifications.join(' and ')}" do
+        let(:params) { { qualifications: } }
+
+        it "returns courses with either, but not courses without qts" do
+          expect(results).to match_collection(
+            [qts_course, pgce_with_qts_course, pgde_with_qts_course],
+            attribute_names: %w[qualification],
+          )
+        end
+      end
+    end
+
+    context "when filter by qts and an option the filter doesn't offer" do
+      let(:params) { { qualifications: %w[qts nonsense] } }
+
+      it "ignores the unknown option" do
+        expect(results).to match_collection(
+          [qts_course],
+          attribute_names: %w[qualification],
+        )
+      end
+    end
   end
 
   context "when filter for further education" do
