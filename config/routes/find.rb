@@ -62,6 +62,9 @@ namespace :find, path: "/", defaults: { host: URI.parse(Settings.find_url).host 
           post :undo
         end
       end
+      resource :account, only: %i[show destroy] do
+        get :delete
+      end
       resources :recent_searches, only: [:index], path: "recent-searches" do
         delete :clear_all, on: :collection
         post :undo, on: :collection
