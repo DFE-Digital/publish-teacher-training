@@ -223,11 +223,11 @@ module Courses
     def qualifications_scope
       return @scope if params[:qualifications].blank?
 
-      @applied_scopes[:qualifications_scope] = params[:qualifications]
-
       # Each ticked box adds its qualifications, so ticking more shows more.
       qualifications = Array(params[:qualifications]).flat_map { |option| QUALIFICATION_FILTERS.fetch(option, []) }.uniq
       return @scope if qualifications.empty?
+
+      @applied_scopes[:qualifications_scope] = params[:qualifications]
 
       @scope.where(qualification: qualifications.map { |qualification| Course.qualifications[qualification] })
     end
