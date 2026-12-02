@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class DeletedEntity < ApplicationRecord
-  validates :entity_name, :entity_id, :deleted_records, presence: true
+  validates :entity_name, inclusion: { in: %w[candidate] }
+  validates :entity_id, :deleted_records, presence: true
   validate :deleted_records_map_tables_to_ids
 
   def self.delete(...) = raise_readonly
