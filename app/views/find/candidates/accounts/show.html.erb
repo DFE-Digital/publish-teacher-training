@@ -1,0 +1,15 @@
+<%= content_for :page_title, t(".page_title") %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l"><%= t(".page_title") %></h1>
+
+    <h2 class="govuk-heading-m"><%= t(".sign_in_details.heading") %></h2>
+    <p class="govuk-body"><%= t(".sign_in_details.body") %></p>
+    <p class="govuk-body"><%= govuk_link_to t(".sign_in_details.link"), Settings.one_login.profile_url %></p>
+
+    <h2 class="govuk-heading-m"><%= t(".delete.heading") %></h2>
+    <p class="govuk-body"><%= t(".delete.body") %></p>
+    <p class="govuk-body"><%= govuk_link_to t(".delete.link"), delete_find_candidate_account_path %></p>
+  </div>
+</div>

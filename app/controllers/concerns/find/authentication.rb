@@ -142,6 +142,15 @@ module Find
       reset_candidate_session
     end
 
+    def after_sign_out_url(id_token)
+      return find_root_path unless Settings.one_login.enabled && id_token
+
+      OmniAuth::GovukOneLogin::LogoutUtility
+        .new(end_session_endpoint: Settings.one_login.logout_url)
+        .build_request(id_token_hint: id_token, post_logout_redirect_uri: Settings.one_login.post_logout_url)
+        .redirect_uri
+    end
+
     # Cookie management
     #
     def candidate_session

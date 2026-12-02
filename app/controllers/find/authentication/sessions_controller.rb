@@ -58,11 +58,7 @@ module Find
         flash[:success] = t(".sign_out")
 
         # Double clicking Sign out causes exception when Current.session has already been destroyed
-        if Settings.one_login.enabled && Current.session
-          redirect_to(logout_request(Current.session.id_token).redirect_uri, allow_other_host: true)
-        else
-          redirect_to(find_root_path)
-        end
+        redirect_to(after_sign_out_url(Current.session&.id_token), allow_other_host: true)
       end
 
       def failure
@@ -99,17 +95,6 @@ module Find
       def normalized_one_login_error_type
         candidate = params[:message].to_s.demodulize.underscore.sub(/_error\z/, "")
         KNOWN_ONE_LOGIN_ERROR_TYPES.include?(candidate) ? candidate : "other"
-      end
-
-      def logout_request(token)
-        logout_utility.build_request(
-          id_token_hint: token,
-          post_logout_redirect_uri: Settings.one_login.post_logout_url,
-        )
-      end
-
-      def logout_utility
-        OmniAuth::GovukOneLogin::LogoutUtility.new(end_session_endpoint: Settings.one_login.logout_url)
       end
     end
   end
