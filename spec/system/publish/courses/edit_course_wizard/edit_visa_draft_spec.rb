@@ -27,6 +27,18 @@ RSpec.describe "Editing a draft course's visa sponsorship with the course wizard
     and_the_course_sponsors_skilled_worker_visas
   end
 
+  scenario "a teacher degree apprenticeship can sponsor skilled worker visas" do
+    given_a_course_exists(:with_teacher_degree_apprenticeship, :can_not_sponsor_visa, accrediting_provider: provider)
+    when_i_visit_the_course_details_page
+    and_i_click_change_skilled_worker_visas
+    and_i_choose_and_continue "Yes"
+    and_i_choose_and_continue "No"
+
+    then_i_am_on_the_course_details_page
+    and_i_see "Visa sponsorship updated"
+    and_the_course_sponsors_skilled_worker_visas
+  end
+
 private
 
   def when_i_visit_the_course_details_page
