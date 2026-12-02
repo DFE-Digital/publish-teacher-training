@@ -17,7 +17,7 @@ module Publish
 
           schools_added_message(result.saved, result.unsaved)
 
-          redirect_to return_path
+          redirect_to completion_path
         end
 
         def remove_school

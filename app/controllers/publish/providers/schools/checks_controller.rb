@@ -21,7 +21,7 @@ module Publish
               flash[:success_with_body] = { title: t(".added"), body: gias_school.name }
             end
 
-            redirect_to return_path
+            redirect_to completion_path
           else
             render :show, status: :unprocessable_entity
           end

@@ -12,7 +12,7 @@ module Publish
   # Only flat values pass through; nested hashes and arrays are dropped.
   #
   # Optional params[:back_to] is an internal path for Cancel/Back only. After a
-  # successful action, use return_path (not back_to) so destroy never returns to
+  # successful action, use completion_path (not back_to) so destroy never returns to
   # a deleted record's show page. back_to is not forwarded onto the action URL.
   module ReturnToSupport
     extend ActiveSupport::Concern
@@ -20,7 +20,7 @@ module Publish
     included do
       helper_method :returning_to_support?,
                     :support_return_params,
-                    :return_path,
+                    :completion_path,
                     :back_path
     end
 
@@ -54,12 +54,12 @@ module Publish
       end
     end
 
-    def return_path
+    def completion_path
       returning_to_support? ? support_return_path(support_flow_params) : publish_return_path
     end
 
     def back_path
-      (returning_to_support? && url_from(params[:back_to])) || return_path
+      (returning_to_support? && url_from(params[:back_to])) || completion_path
     end
   end
 end
