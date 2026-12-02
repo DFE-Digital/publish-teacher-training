@@ -46,7 +46,7 @@ RSpec.describe "Viewing and editing a provider" do
     scenario "I can change a provider code" do
       when_i_click_on_the_change_link
       then_i_am_on_the_support_provider_edit_page
-      and_the_provider_code_has_no_hint
+      and_i_see_the_provider_code_guidance
       when_i_enter_a_provider_code("Z99")
       and_i_click_the_submit_button
       then_i_am_redirected_back_to_the_support_provider_show_page
@@ -172,9 +172,9 @@ private
     expect(page).to have_content("The provider code cannot be changed because the provider has one or more published courses")
   end
 
-  def and_the_provider_code_has_no_hint
+  def and_i_see_the_provider_code_guidance
     expect(page).to have_field("Provider code")
-    expect(page).to have_no_content("The provider code cannot be changed because the provider has one or more published courses")
+    expect(page).to have_content("We’ll check that the provider code is valid and is not already in use on Publish for this recruitment cycle")
   end
 
   def when_i_enter_a_provider_code(provider_code)

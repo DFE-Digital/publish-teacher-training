@@ -21,6 +21,7 @@ RSpec.describe "Support editing a provider code" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('name="provider[provider_code]"')
+      expect(response.body).to include("We’ll check that the provider code is valid and is not already in use on Publish for this recruitment cycle")
       expect(response.body).not_to include("The provider code cannot be changed")
     end
 
@@ -32,6 +33,7 @@ RSpec.describe "Support editing a provider code" do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('name="provider[provider_code]"')
       expect(response.body).to include("The provider code cannot be changed because the provider has one or more published courses")
+      expect(response.body).not_to include("We’ll check that the provider code is valid")
       expect(response.body).to include(provider.provider_code)
     end
 
