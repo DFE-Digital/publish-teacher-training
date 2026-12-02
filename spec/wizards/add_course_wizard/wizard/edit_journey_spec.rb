@@ -72,8 +72,8 @@ RSpec.describe "CourseWizard edit journey", type: :wizard do
 
   describe "#question_steps" do
     it "is empty when a change to the course's answers leaves the edit no question to ask" do
-      start_edit_of(:funding_type)
-      edit_request.state_store.write(qualification: "undergraduate_degree_with_qts")
+      start_edit_of(:visa)
+      edit_request.state_store.write(level: "further_education", qualification: "pgce")
 
       expect(edit_request.question_steps).to be_empty
     end
