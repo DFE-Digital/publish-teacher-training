@@ -30,6 +30,7 @@
   <% else %>
     <%= f.govuk_text_field :provider_code,
       label: { text: t(".provider_code"), size: "s" },
+      hint: { text: t(".provider_code_hint") },
       value: @update_provider_form&.submitted_provider_code || @provider.provider_code,
       width: 5 %>
   <% end %>
