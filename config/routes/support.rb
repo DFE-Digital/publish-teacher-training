@@ -43,7 +43,9 @@ namespace :support, constraints: { host: Settings.publish_hosts }, defaults: { h
 
       resources :users, controller: "providers/users", except: %i[new create destroy]
 
-      resources :history, only: :index, controller: "providers/history"
+      resources :history, only: :index, controller: "providers/history" do
+        resource :zendesk_ticket, only: %i[new create edit update], path: "zendesk-ticket", controller: "providers/history/zendesk_tickets"
+      end
 
       resources :courses do
         get "/download-full-course-information", on: :collection, to: "courses/exports#full_course_information", as: :download_full_course_information

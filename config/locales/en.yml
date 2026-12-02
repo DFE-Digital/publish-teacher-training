@@ -453,6 +453,9 @@ en:
             show: "User overview"
           history:
             index: History
+            zendesk_tickets:
+              new: Add Zendesk ticket
+              edit: Update Zendesk ticket
           accredited_providers:
             index: Accredited providers
           onboardings:
@@ -814,6 +817,11 @@ en:
               must_be_accredited: Accredited provider must be accredited
             training_provider:
               must_not_be_accredited: must not be accredited
+        provider_history_zendesk_ticket:
+          attributes:
+            ticket_number:
+              blank: Enter a Zendesk ticket number
+              invalid: Enter a Zendesk ticket number, like 694075
         provider:
           attributes:
             provider_name:

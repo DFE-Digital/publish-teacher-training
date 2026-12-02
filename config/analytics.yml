@@ -223,6 +223,13 @@ shared:
     - address3
     - about_us
     - value_proposition
+  provider_history_zendesk_ticket:
+    - id
+    - audit_id
+    - change_type
+    - ticket_number
+    - created_at
+    - updated_at
   provider_school:
     - id
     - provider_id

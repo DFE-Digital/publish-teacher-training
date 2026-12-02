@@ -36,6 +36,22 @@ RSpec.describe Support::Providers::HistoryQuery do
     expect(entry.new_value).to eq("3Schools Consortium")
     expect(entry.user_name).to eq("James Turner")
     expect(entry).to be_admin
+    expect(entry.zendesk_ticket).to be_nil
+  end
+
+  it "attaches a zendesk ticket to the matching change" do
+    audit = create_audit!(
+      auditable: provider,
+      user: admin,
+      changes: { "provider_name" => ["2Schools Consortium", "3Schools Consortium"] },
+    )
+    ticket = ProviderHistoryZendeskTicket.create!(audit:, change_type: "provider_name", ticket_number: "694075")
+
+    entry = entries.find { |item| item.change_type == :provider_name }
+
+    expect(entry.audit_id).to eq(audit.id)
+    expect(entry.zendesk_ticket).to eq(ticket)
+    expect(entry.zendesk_ticket.url).to eq("https://becomingateacher.zendesk.com/agent/tickets/694075")
   end
 
   it "returns provider code changes" do

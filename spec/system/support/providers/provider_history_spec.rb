@@ -176,6 +176,8 @@ private
     expect(page).to have_content("Change")
     expect(page).to have_content("Time")
     expect(page).to have_content("User")
+    expect(page).to have_content("Zendesk")
+    expect(page).to have_link("Add Zendesk ticket")
     expect(page).to have_content("Provider name changed from")
     expect(page).to have_content("3Schools Consortium")
     expect(page).to have_content("Course name changed from")

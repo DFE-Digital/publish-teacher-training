@@ -315,6 +315,12 @@ erDiagram
 		text site_code
 		uuid uuid
 	}
+	ProviderHistoryZendeskTicket {
+		integer audit_id FK
+		string change_type
+		integer id PK
+		string ticket_number
+	}
 	ProviderPartnership {
 		integer accredited_provider_id FK
 		integer id PK
@@ -591,11 +597,13 @@ erDiagram
 	Contact o|--}o "Audited::Audit" : ""
 	Course o|--}o "Audited::Audit" : ""
 	"Course::School" o|--}o "Audited::Audit" : ""
+	CourseEnrichment o|--}o "Audited::Audit" : ""
 	CourseSubject o|--}o "Audited::Audit" : ""
 	Organisation o|--}o "Audited::Audit" : ""
 	OrganisationUser o|--}o "Audited::Audit" : ""
 	Provider o|--}o "Audited::Audit" : ""
 	"Provider::School" o|--}o "Audited::Audit" : ""
+	Session o|--}o "Audited::Audit" : ""
 	Site o|--}o "Audited::Audit" : ""
 	SiteStatus o|--}o "Audited::Audit" : ""
 	User o|--}o "Audited::Audit" : ""
@@ -652,6 +660,7 @@ erDiagram
 	Provider o|..}o Provider : ""
 	GiasSchool ||--}o "Provider::School" : ""
 	"Provider::School" o|..}o Course : ""
+	"Audited::Audit" ||--}o ProviderHistoryZendeskTicket : ""
 	User o|--}o ProvidersOnboardingFormRequest : ""
 	Provider ||--}o ProvidersOnboardingFormRequest : ""
 	RecruitmentCycle o|..}o Course : ""
