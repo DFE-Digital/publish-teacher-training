@@ -6,11 +6,26 @@ en:
           change: Change
           time: Time
           user: User
+          zendesk: Zendesk
+          add_zendesk_ticket: Add Zendesk ticket
+          view_ticket: "View ticket #%{number}"
+          zendesk_ticket: Zendesk ticket
           admin: Admin
           no_changes: No changes have been recorded for this provider.
           no_results: No changes match ‘%{search}’.
           system_user: System
           deleted_user: Deleted user
+        zendesk_tickets:
+          new:
+            heading: Add Zendesk ticket
+            submit: Add Zendesk ticket
+          edit:
+            heading: Update Zendesk ticket
+            submit: Update Zendesk ticket
+          create:
+            added: Zendesk ticket added
+          update:
+            updated: Zendesk ticket updated
         search:
           label: Search history
           hint: Enter a course name, course code or user name.

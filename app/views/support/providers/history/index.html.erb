@@ -25,6 +25,7 @@
         <th scope="col" class="govuk-table__header"><%= t(".change") %></th>
         <th scope="col" class="govuk-table__header app-table--history__time"><%= t(".time") %></th>
         <th scope="col" class="govuk-table__header app-table--history__user"><%= t(".user") %></th>
+        <th scope="col" class="govuk-table__header app-table--history__zendesk"><%= t(".zendesk") %></th>
       </tr>
     </thead>
 
@@ -41,6 +42,17 @@
             <%= entry.user_name %>
             <% if entry.admin? %>
               <%= govuk_tag(text: t(".admin"), colour: "grey", classes: "govuk-!-margin-left-1") %>
+            <% end %>
+          </td>
+          <td class="govuk-table__cell app-table--history__zendesk">
+            <% if entry.zendesk_ticket %>
+              <%= govuk_link_to t(".view_ticket", number: entry.zendesk_ticket.ticket_number), entry.zendesk_ticket.url %>
+              <span aria-hidden="true"> | </span>
+              <%= govuk_link_to edit_support_recruitment_cycle_provider_history_zendesk_ticket_path(@provider.recruitment_cycle_year, @provider, entry.audit_id, change_type: entry.change_type) do %>
+                <%= t(".change") %><span class="govuk-visually-hidden"> <%= t(".zendesk_ticket") %></span>
+              <% end %>
+            <% else %>
+              <%= govuk_link_to t(".add_zendesk_ticket"), new_support_recruitment_cycle_provider_history_zendesk_ticket_path(@provider.recruitment_cycle_year, @provider, entry.audit_id, change_type: entry.change_type) %>
             <% end %>
           </td>
         </tr>

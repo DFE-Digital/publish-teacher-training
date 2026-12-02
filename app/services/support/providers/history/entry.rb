@@ -47,9 +47,9 @@ module Support
           "withdrawn" => "red",
         }.freeze
 
-        attr_reader :change_type, :old_value, :new_value, :created_at, :user, :user_id, :course
+        attr_reader :change_type, :old_value, :new_value, :created_at, :user, :user_id, :course, :audit_id, :zendesk_ticket
 
-        def self.entries_for(audit:, courses_by_id:)
+        def self.entries_for(audit:, courses_by_id:, zendesk_tickets_by_key: {})
           CHANGE_TYPES.filter_map do |change_type, definition|
             next unless audit.auditable_type == definition[:auditable_type]
 
@@ -68,6 +68,8 @@ module Support
               user: audit.user,
               user_id: audit.user_id,
               course: course_for(audit, courses_by_id),
+              audit_id: audit.id,
+              zendesk_ticket: zendesk_tickets_by_key[[audit.id, change_type.to_s]],
             )
           end
         end
@@ -122,7 +124,7 @@ module Support
         end
         private_class_method :course_for
 
-        def initialize(change_type:, old_value:, new_value:, created_at:, user:, user_id:, course:)
+        def initialize(change_type:, old_value:, new_value:, created_at:, user:, user_id:, course:, audit_id:, zendesk_ticket: nil)
           @change_type = change_type
           @old_value = old_value
           @new_value = new_value
@@ -130,6 +132,8 @@ module Support
           @user = user
           @user_id = user_id
           @course = course
+          @audit_id = audit_id
+          @zendesk_ticket = zendesk_ticket
         end
 
         def course_change?

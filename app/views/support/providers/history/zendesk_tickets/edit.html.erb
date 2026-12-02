@@ -1,0 +1,6 @@
+<%= render "form",
+      title: "support.providers.history.zendesk_tickets.edit",
+      heading: t(".heading"),
+      submit: t(".submit"),
+      url: support_recruitment_cycle_provider_history_zendesk_ticket_path(@provider.recruitment_cycle_year, @provider, @audit, change_type: @zendesk_ticket.change_type),
+      http_method: :patch %>

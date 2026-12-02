@@ -31,10 +31,16 @@ module Support
       end
 
       def entries_for(audits)
+        audits = audits.to_a
+        zendesk_tickets_by_key = ProviderHistoryZendeskTicket
+          .where(audit_id: audits.map(&:id))
+          .index_by { |ticket| [ticket.audit_id, ticket.change_type] }
+
         audits.flat_map do |audit|
           History::Entry.entries_for(
             audit:,
             courses_by_id:,
+            zendesk_tickets_by_key:,
           )
         end
       end

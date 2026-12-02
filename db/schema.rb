@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "btree_gist"
@@ -496,6 +496,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.index ["synonyms"], name: "index_provider_on_synonyms", using: :gin
   end
 
+  create_table "provider_history_zendesk_ticket", force: :cascade do |t|
+    t.bigint "audit_id", null: false
+    t.string "change_type", null: false
+    t.string "ticket_number", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["audit_id", "change_type"], name: "idx_on_audit_id_change_type_997bdbfdb9", unique: true
+  end
+
   create_table "provider_partnership", force: :cascade do |t|
     t.bigint "accredited_provider_id", null: false
     t.bigint "training_provider_id", null: false
@@ -895,6 +904,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   add_foreign_key "organisation_user", "organisation", name: "FK_organisation_user_organisation_organisation_id"
   add_foreign_key "organisation_user", "user", name: "FK_organisation_user_user_user_id"
   add_foreign_key "provider", "recruitment_cycle"
+  add_foreign_key "provider_history_zendesk_ticket", "audit"
   add_foreign_key "provider_school", "gias_school", on_delete: :cascade
   add_foreign_key "provider_school", "provider", on_delete: :cascade
   add_foreign_key "provider_ucas_preference", "provider", name: "fk_provider_ucas_preference__provider"

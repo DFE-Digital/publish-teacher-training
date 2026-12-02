@@ -1,0 +1,31 @@
+<%= render PageTitle.new(title:) %>
+
+<% content_for :before_content do %>
+  <%= govuk_back_link(
+        text: "Back",
+        href: support_recruitment_cycle_provider_history_index_path(@provider.recruitment_cycle_year, @provider),
+      ) %>
+<% end %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= form_with model: @zendesk_ticket, url:, method: http_method do |form| %>
+      <%= form.hidden_field :change_type %>
+      <%= form.govuk_error_summary %>
+
+      <%= form.govuk_text_field :ticket_number,
+            label: {
+              text: heading,
+              size: "l",
+              tag: "h1",
+              caption: { text: @provider.name_and_code, size: "l" },
+            } %>
+
+      <%= form.govuk_submit submit %>
+    <% end %>
+
+    <p class="govuk-body">
+      <%= govuk_link_to t("cancel"), support_recruitment_cycle_provider_history_index_path(@provider.recruitment_cycle_year, @provider) %>
+    </p>
+  </div>
+</div>
