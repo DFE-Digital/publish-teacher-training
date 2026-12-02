@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_082000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "btree_gist"
@@ -351,6 +351,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_082000) do
   end
 
   create_table "data_migrations", primary_key: "version", id: :string, force: :cascade do |t|
+  end
+
+  create_table "deleted_entity", force: :cascade do |t|
+    t.bigint "entity_id", null: false
+    t.string "entity_name", null: false
+    t.jsonb "deleted_records", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "feature_flag_state", force: :cascade do |t|

@@ -208,6 +208,12 @@ erDiagram
 		string status
 		string type
 	}
+	DeletedEntity {
+		jsonb deleted_records
+		integer entity_id
+		string entity_name
+		integer id PK
+	}
 	FeatureFlagState {
 		boolean active
 		integer id PK

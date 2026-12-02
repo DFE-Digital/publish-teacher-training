@@ -70,6 +70,12 @@ describe "/results" do
         expect(response).to have_http_status(:ok)
       end
 
+      it "handles a page number too big for the database" do
+        get "/results", params: { page: "99999999999999999999" }
+
+        expect(response).to have_http_status(:ok)
+      end
+
       it "still counts courses" do
         expect(page.text).to include("12 results")
       end
@@ -171,6 +177,16 @@ describe "/results" do
       expect(Find::Analytics::SearchResultsEvent).to have_received(:new).with(
         hash_including(search_params: hash_including(start_date: %w[jan_to_mar apr_to_jun jul_to_aug])),
       )
+    end
+  end
+
+  context "when the order is not one the results page offers" do
+    before { FeatureFlag.activate(:group_search_results) }
+
+    it "responds successfully" do
+      get "/results", params: { order: "invalid_order" }
+
+      expect(response).to have_http_status(:ok)
     end
   end
 end

@@ -30,7 +30,7 @@ module Courses
     end
 
     def should_reset_to_default?
-      @current_order.blank? || fee_order_without_fee_funding?
+      Courses::Query::ORDERS.exclude?(@current_order) || fee_order_without_fee_funding?
     end
 
     def distance_without_location?

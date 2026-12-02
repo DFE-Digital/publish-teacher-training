@@ -127,29 +127,6 @@ module Courses
       super.presence || self.minimum_degree_required = "show_all_courses"
     end
 
-    OrderingOption = Struct.new(:id, :name, keyword_init: true)
-
-    def ordering_options
-      [
-        OrderingOption.new(
-          id: "course_name_ascending",
-          name: I18n.t("helpers.label.courses_search_form.ordering.options.course_name_ascending"),
-        ),
-        OrderingOption.new(
-          id: "course_name_descending",
-          name: I18n.t("helpers.label.courses_search_form.ordering.options.course_name_descending"),
-        ),
-        OrderingOption.new(
-          id: "provider_name_ascending",
-          name: I18n.t("helpers.label.courses_search_form.ordering.options.provider_name_ascending"),
-        ),
-        OrderingOption.new(
-          id: "provider_name_descending",
-          name: I18n.t("helpers.label.courses_search_form.ordering.options.provider_name_descending"),
-        ),
-      ]
-    end
-
     RadiusOption = Struct.new(:value, :name, keyword_init: true)
     DEFAULT_RADIUS = 50
     SMALL_RADIUS = 10

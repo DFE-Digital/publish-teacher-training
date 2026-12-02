@@ -6,6 +6,8 @@ en:
         email: Email address
         prefix: Key prefix
         created_at: Date created
+      deleted_entity:
+        entity_id: Entity ID
       recruitment_cycle:
         year: Year
         start_date: Start date
@@ -42,6 +44,15 @@ en:
               blank: "Enter a name for the API key"
             submission_token:
               taken: "This API key was already created"
+        deleted_entity:
+          attributes:
+            entity_name:
+              inclusion: "must be candidate"
+            entity_id:
+              blank: "is required"
+            deleted_records:
+              blank: "are required"
+              invalid: "must map each table name to a list of IDs"
         user:
           attributes:
             first_name:

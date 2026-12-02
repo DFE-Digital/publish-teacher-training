@@ -342,6 +342,13 @@ shared:
     - revoked_at
     - created_at
     - updated_at
+  deleted_entity:
+    - id
+    - entity_id
+    - entity_name
+    - deleted_records
+    - created_at
+    - updated_at
   user:
     - id
     - email
