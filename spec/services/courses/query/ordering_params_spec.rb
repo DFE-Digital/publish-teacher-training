@@ -347,7 +347,7 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   describe "#order_sql" do
-    Courses::OrderingStrategy::ORDERS.each do |order|
+    described_class::ORDERS.each do |order|
       it "sorts by #{order}, which the search form allows" do
         query = described_class.new(params: { order:, latitude: 52.4862, longitude: -1.8904 }).tap(&:call)
 

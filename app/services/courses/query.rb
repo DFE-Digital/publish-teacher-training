@@ -4,6 +4,18 @@ module Courses
   class Query
     DEFAULT_RADIUS_IN_MILES = 10
     FUNDING_SORT_SQL = "case funding when 'fee' then 0 else 1 end"
+    # Each sort the results page offers, and the scope that applies it. A sort
+    # missing here isn't offered: Courses::OrderingStrategy resets it to the default.
+    ORDER_SCOPES = {
+      "distance" => :distance_ascending_order_scope,
+      "course_name_ascending" => :course_name_ascending_order_scope,
+      "provider_name_ascending" => :provider_name_ascending_order_scope,
+      "newest_course" => :newest_course_order_scope,
+      "start_date_ascending" => :start_date_ascending_order_scope,
+      "fee_uk_ascending" => :fee_uk_ascending_order_scope,
+      "fee_intl_ascending" => :fee_intl_ascending_order_scope,
+    }.freeze
+    ORDERS = ORDER_SCOPES.keys.freeze
 
     attr_reader :applied_scopes, :scope, :params
 
@@ -55,13 +67,7 @@ module Courses
       # Ordering
       @scope = master_subject_ordering_scope
       @scope = default_ordering_scope
-      @scope = distance_ascending_order_scope
-      @scope = course_name_ascending_order_scope
-      @scope = provider_name_ascending_order_scope
-      @scope = newest_course_order_scope
-      @scope = start_date_ascending_order_scope
-      @scope = fee_uk_ascending_order_scope
-      @scope = fee_intl_ascending_order_scope
+      @scope = order_scope
 
       log_query_info
 
@@ -391,15 +397,19 @@ module Courses
       @scope
     end
 
+    def order_scope
+      scope_name = ORDER_SCOPES[params[:order]]
+      return @scope unless scope_name
+
+      @applied_scopes[:order] = params[:order]
+      send(scope_name)
+    end
+
     def default_order_name
       @applied_scopes[:location].present? ? "distance" : "course_name_ascending"
     end
 
     def distance_ascending_order_scope
-      return @scope unless params[:order] == "distance"
-
-      @applied_scopes[:order] = params[:order]
-
       # Provider id and main subject keep each provider's courses of a subject
       # together, so grouped results don't split them into several cards.
       @scope.order(
@@ -408,10 +418,6 @@ module Courses
     end
 
     def course_name_ascending_order_scope
-      return @scope unless params[:order] == "course_name_ascending"
-
-      @applied_scopes[:order] = params[:order]
-
       @scope
         .select("course.*, provider.provider_name")
         .order(
@@ -425,10 +431,6 @@ module Courses
     end
 
     def provider_name_ascending_order_scope
-      return @scope unless params[:order] == "provider_name_ascending"
-
-      @applied_scopes[:order] = params[:order]
-
       @scope
         .select("course.*, provider.provider_name")
         .order(
@@ -442,10 +444,6 @@ module Courses
     end
 
     def newest_course_order_scope
-      return @scope unless params[:order] == "newest_course"
-
-      @applied_scopes[:order] = params[:order]
-
       @scope
         .select("course.*, provider.provider_name")
         .joins(latest_published_enrichment_join_sql)
@@ -456,10 +454,6 @@ module Courses
     end
 
     def start_date_ascending_order_scope
-      return @scope unless params[:order] == "start_date_ascending"
-
-      @applied_scopes[:order] = params[:order]
-
       @scope
         .select("course.*, provider.provider_name")
         .order(
@@ -505,10 +499,6 @@ module Courses
     end
 
     def fee_uk_ascending_order_scope
-      return @scope unless params[:order] == "fee_uk_ascending"
-
-      @applied_scopes[:order] = params[:order]
-
       @scope
         .select("course.*, #{funding_sorting}, provider.provider_name, #{fee_sort_sql('FeeUkEu')} as uk_fee")
         .joins(latest_published_enrichment_join_sql)
@@ -526,10 +516,6 @@ module Courses
     end
 
     def fee_intl_ascending_order_scope
-      return @scope unless params[:order] == "fee_intl_ascending"
-
-      @applied_scopes[:order] = params[:order]
-
       @scope
         .select("course.*, #{funding_sorting}, provider.provider_name, #{fee_sort_sql('FeeInternational')} as intl_fee")
         .joins(latest_published_enrichment_join_sql)
