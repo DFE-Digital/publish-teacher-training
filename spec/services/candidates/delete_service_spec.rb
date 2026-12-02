@@ -21,17 +21,21 @@ RSpec.describe Candidates::DeleteService do
     let(:course) { create(:course) }
     let!(:authentication) { create(:authentication, authenticable: candidate) }
     let!(:session) { create(:session, sessionable: candidate) }
+    let!(:signed_out_session_id) { create(:session, sessionable: candidate, session_key: "signed-out").tap(&:destroy!).id }
     let!(:saved_course) { create(:saved_course, candidate:, course:, note: "Close to home") }
     let!(:recent_search) { create(:recent_search, find_candidate: candidate) }
     let!(:discarded_recent_search) { create(:recent_search, find_candidate: candidate, discarded_at: Time.current) }
     let!(:email_alert) { create(:email_alert, candidate:) }
     let!(:unsubscribed_email_alert) { create(:email_alert, candidate:, unsubscribed_at: Time.current) }
 
+    def session_audits = Audited.audit_class.where(auditable_type: "Session", auditable_id: [session.id, signed_out_session_id])
+
     it "removes the candidate and every row of their personal data without writing an audit" do
       expect { described_class.call(candidate:) }
         .to change { remaining_rows(candidate.id) }
         .from(candidate: 1, saved_course: 1, session: 1, authentication: 1, recent_search: 2, email_alert: 2, audit: 1)
         .to(candidate: 0, saved_course: 0, session: 0, authentication: 0, recent_search: 0, email_alert: 0, audit: 0)
+        .and change(session_audits, :count).from(3).to(0)
     end
 
     it "leaves other candidates, their courses and providers, and users sharing the candidate's id untouched" do
@@ -39,9 +43,10 @@ RSpec.describe Candidates::DeleteService do
       create(:authentication, authenticable: other_candidate, subject_key: "other")
       create(:saved_course, candidate: other_candidate, course:, note: "Also saved")
       user = create(:user, id: candidate.id)
+      user_session = create(:session, sessionable: user, session_key: "publish-user")
 
       expect { described_class.call(candidate:) }.not_to(change do
-        [remaining_rows(other_candidate.id), course.reload.attributes, course.provider.reload.attributes, user.authentications.reload.to_a]
+        [remaining_rows(other_candidate.id), course.reload.attributes, course.provider.reload.attributes, user.authentications.reload.to_a, user_session.audits.reload.to_a]
       end)
     end
 
@@ -50,7 +55,7 @@ RSpec.describe Candidates::DeleteService do
     end
 
     it "records every removed row for data retention" do
-      audit = candidate.audits.sole
+      audits = candidate.audits.ids + session_audits.ids
 
       described_class.call(candidate:, retention: true)
 
@@ -64,7 +69,7 @@ RSpec.describe Candidates::DeleteService do
           "authentication" => [authentication.id],
           "candidate_recent_search" => contain_exactly(recent_search.id, discarded_recent_search.id),
           "candidate_email_alerts" => contain_exactly(email_alert.id, unsubscribed_email_alert.id),
-          "audit" => [audit.id],
+          "audit" => match_array(audits),
         },
       )
     end
@@ -100,6 +105,7 @@ RSpec.describe Candidates::DeleteService do
       Session.where(sessionable_type: "Candidate", sessionable_id: candidate.id).delete_all
       Candidate.where(id: candidate.id).delete_all
       Audited.audit_class.where(auditable_type: "Candidate", auditable_id: candidate.id).delete_all
+      Audited.audit_class.where(auditable_type: "Session").where("audited_changes ->> 'sessionable_id' = ?", candidate.id.to_s).delete_all
     end
 
     it "waits for a sign-in holding the candidate and removes the session it wrote" do

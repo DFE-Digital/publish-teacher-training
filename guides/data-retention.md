@@ -46,7 +46,7 @@ Every column is listed in [`config/analytics.yml`](../config/analytics.yml). dfe
 
 - **Locked.** It locks the candidate row first. Find's sign-in locks the candidate too (`Candidate.lock_for_sign_in`), before updating their email and again before writing a session, so a sign-in racing a deletion either finishes first and has what it wrote deleted, or finds the candidate gone and fails. Tables with a foreign key to `candidate` wait on the same lock.
 - **Repeatable.** Deleting a candidate who is already gone counts as done and writes no second entry.
-- **No new audit.** It deletes the candidate's audits and destroys the candidate without auditing, so no final copy of the email address is written. Audits name a signed-in candidate as the actor, but `Candidate` is the only audited model Find writes, so those audits are the candidate's own and go too. Check this again if Find starts writing another audited model.
+- **No new audit.** It deletes the candidate's audits and destroys the candidate and their sessions without auditing, so no final copy of the email address or IP is written. Find writes audits for two models, `Candidate` and `Session`. A session's audits name the candidate only in `audited_changes` (`sessionable_type`, `sessionable_id`), because the session row is gone after sign-out, so they are matched there. Check this again if Find starts writing another audited model.
 - **Jobs.** `EmailAlertMailerJob` takes ids and is discarded when the alert has gone. No job creates candidates.
 
 ### In the database
@@ -61,7 +61,7 @@ Each row is covered by [`delete_service_spec.rb`](../spec/services/candidates/de
 | `authentication` | `authenticable` | One Login subject | Deleted |
 | `candidate_recent_search` | `find_candidate_id` | Location and filters | Deleted, discarded searches included |
 | `candidate_email_alerts` | `candidate_id` | Location and filters | Deleted, unsubscribed alerts included |
-| `audit` | `auditable` | Email address history, IP address | Deleted |
+| `audit` | `auditable`, or `audited_changes` for `Session` | Email address history, IP address | Deleted, signed-out sessions' audits included |
 | `deleted_entity` | `entity_id` | None, ids only | Kept |
 
 ### Outside the database
