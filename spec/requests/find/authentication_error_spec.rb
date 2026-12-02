@@ -82,5 +82,17 @@ RSpec.describe "Authentication error", service: :find, type: :request do
         hash_including(tags: hash_including(error_type: "other")),
       )
     end
+
+    it "includes the raw message and strategy in the Sentry extras" do
+      get "/auth/failure", params: { message: "something_unexpected", strategy: "openid_connect" }
+
+      expect(Sentry).to have_received(:capture_message).with(
+        "One Login failure",
+        hash_including(
+          tags: hash_including(error_type: "other"),
+          extra: hash_including(raw_message: "something_unexpected", strategy: "openid_connect"),
+        ),
+      )
+    end
   end
 end
