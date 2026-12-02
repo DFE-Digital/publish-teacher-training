@@ -109,20 +109,20 @@ RSpec.describe Candidates::DeleteService do
     end
 
     it "waits for a sign-in holding the candidate and removes the session it wrote" do
-      share_locked = Concurrent::Event.new
+      sign_in_locked = Concurrent::Event.new
 
       sign_in = Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
           Candidate.transaction do
             Candidate.lock_for_sign_in(candidate.id)
-            share_locked.set
+            sign_in_locked.set
             sleep 0.2
             create(:session, sessionable: candidate)
           end
         end
       end
 
-      expect(share_locked.wait(10)).to be(true)
+      expect(sign_in_locked.wait(10)).to be(true)
       described_class.call(candidate:)
       sign_in.value
 
