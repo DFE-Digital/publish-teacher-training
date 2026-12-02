@@ -50,7 +50,11 @@ module Support
         .order(subject_name: :asc)
         .includes(:subject_group)
 
-      if filter_params[:text_search].present?
+      selected_subject = subject_selected_from_autocomplete
+
+      if selected_subject.present?
+        scope = scope.where(id: selected_subject.id)
+      elsif filter_params[:text_search].present?
         scope = matching_subjects(scope, filter_params[:text_search])
       end
 
@@ -66,8 +70,25 @@ module Support
       )
     end
 
+    def subject_selected_from_autocomplete
+      return if filter_params[:subject_code].blank?
+      return if filter_params[:text_search].blank?
+
+      subject = Subject.find_by(
+        subject_code: filter_params[:subject_code],
+      )
+
+      return unless subject&.subject_name == filter_params[:text_search]
+
+      subject
+    end
+
     def filter_params
-      @filter_params ||= params.permit(:text_search, :page)
+      @filter_params ||= params.permit(
+        :text_search,
+        :subject_code,
+        :page,
+      )
     end
 
     def match_synonyms_text

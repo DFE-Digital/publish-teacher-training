@@ -38,10 +38,17 @@ RSpec.describe "Add match synonyms to subjects" do
 
   scenario "searching for a subject using autocomplete", :js do
     given_i_visit_the_support_subjects_page
-    when_i_type_part_of_a_subject
-    then_i_see_matching_subject_suggestions
-    when_i_select_mathematics_from_the_suggestions
-    then_mathematics_is_in_the_search_field
+    when_i_type_part_of_history
+    then_i_see_matching_history_suggestions
+    when_i_select_history_from_the_suggestions
+    and_i_apply_the_filters
+    then_i_see_only_history
+  end
+
+  scenario "searching for subjects using partial text" do
+    given_i_visit_the_support_subjects_page
+    when_i_search_for_hi
+    then_i_see_subjects_matching_hi
   end
 
   scenario "clearing a subject filter" do
@@ -178,39 +185,71 @@ RSpec.describe "Add match synonyms to subjects" do
     visit support_subjects_path
   end
 
-  def when_i_type_part_of_a_subject
-    fill_in "text_search", with: "Mat"
+  def when_i_type_part_of_history
+    fill_in "text_search", with: "His"
   end
 
-  def then_i_see_matching_subject_suggestions
+  def then_i_see_matching_history_suggestions
     within("[role='listbox']") do
       expect(page).to have_css(
         "[role='option']",
-        text: "Mathematics",
+        text: "History",
         exact_text: true,
       )
 
       expect(page).to have_css(
         "[role='option']",
-        text: "Primary with mathematics",
+        text: "Primary with geography and history",
         exact_text: true,
       )
     end
   end
 
-  def when_i_select_mathematics_from_the_suggestions
+  def when_i_select_history_from_the_suggestions
     page.find(
       "[role='option']",
-      text: "Mathematics",
+      text: "History",
       exact_text: true,
     ).click
   end
 
-  def then_mathematics_is_in_the_search_field
-    expect(page).to have_field(
-      "text_search",
-      with: "Mathematics",
-    )
+  def and_i_apply_the_filters
+    click_link_or_button "Apply filters"
+  end
+
+  def then_i_see_only_history
+    within("table tbody") do
+      expect(page).to have_css(
+        "a",
+        text: "History",
+        exact_text: true,
+      )
+
+      expect(page).to have_no_content(
+        "Primary with geography and history",
+      )
+
+      expect(page).to have_css("tr", count: 1)
+    end
+  end
+
+  def when_i_search_for_hi
+    fill_in "text_search", with: "hi"
+    click_link_or_button "Apply filters"
+  end
+
+  def then_i_see_subjects_matching_hi
+    within("table tbody") do
+      expect(page).to have_css(
+        "a",
+        text: "History",
+        exact_text: true,
+      )
+
+      expect(page).to have_content(
+        "Primary with geography and history",
+      )
+    end
   end
 
   def and_i_clear_the_filters
