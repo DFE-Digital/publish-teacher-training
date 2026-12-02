@@ -451,7 +451,6 @@ en:
             index: "Schools"
           users:
             show: "User overview"
-            delete: "Are you sure you want to remove this user?"
           history:
             index: History
           accredited_providers:
@@ -1207,7 +1206,6 @@ en:
     visa_partner_warning: "Changing your answer will not change visa information for courses you or your training partners have already created."
     visa_warning: "Changing your answer will not change visa information for courses you have already created."
     visa_changes: "Visa sponsorship updated"
-    user_removed: "User removed"
     user_added: "User added"
     enqueued_schools: "We are adding your schools to this course. After a minute, refresh your browser to see the schools that have been added."
   warning:

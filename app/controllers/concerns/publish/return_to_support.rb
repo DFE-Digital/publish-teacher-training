@@ -10,13 +10,18 @@ module Publish
   # List/flow state for the Support return trip lives under params[:support_return]
   # so it cannot collide with Publish's own query params (e.g. page).
   # Only flat values pass through; nested hashes and arrays are dropped.
+  #
+  # Optional params[:back_to] is an internal path for Cancel/Back only. After a
+  # successful action, use return_path (not back_to) so destroy never returns to
+  # a deleted record's show page. back_to is not forwarded onto the action URL.
   module ReturnToSupport
     extend ActiveSupport::Concern
 
     included do
       helper_method :returning_to_support?,
                     :support_return_params,
-                    :return_path
+                    :return_path,
+                    :back_path
     end
 
   private
@@ -51,6 +56,10 @@ module Publish
 
     def return_path
       returning_to_support? ? support_return_path(support_flow_params) : publish_return_path
+    end
+
+    def back_path
+      (returning_to_support? && url_from(params[:back_to])) || return_path
     end
   end
 end

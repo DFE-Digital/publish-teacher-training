@@ -37,13 +37,11 @@ module Publish
       params[:display_errors].present?
     end
 
-    def check_interrupt_redirects(use_redirect_back_to: true)
-      if current_user && !current_user.accepted_terms?
-        redirect_to publish_accept_terms_path
-      elsif use_redirect_back_to
-        redirect_to session[:redirect_back_to] if session[:redirect_back_to].present?
-        session.delete(:redirect_back_to)
-      end
+    def check_interrupt_redirects
+      return if current_user.nil? || current_user.accepted_terms?
+
+      session[:redirect_back_to] = request.fullpath if request.get? || request.head?
+      redirect_to publish_accept_terms_path
     end
 
     def clear_previous_cycle_year_in_session
