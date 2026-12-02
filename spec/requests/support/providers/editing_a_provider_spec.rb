@@ -21,7 +21,7 @@ RSpec.describe "Support editing a provider code" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('name="provider[provider_code]"')
-      expect(response.body).to include("You can only change the provider code before the provider publishes their first course.")
+      expect(response.body).not_to include("The provider code cannot be changed")
     end
 
     it "shows the provider code as text when a course has been published" do
@@ -31,7 +31,7 @@ RSpec.describe "Support editing a provider code" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('name="provider[provider_code]"')
-      expect(response.body).to include("This provider code cannot be changed because the provider has published a course.")
+      expect(response.body).to include("The provider code cannot be changed because the provider has one or more published courses")
       expect(response.body).to include(provider.provider_code)
     end
 
