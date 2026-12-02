@@ -54,13 +54,21 @@ module Publish
     def destroy
       UserAssociationsService::Delete.call(user: provider_user, providers: provider)
 
-      if removing_yourself?
-        flash[:success] = t(".removed_yourself", provider_name: provider.provider_name)
-        redirect_to publish_root_path
-      else
-        flash[:success] = t(".removed_other", name: provider_user.full_name, provider_name: provider.provider_name)
-        redirect_to publish_provider_users_path(params[:provider_code])
-      end
+      flash[:success] = if removing_yourself?
+                          t(".removed_yourself", provider_name: provider.provider_name)
+                        else
+                          t(".removed_other", name: provider_user.full_name, provider_name: provider.provider_name)
+                        end
+
+      # return_path is the Support list (or Publish index). Self-remove without
+      # Support goes to Publish root; back_to is only for Cancel/Back.
+      redirect_to(
+        if removing_yourself? && !returning_to_support?
+          publish_root_path
+        else
+          return_path
+        end,
+      )
     end
 
   private
@@ -81,5 +89,19 @@ module Publish
       provider_user == current_user
     end
     helper_method :removing_yourself?
+
+    def user_delete_path_with_return
+      delete_publish_provider_user_path(
+        provider_code: params[:provider_code],
+        id: params[:id],
+        **support_return_params,
+      )
+    end
+    helper_method :user_delete_path_with_return
+
+    def user_delete_return_path
+      returning_to_support? ? back_path : publish_provider_user_path(id: params[:id])
+    end
+    helper_method :user_delete_return_path
   end
 end
