@@ -47,7 +47,7 @@ en:
         deleted_entity:
           attributes:
             entity_name:
-              blank: "is required"
+              inclusion: "must be candidate"
             entity_id:
               blank: "is required"
             deleted_records:

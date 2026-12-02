@@ -6,7 +6,7 @@ RSpec.describe DeletedEntity do
   describe "validations" do
     subject { build(:deleted_entity) }
 
-    it { is_expected.to validate_presence_of(:entity_name) }
+    it { is_expected.to validate_inclusion_of(:entity_name).in_array(%w[candidate]) }
     it { is_expected.to validate_presence_of(:entity_id) }
     it { is_expected.to validate_presence_of(:deleted_records) }
 
