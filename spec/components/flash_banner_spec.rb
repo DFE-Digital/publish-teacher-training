@@ -95,6 +95,18 @@ describe FlashBanner do
     it "has correct ARIA role" do
       expect(component).to have_css('.govuk-notification-banner[role="alert"]')
     end
+
+    context "when the body is a list of paragraphs" do
+      let(:flash) do
+        ActionDispatch::Flash::FlashHash.new(
+          "success_with_body" => { "title" => "Account deleted", "body" => ["First paragraph.", "Second paragraph."] },
+        )
+      end
+
+      it "renders each as its own paragraph" do
+        expect(component.all(".govuk-notification-banner__content p.govuk-body").map(&:text)).to eq(["First paragraph.", "Second paragraph."])
+      end
+    end
   end
 
   describe "multiple flash messages" do
