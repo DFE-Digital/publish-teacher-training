@@ -4,6 +4,8 @@
     path: suggest_support_subjects_path,
     format: "subject",
     min_length: 3,
+    id_field: "code",
+    hidden_name: "subject_code",
   ),
 ) do %>
   <%= label_tag "text_search",
@@ -14,4 +16,5 @@
                      spellcheck: false,
                      class: "govuk-input",
                      autocomplete: "off" %>
+  <%= hidden_field_tag "subject_code", helpers.params[:subject_code] %>
 <% end %>
