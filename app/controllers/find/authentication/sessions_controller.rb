@@ -75,6 +75,8 @@ module Find
             threshold: thresholded ? ERROR_REPORTING_THRESHOLD : 1,
           }, extra: {
             session_id: request.session&.id&.public_id,
+            raw_message: params[:message].to_s.truncate(100),
+            strategy: params[:strategy].to_s.truncate(50),
           })
         end
 
