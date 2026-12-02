@@ -19,7 +19,6 @@ en:
           visible: Visible
         values:
           "no": "No"
-          none: None
           "yes": "Yes"
         no_incentives:
           heading: There are no financial incentives for %{year}
@@ -32,7 +31,6 @@ en:
           body: Create blank hidden financial incentives for missing subjects before making this year visible.
           create: Create blank incentives for missing subjects
         make_visible: Make %{year} incentives visible
-        visible_tag: "%{year} incentives are visible"
         create_blank: Create blank incentive
         table:
           action: Action
@@ -79,7 +77,6 @@ en:
         submit: Update %{subject_name} financial incentives for the %{year_range} recruitment cycle
         values:
           "no": "No"
-          none: None
           "yes": "Yes"
       create_year:
         success:
