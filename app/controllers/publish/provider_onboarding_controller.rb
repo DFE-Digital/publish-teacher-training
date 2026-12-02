@@ -18,7 +18,7 @@ module Publish
       # Update the onboarding request with submitted form details and validate provider fields.
       # Support users who came from the request page return there. Everyone else goes to check your answers.
       if @onboarding_request.update_form_details(onboarding_request_params)
-        redirect_to return_path, flash: support_update_flash
+        redirect_to completion_path, flash: support_update_flash
       else
         render :show
       end

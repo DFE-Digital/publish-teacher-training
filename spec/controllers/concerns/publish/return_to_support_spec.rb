@@ -30,7 +30,7 @@ RSpec.describe Publish::ReturnToSupport do
     ActionController::Parameters.new(hash)
   end
 
-  describe "#support_return_params and #return_path" do
+  describe "#support_return_params and #completion_path" do
     context "when an admin requests return_to=support" do
       before do
         controller.current_user = admin
@@ -47,7 +47,7 @@ RSpec.describe Publish::ReturnToSupport do
           return_to: "support",
           support_return: state,
         )
-        expect(controller.send(:return_path)).to eq(
+        expect(controller.send(:completion_path)).to eq(
           controller.send(:support_return_path, state),
         )
       end
@@ -61,7 +61,7 @@ RSpec.describe Publish::ReturnToSupport do
 
       it "returns no support_return_params and uses the Publish path" do
         expect(controller.send(:support_return_params)).to eq({})
-        expect(controller.send(:return_path)).to eq(:publish_path)
+        expect(controller.send(:completion_path)).to eq(:publish_path)
       end
     end
 
@@ -76,7 +76,7 @@ RSpec.describe Publish::ReturnToSupport do
 
       it "returns no support_return_params and uses the Publish path" do
         expect(controller.send(:support_return_params)).to eq({})
-        expect(controller.send(:return_path)).to eq(:publish_path)
+        expect(controller.send(:completion_path)).to eq(:publish_path)
       end
     end
 
@@ -88,7 +88,7 @@ RSpec.describe Publish::ReturnToSupport do
 
       it "returns no support_return_params and uses the Publish path" do
         expect(controller.send(:support_return_params)).to eq({})
-        expect(controller.send(:return_path)).to eq(:publish_path)
+        expect(controller.send(:completion_path)).to eq(:publish_path)
       end
     end
   end

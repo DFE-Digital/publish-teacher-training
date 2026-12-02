@@ -39,13 +39,13 @@ module Publish
         # Already removed, for example by a second submit of the form.
         if @provider_partnership.nil?
           set_removed_flash(partner) if partner
-          redirect_to return_path
+          redirect_to completion_path
           return
         end
 
         if @provider_partnership.destroy
           set_removed_flash(@provider_partnership.accredited_provider)
-          redirect_to return_path
+          redirect_to completion_path
         else
           render :delete, status: :unprocessable_content
         end

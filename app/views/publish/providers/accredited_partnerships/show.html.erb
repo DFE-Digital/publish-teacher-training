@@ -1,7 +1,7 @@
 <% content_for :page_title, "#{@accredited_provider.provider_name} (#{@accredited_provider.provider_code})" %>
 <% content_for :before_content do %>
   <%= render GovukComponent::BackLinkComponent.new(
-        href: return_path,
+        href: completion_path,
       ) %>
 <% end %>
 <h1 class="govuk-heading-l">

@@ -15,7 +15,7 @@ module Publish
       return unless @user_form.save!
 
       UserAssociationsService::Create.call(user: @user_form.model, provider:) if @user_form.model.providers.exclude?(provider)
-      redirect_to return_path, flash: { success: I18n.t("success.user_added") }
+      redirect_to completion_path, flash: { success: I18n.t("success.user_added") }
     end
 
   private

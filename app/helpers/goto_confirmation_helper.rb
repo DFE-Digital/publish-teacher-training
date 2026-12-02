@@ -35,7 +35,7 @@ module GotoConfirmationHelper
         **support_return_params,
       )
     else
-      return_path
+      completion_path
     end
   end
 end

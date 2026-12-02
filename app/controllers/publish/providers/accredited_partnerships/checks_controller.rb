@@ -26,7 +26,7 @@ module Publish
             notify_accredited_provider_users
 
             flash[:success_with_body] = { "title" => t(".added"), "body" => accredited_provider.provider_name }
-            redirect_to return_path
+            redirect_to completion_path
           else
             flash[:error] = { "message" => @partnership.errors[:accredited_provider].first }
             render :show

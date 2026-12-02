@@ -60,13 +60,13 @@ module Publish
                           t(".removed_other", name: provider_user.full_name, provider_name: provider.provider_name)
                         end
 
-      # return_path is the Support list (or Publish index). Self-remove without
+      # completion_path is the Support list (or Publish index). Self-remove without
       # Support goes to Publish root; back_to is only for Cancel/Back.
       redirect_to(
         if removing_yourself? && !returning_to_support?
           publish_root_path
         else
-          return_path
+          completion_path
         end,
       )
     end

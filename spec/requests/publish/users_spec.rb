@@ -357,7 +357,7 @@ RSpec.describe "Publish provider users", type: :request do
         provider_code: provider.provider_code,
         id: provider_user.id,
         return_to: "support",
-        # back_to may be the show page; destroy must still use return_path (list).
+        # back_to may be the show page; destroy must still use completion_path (list).
         back_to: support_recruitment_cycle_provider_user_path(
           provider.recruitment_cycle_year,
           provider,

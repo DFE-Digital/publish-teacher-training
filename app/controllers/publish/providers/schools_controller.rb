@@ -34,7 +34,7 @@ module Publish
       def destroy
         if school_removal.call
           flash[:success] = removal_success_message
-          redirect_to return_path
+          redirect_to completion_path
         else
           redirect_to school_delete_path_with_return,
                       flash: { warning: cannot_remove_school_message }
