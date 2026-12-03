@@ -158,6 +158,23 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
+  describe "#answers_expired?" do
+    it "is true on a later step when nothing is saved" do
+      expect(wizard_on(:second)).to be_answers_expired
+      expect(wizard_on(:check_answers)).to be_answers_expired
+    end
+
+    it "is false on the first step when nothing is saved, because that is a new journey" do
+      expect(wizard_on(:first)).not_to be_answers_expired
+    end
+
+    it "is false when an answer is saved" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers)).not_to be_answers_expired
+    end
+  end
+
   describe "#final_step?" do
     it "is true only on check answers" do
       expect(wizard_on(:second)).not_to be_final_step

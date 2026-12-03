@@ -15,6 +15,7 @@ module BaseWizardController
 
   included do
     before_action :set_wizard, except: :new
+    before_action :exit_expired_journey, except: :new
     before_action :redirect_to_first_invalid_step, only: :show
 
     helper_method :wizard, :current_step, :current_step_name
@@ -76,6 +77,15 @@ private
       current_step: step_id,
       current_step_params: params,
     )
+  end
+
+  # A journey whose answers are gone, because they expired or the state_key
+  # is not known, goes to the exit page with a message to start again.
+  def exit_expired_journey
+    return unless wizard.answers_expired?
+
+    flash[:warning] = t("base_wizard.answers_expired")
+    redirect_to wizard.exit_path
   end
 
   # A step opens only when every step before it is valid. A journey that
