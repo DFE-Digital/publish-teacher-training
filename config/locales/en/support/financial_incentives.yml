@@ -75,6 +75,7 @@ en:
         confirm_changes: Confirm changes
         values:
           "no": "No"
+          none: None
           "yes": "Yes"
       create_year:
         success:

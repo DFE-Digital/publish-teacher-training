@@ -35,6 +35,7 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
 
   scenario "publishing a year and confirming edits to a visible incentive" do
     given_the_current_year_has_hidden_financial_incentives
+    and_physics_has_no_incentive_amounts
     when_i_visit_the_current_year_financial_incentives_page
     and_i_choose_to_make_the_current_year_visible
     then_i_see_the_publish_confirmation_page
@@ -96,11 +97,16 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     and_i_see_mathematics_is_missing_on_the_current_year_page
   end
 
-  scenario "hiding the action column for previous recruitment cycles" do
+  scenario "hiding the action column and publish button for previous recruitment cycles" do
     given_the_previous_year_has_financial_incentives
     when_i_visit_the_previous_year_financial_incentives_page
     then_i_do_not_see_the_action_column
     and_i_do_not_see_change_links
+    and_i_do_not_see_the_make_visible_button_for_the_previous_year
+
+    given_mathematics_is_missing_a_financial_incentive_for_the_previous_year
+    when_i_visit_the_previous_year_financial_incentives_page
+    then_i_see_the_missing_subjects_banner_without_a_create_button
   end
 
   scenario "visiting an unsupported year redirects to the landing page" do
@@ -254,9 +260,24 @@ private
   end
 
   def then_i_see_the_published_tag_in_the_page_heading
-    within("h1") do
-      expect(page).to have_content("Published")
-    end
+    expect(page).to have_css("h1", exact_text: "Financial incentives #{FinancialIncentive.year_range(current_year)}")
+    expect(page).to have_no_css("h1 .govuk-tag")
+    expect(page).to have_css("h1 + p .govuk-tag", text: "Published")
+  end
+
+  def given_mathematics_is_missing_a_financial_incentive_for_the_previous_year
+    @mathematics = Subject.find_by!(subject_name: "Mathematics")
+    FinancialIncentive.find_by!(subject: mathematics, year: previous_year).destroy!
+  end
+
+  def and_i_do_not_see_the_make_visible_button_for_the_previous_year
+    expect(page).to have_no_link("Make #{previous_year} incentives visible")
+  end
+
+  def then_i_see_the_missing_subjects_banner_without_a_create_button
+    expect(page).to have_content("1 subject missing financial incentives for #{previous_year}")
+    expect(page).to have_no_button("Create blank incentives for missing subjects")
+    expect(page).to have_no_button("Create blank incentive")
   end
 
   def then_i_do_not_see_the_status_column
@@ -344,6 +365,9 @@ private
   def then_i_see_the_visible_incentive_confirmation_page
     expect(page).to have_content("Confirm changes to this visible financial incentive")
     expect(page).to have_content("£12,345")
+    within_summary_row("Scholarship") do
+      expect(page).to have_content("None")
+    end
     expect(page).to have_no_content("translation missing")
   end
 
