@@ -38,7 +38,7 @@ class CourseIncentive::View
 
     text = if bursary.present? && scholarship.present?
              I18n.t(
-               "financial_incentive.hint.bursaries_and_scholarship",
+               degree_dependent ? "financial_incentive.hint.bursaries_up_to_and_scholarship" : "financial_incentive.hint.bursaries_and_scholarship",
                bursary_amount: ActiveSupport::NumberHelper.number_to_currency(bursary),
                scholarship_amount: ActiveSupport::NumberHelper.number_to_currency(scholarship),
              )

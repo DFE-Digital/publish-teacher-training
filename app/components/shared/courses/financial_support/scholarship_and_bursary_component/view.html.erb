@@ -4,7 +4,7 @@
       <% if FeatureFlag.active?(:bursaries_and_scholarships_announced) %>
         <h4 class="govuk-heading-s"><%= t("find.financial_support.bursary_and_scholarships") %></h4>
 
-        <p class="govuk-body"><%= t("find.financial_support.bursary_and_scholarship_amount", scholarship_amount: number_to_currency(scholarship_amount), bursary_amount: number_to_currency(bursary_amount)) %> </p>
+        <p class="govuk-body"><%= bursary_and_scholarship_amount_text %></p>
         <p class="govuk-body"><%= helpers.tracked_link_to(t("find.financial_support.eligible_for_bursary_or_scholarship"), utm_content: "uk_citizens_bursary_and_scholarship_bursaries_and_scholarships", url: t("find.get_into_teaching.url_bursaries_and_scholarships_support")) %></p>
       <% end %>
 
@@ -24,7 +24,7 @@
         <% if bursary_and_scholarship_eligible_subjects %>
           <h4 class="govuk-heading-s"><%= t("find.financial_support.bursary_and_scholarships") %></h4>
 
-          <p class="govuk-body"><%= t("find.financial_support.bursary_and_scholarship_amount", scholarship_amount: number_to_currency(scholarship_amount), bursary_amount: number_to_currency(bursary_amount)) %> </p>
+          <p class="govuk-body"><%= bursary_and_scholarship_amount_text %></p>
           <p class="govuk-body"><%= helpers.tracked_link_to(t("find.financial_support.eligible_for_bursary_or_scholarship"), utm_content: "non_uk_citizens_bursary_and_scholarship_bursaries_and_scholarships", url: t("find.get_into_teaching.url_bursaries_and_scholarships_support")) %></p>
         <% else %>
           <p class="govuk-body"><%= t("find.financial_support.non_uk_citizens.unlikely_to_get_help") %></p>
