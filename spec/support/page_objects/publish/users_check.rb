@@ -3,7 +3,7 @@
 module PageObjects
   module Publish
     class UsersCheck < PageObjects::Base
-      set_url "/publish/organisations/{provider_code}/users/check"
+      set_url "/publish/organisations/{provider_code}/{recruitment_cycle_year}/users/check"
 
       element :add_user, ".govuk-button", text: "Add user"
 

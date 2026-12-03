@@ -3,7 +3,7 @@
 module PageObjects
   module Publish
     class UsersNew < PageObjects::Base
-      set_url "/publish/organisations/{provider_code}/users/new"
+      set_url "/publish/organisations/{provider_code}/{recruitment_cycle_year}/users/new"
 
       element :first_name, "#publish-user-form-first-name-field"
       element :last_name, "#publish-user-form-last-name-field"

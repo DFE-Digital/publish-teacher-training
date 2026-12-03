@@ -10,25 +10,25 @@
           component.with_row do |row|
             row.with_key { "First name" }
             row.with_value(text: @provider_user.first_name)
-            row.with_action(text: t("change"), href: edit_publish_provider_user_path(provider_code: @provider.provider_code), visually_hidden_text: t("users.first_name").downcase) unless @provider_user.has_sign_in_account?
+            row.with_action(text: t("change"), href: edit_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user), visually_hidden_text: t("users.first_name").downcase) unless @provider_user.has_sign_in_account?
           end
 
           component.with_row do |row|
             row.with_key { "Last name" }
             row.with_value(text: @provider_user.last_name)
-            row.with_action(text: t("change"), href: edit_publish_provider_user_path(provider_code: @provider.provider_code), visually_hidden_text: t("users.last_name").downcase) unless @provider_user.has_sign_in_account?
+            row.with_action(text: t("change"), href: edit_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user), visually_hidden_text: t("users.last_name").downcase) unless @provider_user.has_sign_in_account?
           end
 
           component.with_row do |row|
             row.with_key { "Email address" }
             row.with_value(text: @provider_user.email)
-            row.with_action(text: t("change"), href: edit_publish_provider_user_path(provider_code: @provider.provider_code), visually_hidden_text: t("users.email").downcase) unless @provider_user.has_sign_in_account?
+            row.with_action(text: t("change"), href: edit_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user), visually_hidden_text: t("users.email").downcase) unless @provider_user.has_sign_in_account?
           end
         end %>
 
     <% unless @provider_user == current_user %>
       <p class="govuk-body">
-        <%= govuk_link_to("Remove user", delete_publish_provider_user_path, class: "app-link--destructive") %>
+        <%= govuk_link_to("Remove user", delete_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user), class: "app-link--destructive") %>
       </p>
     <% end %>
 

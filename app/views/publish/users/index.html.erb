@@ -5,11 +5,11 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
     <h1 class="govuk-heading-l"><%= t("page_titles.users.index") %></h1>
-      <%= govuk_button_link_to "Add user", new_publish_provider_user_path(provider_code: @provider.provider_code) %>
+      <%= govuk_button_link_to "Add user", new_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year) %>
       <%= render Users::SortLinksComponent.new(
         sort: @sort,
-        name_path: publish_provider_users_path(@provider.provider_code),
-        last_signed_in_path: publish_provider_users_path(@provider.provider_code, sort: "last_signed_in"),
+        name_path: publish_provider_recruitment_cycle_users_path(@provider.provider_code, @provider.recruitment_cycle_year),
+        last_signed_in_path: publish_provider_recruitment_cycle_users_path(@provider.provider_code, @provider.recruitment_cycle_year, sort: "last_signed_in"),
       ) %>
       <table class="govuk-table app-table--vertical-align-middle">
         <thead class="govuk-table__head">
@@ -24,7 +24,7 @@
         <% @users.each do |user| %>
           <tr class="govuk-table__row">
             <td class="govuk-table__cell">
-              <%= govuk_link_to("#{user.first_name} #{user.last_name}", publish_provider_user_path(id: user.id)) %>
+              <%= govuk_link_to("#{user.first_name} #{user.last_name}", publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, user)) %>
             </td>
             <td class="govuk-table__cell">
               <%= user.email %>
@@ -34,7 +34,7 @@
             </td>
             <td class="govuk-table__cell">
               <% unless user == current_user %>
-                <%= govuk_link_to(delete_publish_provider_user_path(provider_code: @provider.provider_code, id: user.id), class: "app-link--destructive") do %>
+                <%= govuk_link_to(delete_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, user), class: "app-link--destructive") do %>
                   <%= t(".remove_user") %>
                   <%= tag.span(t(".remove_user_for", name: user.full_name), class: "govuk-visually-hidden") %>
                 <% end %>

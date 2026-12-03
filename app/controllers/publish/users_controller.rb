@@ -4,7 +4,6 @@ module Publish
   class UsersController < ApplicationController
     include ReturnToSupport
     include ReturnPaths::Users
-    include UsersCycleYear
 
     USERS_PER_PAGE = 20
 
@@ -35,7 +34,7 @@ module Publish
     def create
       @user_form = UserForm.new(current_user, user, params: user_params, provider:)
       if @user_form.stash
-        redirect_to publish_provider_check_user_path(provider_code: params[:provider_code], **support_return_params)
+        redirect_to publish_provider_recruitment_cycle_check_user_path(provider.provider_code, provider.recruitment_cycle_year, **support_return_params)
       else
         render(:new)
       end
@@ -45,7 +44,7 @@ module Publish
       provider
       @user_form = UserForm.new(current_user, provider_user, params: user_params)
       if @user_form.stash
-        redirect_to publish_provider_user_edit_check_path(user_id: params[:id])
+        redirect_to publish_provider_recruitment_cycle_user_edit_check_path(provider.provider_code, provider.recruitment_cycle_year, params[:id])
       else
         render(:edit)
       end
@@ -59,7 +58,7 @@ module Publish
         redirect_to publish_root_path
       else
         flash[:success] = t(".removed_other", name: provider_user.full_name, provider_name: provider.provider_name)
-        redirect_to publish_provider_users_path(params[:provider_code])
+        redirect_to publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year)
       end
     end
 

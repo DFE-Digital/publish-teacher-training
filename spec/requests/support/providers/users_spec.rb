@@ -31,8 +31,8 @@ RSpec.describe "Support provider users" do
       get support_recruitment_cycle_provider_users_path(provider.recruitment_cycle_year, provider)
 
       expect(response.body).to include("Add user in Publish")
+      expect(response.body).to include(new_publish_provider_recruitment_cycle_user_path(provider.provider_code, provider.recruitment_cycle_year))
       expect(response.body).to include("return_to=support")
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{provider.recruitment_cycle_year}")
     end
 
     it "keeps page and sort on the add user in Publish link" do
@@ -43,7 +43,6 @@ RSpec.describe "Support provider users" do
         sort: "last_signed_in",
       )
 
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{provider.recruitment_cycle_year}")
       expect(response.body).to include("support_return%5Bpage%5D=2")
       expect(response.body).to include("support_return%5Bsort%5D=last_signed_in")
     end
