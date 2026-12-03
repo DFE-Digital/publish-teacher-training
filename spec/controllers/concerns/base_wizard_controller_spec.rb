@@ -42,6 +42,35 @@ RSpec.describe BaseWizardController do
     expect(test_class.private_method_defined?(:current_step_name)).to be(true)
   end
 
+  describe "#redirect_to_first_invalid_step" do
+    let(:wizard) do
+      Struct.new(:valid_path_to_current_step?) {
+        def first_invalid_step_path = "/wizard/key/first"
+      }.new(valid_path)
+    end
+
+    before do
+      controller.wizard = wizard
+      controller.send(:redirect_to_first_invalid_step)
+    end
+
+    context "when every step before the current step is valid" do
+      let(:valid_path) { true }
+
+      it "does not redirect" do
+        expect(controller.redirected_to).to be_nil
+      end
+    end
+
+    context "when a step before the current step is not valid" do
+      let(:valid_path) { false }
+
+      it "redirects to the first step that is not valid" do
+        expect(controller.redirected_to).to eq("/wizard/key/first")
+      end
+    end
+  end
+
   describe "#complete" do
     before do
       controller.wizard = wizard

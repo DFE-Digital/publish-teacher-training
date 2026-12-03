@@ -88,6 +88,24 @@ RSpec.describe BaseWizard, type: :wizard do
         Class.new(BaseWizardSpecWizard) { step :other_name, BaseWizardSpecOtherName }
       }.to raise_error(ArgumentError, "Step :other_name reuses name from step :first. Attribute names must be unique across steps.")
     end
+
+    it "raises when a step uses a step id that BaseWizard adds itself" do
+      %i[check_answers exit].each do |step_id|
+        expect {
+          Class.new(BaseWizardSpecWizard) { step step_id, BaseWizardSpecFirst }
+        }.to raise_error(ArgumentError, "Step :#{step_id} uses a step id that BaseWizard adds itself.")
+      end
+    end
+  end
+
+  describe ".commit_with" do
+    it "must be called before the wizard is used" do
+      stub_const("BaseWizardSpecNoCommit", Class.new(described_class) { step :first, BaseWizardSpecFirst })
+
+      expect {
+        BaseWizardSpecNoCommit.new(state_key:, context:)
+      }.to raise_error(NotImplementedError, "BaseWizardSpecNoCommit must call commit_with")
+    end
   end
 
   describe ".page_step_id" do
@@ -205,10 +223,42 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "runs the commit operation on check answers, which posts no step params" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
       wizard = wizard_on(:check_answers)
 
       expect(wizard.save_current_step).to be(true)
       expect(wizard.committed).to be(true)
+    end
+
+    it "does not run the commit operation when a step is not answered" do
+      save(:first, name: "Ada")
+      wizard = wizard_on(:check_answers)
+
+      expect(wizard.save_current_step).to be(false)
+      expect(wizard.committed).to be_nil
+      expect(wizard.current_step.errors.messages).to eq(second: ["can't be blank"])
+    end
+  end
+
+  describe "#invalid_steps" do
+    it "lists the form steps that are not answered, in step order" do
+      expect(wizard_on(:check_answers).invalid_steps.map(&:step_id)).to eq(%i[first second])
+    end
+
+    it "is empty when every step is answered" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      expect(wizard_on(:check_answers).invalid_steps).to be_empty
+    end
+  end
+
+  describe "#first_invalid_step_path" do
+    it "is the path of the first step that is not answered" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers).first_invalid_step_path).to eq("/wizard/#{state_key}/second")
     end
   end
 

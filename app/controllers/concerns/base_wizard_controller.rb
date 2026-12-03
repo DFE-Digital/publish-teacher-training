@@ -15,6 +15,7 @@ module BaseWizardController
 
   included do
     before_action :set_wizard, except: :new
+    before_action :redirect_to_first_invalid_step, except: :new
 
     helper_method :wizard, :current_step, :current_step_name
   end
@@ -67,5 +68,14 @@ private
       current_step: step_id,
       current_step_params: params,
     )
+  end
+
+  # A step opens only when every step before it is valid. A journey that
+  # skips a step, or whose answers expired, goes back to the first step
+  # that is not answered.
+  def redirect_to_first_invalid_step
+    return if wizard.valid_path_to_current_step?
+
+    redirect_to wizard.first_invalid_step_path
   end
 end
