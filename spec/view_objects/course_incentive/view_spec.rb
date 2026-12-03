@@ -85,6 +85,12 @@ describe CourseIncentive::View do
       ).to eq("Bursaries of up to £20,000 are available")
     end
 
+    it "returns an up-to bursary alongside a scholarship when the bursary depends on the degree" do
+      expect(
+        described_class.hint_text(bursary_amount: 18_000, scholarship_amount: 20_000, degree_dependent: true),
+      ).to eq("Scholarships of £20,000 or bursaries of up to £18,000 are available")
+    end
+
     it "returns nil when both are blank" do
       expect(described_class.hint_text(bursary_amount: nil, scholarship_amount: nil)).to be_nil
     end

@@ -26,6 +26,25 @@ describe Shared::Courses::FinancialSupport::ScholarshipAndBursaryComponent::View
       expect(result.text).to include("Bursaries of £3,000 and scholarships of £2,000 are available to eligible trainees.")
     end
 
+    context "when the bursary depends on the degree" do
+      let(:course) do
+        build(:course,
+              subjects: [
+                build(:secondary_subject, :physics,
+                      scholarship: "20000",
+                      bursary_amount: "18000",
+                      non_uk_scholarship_eligible: true,
+                      degree_dependent: true),
+              ])
+      end
+
+      it "shows the maximum bursary to UK and non-UK citizens" do
+        result = render_inline(described_class.new(incentive_view))
+
+        expect(result.text.scan("Bursaries of up to £18,000 and scholarships of £20,000 are available to eligible trainees. The bursary amount you are eligible for will depend on your degree.").size).to eq(2)
+      end
+    end
+
     context 'when course has scholarship but we don"t have a institution to obtain further info from' do
       let(:course) do
         build(:course,
