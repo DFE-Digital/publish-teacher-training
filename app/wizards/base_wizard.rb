@@ -27,14 +27,20 @@ class BaseWizard
   include DfE::Wizard
 
   CACHE_EXPIRY = 24.hours
+  RESERVED_STEP_IDS = %i[check_answers exit].freeze
 
   class_attribute :form_steps, default: {}
   class_attribute :commit_operation
 
   class << self
-    # Raises if the step reuses an attribute name from another step, because
-    # the gem stores all answers in one hash and one would overwrite the other.
+    # Raises if the step uses an id that BaseWizard adds itself, or reuses
+    # an attribute name from another step, because the gem stores all
+    # answers in one hash and one would overwrite the other.
     def step(step_id, step_class)
+      if RESERVED_STEP_IDS.include?(step_id)
+        raise ArgumentError, "Step :#{step_id} uses a step id that BaseWizard adds itself."
+      end
+
       form_steps.except(step_id).each do |other_step_id, other_step_class|
         shared = step_class.attribute_names & other_step_class.attribute_names
         next if shared.empty?
@@ -92,6 +98,8 @@ class BaseWizard
 
   def initialize(state_key:, context: {}, **)
     super(state_store: StateStore.new(repository: self.class.repository_for(state_key:, context:)), **)
+    raise NotImplementedError, "#{self.class} must call commit_with" if commit_operation.nil?
+
     @state_key = state_key
     @context = context
   end
@@ -115,7 +123,7 @@ class BaseWizard
 
   def steps_operator
     @steps_operator ||= DfE::Wizard::StepsOperator::Builder.draw(wizard: self, callable: state_store) do |builder|
-      builder.on_step(:check_answers, use: [commit_operation])
+      builder.on_step(:check_answers, use: [DfE::Wizard::Operations::Validate, commit_operation])
     end
   end
 
@@ -144,6 +152,16 @@ class BaseWizard
 
   def change_path(step_id = self.class.first_step_id)
     resolve_step_path(step_id, return_to_review: step_id)
+  end
+
+  # The form steps that are not answered, or whose answers are no longer
+  # valid, in step order.
+  def invalid_steps
+    form_steps.keys.filter_map { |step_id| step(step_id) unless valid?(step_id) }
+  end
+
+  def first_invalid_step_path
+    resolve_step_path(invalid_steps.first.step_id)
   end
 
   def final_step?
