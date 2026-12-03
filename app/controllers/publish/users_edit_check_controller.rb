@@ -17,7 +17,7 @@ module Publish
   private
 
     def user
-      @user = User.find(params[:user_id])
+      @user = provider.users.find(params[:user_id])
     end
   end
 end
