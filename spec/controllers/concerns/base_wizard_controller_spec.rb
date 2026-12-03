@@ -28,6 +28,8 @@ RSpec.describe BaseWizardController do
 
       def wizard_success_message = "Done"
 
+      def t(key) = "translated #{key}"
+
       # An override that reads the wizard's answers.
       def wizard_completed_path = "/done/#{wizard.answer}"
     end
@@ -49,6 +51,40 @@ RSpec.describe BaseWizardController do
 
   it "redirects to the first step that is not valid on show only, so a check answers submit shows its own errors" do
     expect(test_class.before_actions).to include([:redirect_to_first_invalid_step, { only: :show }])
+  end
+
+  it "exits an expired journey on show and update, before the step redirect" do
+    names = test_class.before_actions.map(&:first)
+
+    expect(test_class.before_actions).to include([:exit_expired_journey, { except: :new }])
+    expect(names.index(:exit_expired_journey)).to be < names.index(:redirect_to_first_invalid_step)
+  end
+
+  describe "#exit_expired_journey" do
+    let(:wizard) { instance_double(BaseWizard, answers_expired?: expired, exit_path: "/exit") }
+
+    before do
+      controller.wizard = wizard
+      controller.send(:exit_expired_journey)
+    end
+
+    context "when the answers are gone" do
+      let(:expired) { true }
+
+      it "goes to the exit page with a message to start again" do
+        expect(controller.redirected_to).to eq("/exit")
+        expect(controller.flash[:warning]).to eq("translated base_wizard.answers_expired")
+      end
+    end
+
+    context "when the answers are saved" do
+      let(:expired) { false }
+
+      it "does not redirect" do
+        expect(controller.redirected_to).to be_nil
+        expect(controller.flash).to be_empty
+      end
+    end
   end
 
   describe "#redirect_to_first_invalid_step" do
