@@ -106,14 +106,14 @@ flowchart TB
 | Part | Where | What it does |
 |---|---|---|
 | Steps graph | `BaseWizard#steps_processor` | Chains your steps in order, then `:check_answers`, then `:exit`. |
-| Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. |
-| Commit | `BaseWizard#steps_operator` | Runs your commit operation when check answers is submitted. Form steps use the gem defaults, validate then persist. |
+| Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. It is not valid while a form step is not answered. Each such step adds its own first error, keyed by the step id. |
+| Commit | `BaseWizard#steps_operator` | When check answers is submitted, validates the check answers step, then runs your commit operation. Form steps use the gem defaults, validate then persist. |
 | State store | `BaseWizard::StateStore` | The gem state store, with an accessor for each step attribute. |
 | Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, each context key and value sorted by key, and the `state_key`, joined with `:`. Values are escaped, so two different contexts cannot give the same key. For example, `support_add_provider_wizard:recruitment_cycle_year=2027:state_key=<uuid>`. Answers expire after 24 hours. |
 | Routes for steps | `BaseWizard#route_strategy` | Calls your two path methods. |
 | Change links | `#change_path`, `#handle_return_to_review`, `#handle_back_to_review` | A Change link adds `return_to_review` to the URL. Continue then returns to check answers, if every step before check answers is valid. Back returns to check answers if every step before the current step is valid, also after the current step fails validation. |
 | Empty submits | `#extract_step_params_from_request` | A GET, or a check answers submit, has no step params. This returns no params without the gem's "Parameter extraction failed" log line. |
-| Controller actions | `BaseWizardController` | `new` starts a journey with a new `state_key` and redirects to the first step. `show` renders a step. `update` saves the step, then goes to the next step or commits. A step in the URL that has no page, such as a mistyped step or `exit`, gives a 404. |
+| Controller actions | `BaseWizardController` | `new` starts a journey with a new `state_key` and redirects to the first step. `show` renders a step. `update` saves the step, then goes to the next step or commits. A step in the URL that has no page, such as a mistyped step or `exit`, gives a 404. A step whose earlier steps are not all valid redirects to the first step that is not valid, on `show` and on `update`. |
 | Page layout | `app/views/base_wizards/show.html.erb` | Back link, form, error summary, the step partial and a Cancel link. |
 | Routes | `concerns :base_wizard` in `config/routes.rb` | `new`, plus `GET` and `PATCH` on `wizard/:state_key/:step`. |
 
@@ -134,12 +134,16 @@ flowchart TB
 ## Assumptions
 
 - **Attribute names are unique across the steps of a wizard.** The gem stores every answer in one flat hash, and finds the step for an attribute by its name. Two steps with an `email` attribute would overwrite each other. `step` raises an `ArgumentError` when the class loads if a step reuses an attribute name.
-- **Answers live in `Rails.cache`.** Production uses Solid Cache, which every pod shares. In development the cache is `:null_store` unless you run `bin/rails dev:cache`. With `:null_store`, every answer is lost between requests. The pages still move forward, but check answers shows empty values and the commit has no answers to save.
+- **`check_answers` and `exit` are not step ids you can use.** `BaseWizard` adds these steps itself. `step` raises an `ArgumentError` if you declare one.
+- **Every wizard must call `commit_with`.** A wizard without it raises `NotImplementedError` when it is created.
+- **Answers live in `Rails.cache`.** Production uses Solid Cache, which every pod shares. In development the cache is `:null_store` unless you run `bin/rails dev:cache`. With `:null_store`, every answer is lost between requests. Each step after the first then redirects back to the first step.
 - **Answers are not cleared on Cancel.** They expire after 24 hours. They are cleared after a successful commit.
 - **The context identifies the scope of the journey.** `wizard_context` must give the same hash on every request of a journey, usually from route params. Its values go into the cache key.
 - **The route params are `state_key` and `step`.** The routes concern gives these. If you write the routes by hand, use the same names.
 - **Step partials are at `<controller_path>/steps/_<step_id>.html.erb`.** The check answers partial is `_check_answers.html.erb`.
 - **The form scope is the step id.** Params arrive as `params[:provider_details]`, not as a model param key.
+- **A step opens only when every step before it is valid.** This applies to check answers too. A journey with a step that is not answered, or whose answers expired, goes to the first step that is not valid. A bookmarked step from an expired journey goes to the first step.
+- **Errors on check answers are keyed by step id.** If check answers is submitted while a step is not valid, the error summary links to `#check-answers-<step-id>-field-error`, with the step id dasherized. Give the first row of each step that id, so that the link goes to the row. `Publish::CheckAnswers::SummaryComponent` does this for the course wizard.
 - **Continue and Back return to check answers only when the earlier steps are valid.** Continue checks every step before check answers. Back checks every step before the current step. If a Change link is followed on a journey with a step that is empty or no longer valid, Continue and Back go to the next or previous step instead.
 
 ## Step by step: provider onboarding
