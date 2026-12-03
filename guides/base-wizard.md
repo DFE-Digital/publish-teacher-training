@@ -106,7 +106,7 @@ flowchart TB
 | Part | Where | What it does |
 |---|---|---|
 | Steps graph | `BaseWizard#steps_processor` | Chains your steps in order, then `:check_answers`, then `:exit`. |
-| Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. It is not valid while a form step is not answered. Each such step adds the full message of its first error, keyed by the step id. |
+| Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. It is not valid while a form step is not answered. Each such step adds its own first error, keyed by the step id. |
 | Commit | `BaseWizard#steps_operator` | When check answers is submitted, validates the check answers step, then runs your commit operation. Form steps use the gem defaults, validate then persist. |
 | State store | `BaseWizard::StateStore` | The gem state store, with an accessor for each step attribute. |
 | Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, each context key and value sorted by key, and the `state_key`, joined with `:`. Values are escaped, so two different contexts cannot give the same key. For example, `support_add_provider_wizard:recruitment_cycle_year=2027:state_key=<uuid>`. Answers expire after 24 hours. |
@@ -143,6 +143,7 @@ flowchart TB
 - **Step partials are at `<controller_path>/steps/_<step_id>.html.erb`.** The check answers partial is `_check_answers.html.erb`.
 - **The form scope is the step id.** Params arrive as `params[:provider_details]`, not as a model param key.
 - **A step opens only when every step before it is valid.** This applies to check answers too. A journey with a step that is not answered, or whose answers expired, goes to the first step that is not valid. A bookmarked step from an expired journey goes to the first step. Only `show` redirects. A check answers submit with a step that is not valid shows the errors on check answers, so an answer that becomes invalid, such as an email that another user takes, gets an error message.
+- **Step error messages must be full sentences.** Check answers shows the first message of each step that is not valid as it is, with no field name. A fragment such as "has already been taken" does not say which answer is wrong. Write messages such as "Enter a first name".
 - **Errors on check answers are keyed by step id.** If check answers is submitted while a step is not valid, the error summary links to `#check-answers-<step-id>-field-error`, with the step id dasherized. Give the first row of each step that id, so that the link goes to the row. `Publish::CheckAnswers::SummaryComponent` does this for the course wizard.
 - **Continue and Back return to check answers only when the earlier steps are valid.** Continue checks every step before check answers. Back checks every step before the current step. If a Change link is followed on a journey with a step that is empty or no longer valid, Continue and Back go to the next or previous step instead.
 
