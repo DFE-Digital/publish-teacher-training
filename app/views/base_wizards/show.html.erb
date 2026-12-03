@@ -10,7 +10,7 @@
     <%= form_with(
           model: current_step,
           scope: current_step_name,
-          url: wizard.current_step_path(return_to_review: params[:return_to_review]),
+          url: wizard.current_step_path(return_to_review: wizard.return_to_review_param),
           method: :patch,
         ) do |form| %>
       <%= form.govuk_error_summary %>

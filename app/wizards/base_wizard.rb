@@ -50,11 +50,15 @@ class BaseWizard
       form_steps.keys.first
     end
 
-    # The step that has a page with this name in the URL, or nil. Only the
-    # form steps and check answers have pages. The name is compared as a
-    # string, so a name from a URL is not made into a symbol.
+    # The steps that have a page: the form steps and check answers.
+    def page_step_ids
+      [*form_steps.keys, :check_answers]
+    end
+
+    # The step that has a page with this name in the URL, or nil. The name
+    # is compared as a string, so a name from a URL is not made into a symbol.
     def page_step_id(name)
-      [*form_steps.keys, :check_answers].find { |step_id| step_id.to_s == name.to_s }
+      page_step_ids.find { |step_id| step_id.to_s == name.to_s }
     end
 
     def commit_with(operation)
@@ -63,7 +67,7 @@ class BaseWizard
 
     # A new journey, positioned on the first step.
     def start(context:)
-      new(state_key: SecureRandom.uuid, context:, current_step: first_step_id)
+      new(state_key: SecureRandom.uuid, context:)
     end
 
     def repository_for(state_key:, context:)
@@ -93,14 +97,14 @@ class BaseWizard
   end
 
   def steps_processor
-    DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
+    @steps_processor ||= DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
       graph.root self.class.first_step_id
 
       form_steps.each { |step_id, step_class| graph.add_node step_id, step_class }
       graph.add_node :check_answers, CheckAnswers
       graph.add_node :exit, DfE::Wizard::Core::Redirect
 
-      [*form_steps.keys, :check_answers, :exit].each_cons(2) do |from, to|
+      [*self.class.page_step_ids, :exit].each_cons(2) do |from, to|
         graph.add_edge from:, to:
       end
 
@@ -110,13 +114,13 @@ class BaseWizard
   end
 
   def steps_operator
-    DfE::Wizard::StepsOperator::Builder.draw(wizard: self, callable: state_store) do |builder|
+    @steps_operator ||= DfE::Wizard::StepsOperator::Builder.draw(wizard: self, callable: state_store) do |builder|
       builder.on_step(:check_answers, use: [commit_operation])
     end
   end
 
   def route_strategy
-    DfE::Wizard::RouteStrategy::DynamicRoutes.new(
+    @route_strategy ||= DfE::Wizard::RouteStrategy::DynamicRoutes.new(
       state_store:,
       path_builder: lambda { |step_id, _state_store, helpers, options|
         step_id == :exit ? build_exit_path(helpers) : build_step_path(helpers, step_id, **options.compact)
@@ -168,12 +172,13 @@ class BaseWizard
   # Change links put return_to_review on the query string. The wizard's filtered
   # step params do not include it, so this reads the raw request params.
   def return_to_review_param
-    @current_step_params&.[](:return_to_review) || @current_step_params&.[]("return_to_review")
+    @current_step_params[:return_to_review]
   end
 
-  # The check answers form posts no step params.
+  # A GET, or the check answers form, posts no step params. The gem would
+  # rescue the missing key and log it; this returns {} without the log.
   def extract_step_params_from_request
-    return {} if @current_step_params[current_step_name].blank? && @current_step_params[current_step_name.to_s].blank?
+    return {} if @current_step_params[current_step_name].blank?
 
     super
   end
