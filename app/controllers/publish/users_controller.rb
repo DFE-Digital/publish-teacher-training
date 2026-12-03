@@ -4,7 +4,6 @@ module Publish
   class UsersController < ApplicationController
     include ReturnToSupport
     include ReturnPaths::Users
-    include UsersCycleYear
 
     USERS_PER_PAGE = 20
 
@@ -35,7 +34,7 @@ module Publish
     def create
       @user_form = UserForm.new(current_user, user, params: user_params, provider:)
       if @user_form.stash
-        redirect_to publish_provider_check_user_path(provider_code: params[:provider_code], **support_return_params)
+        redirect_to publish_provider_recruitment_cycle_check_user_path(provider.provider_code, provider.recruitment_cycle_year, **support_return_params)
       else
         render(:new)
       end
@@ -45,7 +44,7 @@ module Publish
       provider
       @user_form = UserForm.new(current_user, provider_user, params: user_params)
       if @user_form.stash
-        redirect_to publish_provider_user_edit_check_path(user_id: params[:id])
+        redirect_to publish_provider_recruitment_cycle_user_edit_check_path(provider.provider_code, provider.recruitment_cycle_year, params[:id])
       else
         render(:edit)
       end
@@ -91,16 +90,17 @@ module Publish
     helper_method :removing_yourself?
 
     def user_delete_path_with_return
-      delete_publish_provider_user_path(
-        provider_code: params[:provider_code],
-        id: params[:id],
+      delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user,
         **support_return_params,
       )
     end
     helper_method :user_delete_path_with_return
 
     def user_delete_return_path
-      returning_to_support? ? back_path : publish_provider_user_path(id: params[:id])
+      returning_to_support? ? back_path : publish_provider_recruitment_cycle_user_path(provider.provider_code, provider.recruitment_cycle_year, provider_user)
     end
     helper_method :user_delete_return_path
   end

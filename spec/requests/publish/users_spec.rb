@@ -10,12 +10,12 @@ RSpec.describe "Publish provider users", type: :request do
 
   before { login_user(user) }
 
-  describe "GET /publish/organisations/:code/users" do
+  describe "GET /publish/organisations/:provider_code/:recruitment_cycle_year/users" do
     it "sorts by name and shows the managing users callout" do
       create(:user, first_name: "Zoe", last_name: "Zebra", providers: [provider], last_login_date_utc: 1.day.ago)
       create(:user, first_name: "Ada", last_name: "Aardvark", providers: [provider], last_login_date_utc: nil)
 
-      get publish_provider_users_path(provider.provider_code)
+      get publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year)
 
       table = response.body[/<tbody.*?<\/tbody>/m]
       expect(response).to have_http_status(:ok)
@@ -31,7 +31,7 @@ RSpec.describe "Publish provider users", type: :request do
       recent = create(:user, first_name: "Recent", last_name: "Person", providers: [provider], last_login_date_utc: 1.hour.ago)
       never = create(:user, first_name: "Never", last_name: "Signed", providers: [provider], last_login_date_utc: nil)
 
-      get publish_provider_users_path(provider.provider_code, sort: "last_signed_in")
+      get publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year, sort: "last_signed_in")
 
       table = response.body[/<tbody.*?<\/tbody>/m]
       expect(response.body).to include("<strong>Most recently signed in</strong>")
@@ -42,7 +42,7 @@ RSpec.describe "Publish provider users", type: :request do
     it "shows 20 users on the first page" do
       create_list(:user, 20, providers: [provider])
 
-      get publish_provider_users_path(provider.provider_code)
+      get publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year)
 
       expect(response.body.scan('class="govuk-table__row"').size).to eq(21)
     end
@@ -56,10 +56,10 @@ RSpec.describe "Publish provider users", type: :request do
     before { login_user(admin) }
 
     it "keeps return_to=support on the personal details and check answers pages" do
-      get new_publish_provider_user_path(
+      get new_publish_provider_recruitment_cycle_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response).to have_http_status(:ok)
@@ -67,23 +67,22 @@ RSpec.describe "Publish provider users", type: :request do
         support_recruitment_cycle_provider_users_path(provider.recruitment_cycle_year, provider),
       )
       expect(response.body).to include("return_to=support")
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{provider.recruitment_cycle_year}")
 
       stash_new_user_form(admin)
 
-      get publish_provider_check_user_path(
+      get publish_provider_recruitment_cycle_check_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response).to have_http_status(:ok)
       # Back stays on the previous wizard step and keeps return_to; Cancel exits to Support.
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
-        new_publish_provider_user_path(
+        new_publish_provider_recruitment_cycle_user_path(
           provider_code: provider.provider_code,
+          recruitment_cycle_year: provider.recruitment_cycle_year,
           return_to: "support",
-          support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
         ),
       )
       expect(response.body).to include(
@@ -91,27 +90,26 @@ RSpec.describe "Publish provider users", type: :request do
       )
     end
 
-    it "uses recruitment_cycle_year from params over the session cycle year" do
+    it "uses the cycle in the URL over the session cycle year" do
       get publish_provider_recruitment_cycle_path(current_cycle_provider.provider_code, current_cycle_provider.recruitment_cycle_year)
 
-      get new_publish_provider_user_path(
+      get new_publish_provider_recruitment_cycle_user_path(
         provider_code: next_provider.provider_code,
+        recruitment_cycle_year: next_provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: next_provider.recruitment_cycle_year },
       )
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
         support_recruitment_cycle_provider_users_path(next_provider.recruitment_cycle_year, next_provider),
       )
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{next_provider.recruitment_cycle_year}")
 
       stash_new_user_form(admin)
 
-      put publish_provider_check_user_path(
+      put publish_provider_recruitment_cycle_check_user_path(
         provider_code: next_provider.provider_code,
+        recruitment_cycle_year: next_provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: next_provider.recruitment_cycle_year },
       ), params: { publish_user_form: { email: "ada@example.com" } }
 
       expect(response).to redirect_to(
@@ -122,10 +120,10 @@ RSpec.describe "Publish provider users", type: :request do
     end
 
     it "keeps return_to=support on the form after a validation error" do
-      post publish_provider_users_path(
+      post publish_provider_recruitment_cycle_users_path(
         provider.provider_code,
+        provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       ), params: { publish_user_form: { first_name: "", last_name: "", email: "" } }
 
       expect(response).to have_http_status(:ok)
@@ -138,10 +136,10 @@ RSpec.describe "Publish provider users", type: :request do
     it "redirects to the support users tab after adding a user" do
       stash_new_user_form(admin)
 
-      put publish_provider_check_user_path(
+      put publish_provider_recruitment_cycle_check_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       ), params: { publish_user_form: { email: "ada@example.com" } }
 
       expect(response).to redirect_to(
@@ -153,13 +151,13 @@ RSpec.describe "Publish provider users", type: :request do
 
     it "returns to the support users list with page and sort" do
       list_state = {
-        recruitment_cycle_year: provider.recruitment_cycle_year,
         page: 3,
         sort: "last_signed_in",
       }
 
-      get new_publish_provider_user_path(
+      get new_publish_provider_recruitment_cycle_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
         support_return: list_state,
       )
@@ -177,8 +175,9 @@ RSpec.describe "Publish provider users", type: :request do
 
       stash_new_user_form(admin)
 
-      put publish_provider_check_user_path(
+      put publish_provider_recruitment_cycle_check_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
         support_return: list_state,
       ), params: { publish_user_form: { email: "ada@example.com" } }
@@ -196,31 +195,32 @@ RSpec.describe "Publish provider users", type: :request do
     it "still redirects to the publish users index without return_to" do
       stash_new_user_form(admin)
 
-      put publish_provider_check_user_path(provider_code: provider.provider_code),
+      put publish_provider_recruitment_cycle_check_user_path(provider.provider_code, provider.recruitment_cycle_year),
           params: { publish_user_form: { email: "ada@example.com" } }
 
-      expect(response).to redirect_to(publish_provider_users_path(provider.provider_code))
+      expect(response).to redirect_to(publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year))
       expect(flash[:success]).to eq(I18n.t("success.user_added"))
     end
 
     it "ignores return_to=support for non-admin users" do
       login_user(user)
 
-      get new_publish_provider_user_path(
+      get new_publish_provider_recruitment_cycle_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
-        publish_provider_users_path(provider.provider_code),
+        publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year),
       )
       expect(response.body).not_to include("return_to=support")
     end
 
     it "ignores a non-hash support_return without erroring" do
-      get new_publish_provider_user_path(
+      get new_publish_provider_recruitment_cycle_user_path(
         provider_code: provider.provider_code,
+        recruitment_cycle_year: provider.recruitment_cycle_year,
         return_to: "support",
         support_return: "not-a-hash",
       )
@@ -243,21 +243,21 @@ RSpec.describe "Publish provider users", type: :request do
       get publish_provider_recruitment_cycle_path(next_provider.provider_code, next_provider.recruitment_cycle_year)
     end
 
-    it "uses the session cycle on the check page as well as the new user page" do
-      get new_publish_provider_user_path(provider_code: next_provider.provider_code)
+    it "uses the cycle in the URL on the new user and check pages" do
+      get new_publish_provider_recruitment_cycle_user_path(next_provider.provider_code, next_provider.recruitment_cycle_year)
 
       expect(response).to have_http_status(:ok)
 
       stash_new_user_form(user)
 
-      get publish_provider_check_user_path(provider_code: next_provider.provider_code)
+      get publish_provider_recruitment_cycle_check_user_path(next_provider.provider_code, next_provider.recruitment_cycle_year)
 
       expect(response).to have_http_status(:ok)
 
-      put publish_provider_check_user_path(provider_code: next_provider.provider_code),
+      put publish_provider_recruitment_cycle_check_user_path(next_provider.provider_code, next_provider.recruitment_cycle_year),
           params: { publish_user_form: { email: "ada@example.com" } }
 
-      expect(response).to redirect_to(publish_provider_users_path(next_provider.provider_code))
+      expect(response).to redirect_to(publish_provider_recruitment_cycle_users_path(next_provider.provider_code, next_provider.recruitment_cycle_year))
       expect(next_provider.users.reload.exists?(email: "ada@example.com")).to be(true)
     end
   end
@@ -275,12 +275,12 @@ RSpec.describe "Publish provider users", type: :request do
         provider_user,
       )
 
-      get delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      get delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         back_to:,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response).to have_http_status(:ok)
@@ -299,13 +299,13 @@ RSpec.describe "Publish provider users", type: :request do
         sort: "last_signed_in",
       )
 
-      get delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      get delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         return_to: "support",
         back_to:,
         support_return: {
-          recruitment_cycle_year: provider.recruitment_cycle_year,
           page: 2,
           sort: "last_signed_in",
         },
@@ -316,12 +316,12 @@ RSpec.describe "Publish provider users", type: :request do
     end
 
     it "ignores an external back_to and falls back to the support list" do
-      get delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      get delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         return_to: "support",
         back_to: "https://evil.example/phish",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
@@ -333,12 +333,12 @@ RSpec.describe "Publish provider users", type: :request do
     end
 
     it "ignores a back_to that browsers read as an external host" do
-      get delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      get delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         return_to: "support",
         back_to: "/\\evil.example/phish",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
@@ -353,9 +353,10 @@ RSpec.describe "Publish provider users", type: :request do
       # Outer `user` is also on the provider; 20 more => 22 before removal, 21 after (page 2 remains).
       create_list(:user, 20, providers: [provider])
 
-      delete delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      delete delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         return_to: "support",
         # back_to may be the show page; destroy must still use completion_path (list).
         back_to: support_recruitment_cycle_provider_user_path(
@@ -364,7 +365,6 @@ RSpec.describe "Publish provider users", type: :request do
           provider_user,
         ),
         support_return: {
-          recruitment_cycle_year: provider.recruitment_cycle_year,
           page: 2,
           sort: "last_signed_in",
         },
@@ -392,12 +392,12 @@ RSpec.describe "Publish provider users", type: :request do
       # Outer `user` + provider_user + 19 => 21 before removal, 20 after (page 2 is empty).
       create_list(:user, 19, providers: [provider])
 
-      delete delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      delete delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         return_to: "support",
         support_return: {
-          recruitment_cycle_year: provider.recruitment_cycle_year,
           page: 2,
         },
       )
@@ -413,12 +413,13 @@ RSpec.describe "Publish provider users", type: :request do
     end
 
     it "still redirects to the publish users index without return_to" do
-      delete delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      delete delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
       )
 
-      expect(response).to redirect_to(publish_provider_users_path(provider.provider_code))
+      expect(response).to redirect_to(publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year))
       expect(flash[:success]).to eq(
         I18n.t(
           "publish.users.destroy.removed_other",
@@ -432,11 +433,11 @@ RSpec.describe "Publish provider users", type: :request do
       admin_on_provider = create(:user, :admin, providers: [provider])
       login_user(admin_on_provider)
 
-      delete delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: admin_on_provider.id,
+      delete delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        admin_on_provider.id,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response).to redirect_to(
@@ -457,15 +458,15 @@ RSpec.describe "Publish provider users", type: :request do
     it "ignores return_to=support for non-admin users" do
       login_user(user)
 
-      get delete_publish_provider_user_path(
-        provider_code: provider.provider_code,
-        id: provider_user.id,
+      get delete_publish_provider_recruitment_cycle_user_path(
+        provider.provider_code,
+        provider.recruitment_cycle_year,
+        provider_user.id,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
-        publish_provider_user_path(provider_code: provider.provider_code, id: provider_user.id),
+        publish_provider_recruitment_cycle_user_path(provider.provider_code, provider.recruitment_cycle_year, provider_user.id),
       )
       expect(response.body).not_to include("return_to=support")
     end

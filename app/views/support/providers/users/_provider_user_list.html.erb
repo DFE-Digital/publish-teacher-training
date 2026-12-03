@@ -29,11 +29,11 @@
 
         <td class="govuk-table__cell">
           <%= govuk_link_to(
-            delete_publish_provider_user_path(
-              provider_code: @provider.provider_code,
-              id: user.id,
+            delete_publish_provider_recruitment_cycle_user_path(
+              @provider.provider_code,
+              @provider.recruitment_cycle_year,
+              user,
               **publish_return_to_support_params(
-                recruitment_cycle_year: @provider.recruitment_cycle_year,
                 page: params[:page].presence,
                 sort: params[:sort].presence,
               ),

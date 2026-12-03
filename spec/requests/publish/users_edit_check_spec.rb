@@ -13,14 +13,14 @@ RSpec.describe "Publish users edit check", type: :request do
   before { login_user(user) }
 
   it "does not show a user outside the provider" do
-    get publish_provider_user_edit_check_path(provider.provider_code, outsider.id)
+    get publish_provider_recruitment_cycle_user_edit_check_path(provider.provider_code, provider.recruitment_cycle_year, outsider.id)
 
     expect(response).to have_http_status(:not_found)
     expect(response.body).not_to include("outsider@example.com")
   end
 
   it "does not attach a user outside the provider" do
-    put publish_provider_user_edit_check_path(provider.provider_code, outsider.id)
+    put publish_provider_recruitment_cycle_user_edit_check_path(provider.provider_code, provider.recruitment_cycle_year, outsider.id)
 
     expect(response).to have_http_status(:not_found)
     expect(provider.users.reload).not_to include(outsider)
@@ -33,9 +33,9 @@ RSpec.describe "Publish users edit check", type: :request do
       params: { first_name: "Ada", last_name: "Lovelace", email: "changed@example.com" },
     ).stash
 
-    put publish_provider_user_edit_check_path(provider.provider_code, colleague.id)
+    put publish_provider_recruitment_cycle_user_edit_check_path(provider.provider_code, provider.recruitment_cycle_year, colleague.id)
 
-    expect(response).to redirect_to(publish_provider_user_path(provider.provider_code, colleague.id))
+    expect(response).to redirect_to(publish_provider_recruitment_cycle_user_path(provider.provider_code, provider.recruitment_cycle_year, colleague.id))
     expect(colleague.reload.email).to eq("changed@example.com")
   end
 end

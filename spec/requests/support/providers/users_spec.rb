@@ -31,8 +31,8 @@ RSpec.describe "Support provider users" do
       get support_recruitment_cycle_provider_users_path(provider.recruitment_cycle_year, provider)
 
       expect(response.body).to include("Add user in Publish")
+      expect(response.body).to include(new_publish_provider_recruitment_cycle_user_path(provider.provider_code, provider.recruitment_cycle_year))
       expect(response.body).to include("return_to=support")
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{provider.recruitment_cycle_year}")
     end
 
     it "keeps page and sort on the add user in Publish link" do
@@ -46,7 +46,6 @@ RSpec.describe "Support provider users" do
       )
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{provider.recruitment_cycle_year}")
       expect(response.body).to include("support_return%5Bpage%5D=2")
       expect(response.body).to include("support_return%5Bsort%5D=last_signed_in")
     end
@@ -57,10 +56,9 @@ RSpec.describe "Support provider users" do
       get support_recruitment_cycle_provider_users_path(provider.recruitment_cycle_year, provider)
 
       expect(response.body).to include("Remove user in Publish")
-      expect(response.body).to include("/publish/organisations/#{provider.provider_code}/users/#{provider_user.id}/delete?")
+      expect(response.body).to include("/publish/organisations/#{provider.provider_code}/#{provider.recruitment_cycle_year}/users/#{provider_user.id}/delete?")
       expect(response.body).to include("return_to=support")
       expect(response.body).not_to include("back_to=")
-      expect(response.body).to include("support_return%5Brecruitment_cycle_year%5D=#{provider.recruitment_cycle_year}")
     end
 
     it "sorts by most recently signed in, with people who have never signed in last" do

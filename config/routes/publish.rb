@@ -76,15 +76,6 @@ namespace :publish, as: :publish, defaults: { host: URI.parse(Settings.publish_u
   end
 
   resources :providers, path: "organisations", param: :code, only: [:show] do
-    resource :check_user, only: %i[show update], controller: "users_check", path: "users/check"
-    resources :users, controller: "users" do
-      resource :edit_check, controller: "users_edit_check", path: "edit/check"
-      member do
-        get :delete
-        delete :delete, to: "users#destroy"
-      end
-    end
-
     get "/request-access", on: :member, to: "providers/access_requests#new"
     post "/request-access", on: :member, to: "providers/access_requests#create"
 
@@ -92,6 +83,15 @@ namespace :publish, as: :publish, defaults: { host: URI.parse(Settings.publish_u
       get "/about", on: :member, to: "providers#about"
       put "/about", on: :member, to: "providers#update"
       get "/details", on: :member, to: "providers#details"
+
+      resource :check_user, only: %i[show update], controller: "users_check", path: "users/check"
+      resources :users, controller: "users" do
+        resource :edit_check, controller: "users_edit_check", path: "edit/check"
+        member do
+          get :delete
+          delete :delete, to: "users#destroy"
+        end
+      end
 
       resource :course_wizard, only: %i[new], controller: "course_wizards"
       get "course_wizard/:state_key/:step", to: "course_wizards#show", as: :course_wizard

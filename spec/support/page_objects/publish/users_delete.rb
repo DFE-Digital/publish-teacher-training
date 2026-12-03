@@ -3,7 +3,7 @@
 module PageObjects
   module Publish
     class UsersDelete < PageObjects::Base
-      set_url "/publish/organisations/{provider_code}/users/{user_id}/delete{?query*}"
+      set_url "/publish/organisations/{provider_code}/{recruitment_cycle_year}/users/{user_id}/delete{?query*}"
 
       element :heading, "h1"
       element :warning_text, ".govuk-warning-text"

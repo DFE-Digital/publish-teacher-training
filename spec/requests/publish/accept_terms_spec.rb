@@ -11,14 +11,12 @@ RSpec.describe "Publish accept terms", type: :request do
   before { login_user(user) }
 
   it "returns to the requested publish page after accepting terms" do
-    requested_path = delete_publish_provider_user_path(
-      provider_code: provider.provider_code,
-      id: create(:user, providers: [provider]).id,
+    requested_path = delete_publish_provider_recruitment_cycle_user_path(
+      provider.provider_code,
+      provider.recruitment_cycle_year,
+      create(:user, providers: [provider]),
       return_to: "support",
-      support_return: {
-        recruitment_cycle_year: provider.recruitment_cycle_year,
-        page: 2,
-      },
+      support_return: { page: 2 },
     )
 
     get requested_path
@@ -45,11 +43,11 @@ RSpec.describe "Publish accept terms", type: :request do
   end
 
   it "does not carry redirect_back_to into a later sign-in on the same browser" do
-    requested_path = delete_publish_provider_user_path(
-      provider_code: provider.provider_code,
-      id: create(:user, providers: [provider]).id,
+    requested_path = delete_publish_provider_recruitment_cycle_user_path(
+      provider.provider_code,
+      provider.recruitment_cycle_year,
+      create(:user, providers: [provider]),
       return_to: "support",
-      support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
     )
 
     get requested_path
