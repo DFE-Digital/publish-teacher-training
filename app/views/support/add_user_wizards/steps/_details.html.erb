@@ -2,9 +2,9 @@
 
 <h1 class="govuk-heading-l"><%= t("support.users.new.heading") %></h1>
 
-<%= form.govuk_text_field :first_name, label: { text: t("support.users.checks.show.first_name"), size: "s" }, width: "two-thirds" %>
-<%= form.govuk_text_field :last_name, label: { text: t("support.users.checks.show.last_name"), size: "s" }, width: "two-thirds" %>
-<%= form.govuk_text_field :email, label: { text: t("support.users.checks.show.email"), size: "s" } %>
+<%= form.govuk_text_field :first_name, label: { text: current_step.class.human_attribute_name(:first_name), size: "s" }, width: "two-thirds" %>
+<%= form.govuk_text_field :last_name, label: { text: current_step.class.human_attribute_name(:last_name), size: "s" }, width: "two-thirds" %>
+<%= form.govuk_text_field :email, label: { text: current_step.class.human_attribute_name(:email), size: "s" } %>
 
 <%= form.govuk_check_boxes_fieldset :admin, legend: { text: "Admin" }, multiple: false do %>
   <%= form.govuk_check_box :admin, true, false, label: { text: "This user is an admin" }, multiple: false, link_errors: true %>
