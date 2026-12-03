@@ -280,9 +280,9 @@ Include the concern and define three methods. Override `wizard_completed_path` w
 module Support
   module Providers
     class OnboardingsController < ApplicationController
-      include BaseWizardController
-
       before_action :recruitment_cycle
+
+      include BaseWizardController
 
     private
 
@@ -512,10 +512,38 @@ No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWiza
 
 - **The `state_key` is the only key for the answers.** The key is not related to the user. A person who opens a copied wizard URL, and who passes the checks in the controller, sees the same answers.
 
-  **Workaround:** add the user to `wizard_context`. Context values go into the cache key, so a copied URL then opens an empty journey for a different user.
+  **Workaround:** add the user to `wizard_context`. Context values go into the cache key, so a copied URL finds no answers for a different user. On any step after the first, that user goes to the exit page with the expired message.
 
   ```ruby
   def wizard_context
     { recruitment_cycle_year: params[:recruitment_cycle_year], user_id: current_user.id }
+  end
+  ```
+
+### Controller
+
+- **A `before_action` declared after the include runs after the wizard is built.** The concern adds its own `before_action` calls when it is included, and Rails runs them in the order they are declared. A check declared after `include BaseWizardController` runs after these steps:
+
+  - the wizard reads the answers from the cache
+  - the expired check sends the user to the exit page
+  - the step redirect validates the earlier steps, which can query the database
+
+  So a user who fails an authorisation check can get a redirect instead of a 403, and the step validations run before the check.
+
+  ```ruby
+  class OnboardingsController < ApplicationController
+    include BaseWizardController
+
+    before_action :authorize_provider  # runs after the wizard is built
+  end
+  ```
+
+  **Workaround:** declare your own `before_action` calls before the include, or use `prepend_before_action`:
+
+  ```ruby
+  class OnboardingsController < ApplicationController
+    before_action :authorize_provider
+
+    include BaseWizardController
   end
   ```
