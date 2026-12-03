@@ -8,8 +8,8 @@ module Support
       visible: "green",
     }.freeze
 
-    def financial_incentive_amount(amount)
-      amount.present? ? number_to_currency(amount.to_i, precision: 0) : ""
+    def financial_incentive_amount(amount, blank: "")
+      amount.present? ? number_to_currency(amount.to_i, precision: 0) : blank
     end
 
     def financial_incentive_yes_no(value)
