@@ -61,6 +61,34 @@ module Support
           expect(provider.reload.provider_code).to eq("Q10")
         end
 
+        it "saves a new provider code when an accredited provider's training partner only has a draft course" do
+          training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
+          create(:provider_partnership, accredited_provider: provider, training_provider:)
+          create(:course, provider: training_provider)
+
+          expect(subject.save).to be_truthy
+          expect(provider.reload.provider_code).to eq("Z99")
+        end
+
+        it "does not save a new provider code when an accredited provider's training partner has published a course" do
+          training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
+          create(:provider_partnership, accredited_provider: provider, training_provider:)
+          create(:course, :published, provider: training_provider)
+
+          expect(subject.save).to be_falsey
+          expect(provider.reload.provider_code).to eq("Q10")
+          expect(provider.errors[:provider_code]).to eq(["Provider code cannot be changed because this provider has had a published course"])
+        end
+
+        it "does not save a new provider code when a training partner's published course has been withdrawn" do
+          training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
+          create(:provider_partnership, accredited_provider: provider, training_provider:)
+          create(:course, :withdrawn, provider: training_provider)
+
+          expect(subject.save).to be_falsey
+          expect(provider.reload.provider_code).to eq("Q10")
+        end
+
         it "allows the provider to keep its current code" do
           provider.update!(provider_code: "Z99")
           expect(subject.save).to be_truthy
