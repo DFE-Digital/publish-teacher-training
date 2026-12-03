@@ -26,10 +26,9 @@ RSpec.describe Publish::Courses::TableComponent, type: :component do
     it "renders the course name as a link and the age range hint" do
       render_component
 
-      within(".app-table--courses__course-name") do
-        expect(page).to have_link("Biology (B123)")
-        expect(page).to have_css(".govuk-hint", text: "Ages 3 to 7")
-      end
+      cell = page.find(".app-table--courses__course-name")
+      expect(cell).to have_link("Biology (B123)")
+      expect(cell).to have_css(".govuk-hint", text: "Ages 3 to 7")
     end
 
     context "when the table's provider does not own the course" do
@@ -40,10 +39,9 @@ RSpec.describe Publish::Courses::TableComponent, type: :component do
       it "renders the course name as text, not a link" do
         render_component
 
-        within(".app-table--courses__course-name") do
-          expect(page).to have_text("Biology (B123)")
-          expect(page).to have_no_link("Biology (B123)")
-        end
+        cell = page.find(".app-table--courses__course-name")
+        expect(cell).to have_text("Biology (B123)")
+        expect(cell).to have_no_link("Biology (B123)")
       end
     end
 
@@ -54,11 +52,10 @@ RSpec.describe Publish::Courses::TableComponent, type: :component do
       it "renders the course name as text, still headed and still with its age range" do
         render_component
 
-        within(".app-table--courses__course-name") do
-          expect(page).to have_css(".govuk-heading-s", text: "Biology (B123)")
-          expect(page).to have_no_link("Biology (B123)")
-          expect(page).to have_css(".govuk-hint", text: "Ages 3 to 7")
-        end
+        cell = page.find(".app-table--courses__course-name")
+        expect(cell).to have_css(".govuk-heading-s", text: "Biology (B123)")
+        expect(cell).to have_no_link("Biology (B123)")
+        expect(cell).to have_css(".govuk-hint", text: "Ages 3 to 7")
       end
     end
 
@@ -78,12 +75,11 @@ RSpec.describe Publish::Courses::TableComponent, type: :component do
     it "renders the course information lines" do
       render_component
 
-      within(".app-table--courses__course-information") do
-        expect(page).to have_text("Fee-paying")
-        expect(page).to have_text("QTS with PGCE")
-        expect(page).to have_text("Full time")
-        expect(page).to have_css('span.govuk-\!-font-size-16', text: "September 2026")
-      end
+      cell = page.find(".app-table--courses__course-information")
+      expect(cell).to have_text("Fee-paying")
+      expect(cell).to have_text("QTS with PGCE")
+      expect(cell).to have_text("Full time")
+      expect(cell).to have_css('span.govuk-\!-font-size-16', text: "September 2026")
     end
 
     it "renders the status tag" do
@@ -146,11 +142,10 @@ RSpec.describe Publish::Courses::TableComponent, type: :component do
       it "renders only that field and marks the row as sparse" do
         render_with
 
-        within(".app-table--courses__course-information") do
-          expect(page).to have_text("Fee-paying")
-          expect(page).to have_no_text("QTS with PGCE")
-          expect(page).to have_no_text("Full time")
-        end
+        cell = page.find(".app-table--courses__course-information")
+        expect(cell).to have_text("Fee-paying")
+        expect(cell).to have_no_text("QTS with PGCE")
+        expect(cell).to have_no_text("Full time")
         expect(page).to have_css(".app-table--courses__row--sparse")
       end
     end
@@ -205,9 +200,8 @@ RSpec.describe Publish::Courses::TableComponent, type: :component do
       it "names the course in the link, since every row would otherwise read alike" do
         render_with
 
-        within(".app-table--courses__view-course") do
-          expect(page).to have_css("a .govuk-visually-hidden", text: "for Biology (B123)")
-        end
+        cell = page.find(".app-table--courses__view-course")
+        expect(cell).to have_css("a .govuk-visually-hidden", text: "for Biology (B123)")
       end
     end
 

@@ -9,6 +9,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
   let(:ske_text) { "If you need to improve your subject knowledge, you may be asked to complete a" }
   let(:ske_url_name) { "subject knowledge enhancement (SKE) course." }
   let(:ske_url) { "https://getintoteaching.education.gov.uk/how-to-apply-for-teacher-training/subject-knowledge-enhancement" }
+  let(:ske_href) { Rails.application.routes.url_helpers.find_track_click_path(url: ske_url) }
 
   context "when teacher degree apprenticeship course" do
     let(:subject_name) { :physics }
@@ -44,11 +45,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
       end
 
       it "renders the correct link" do
-        render_inline(described_class.new(course: course.decorate))
-
-        within(".govuk-details__summary") do
-          expect(result).to have_no_link(ske_url_name, href: ske_url)
-        end
+        expect(result).to have_no_link(ske_url_name, visible: :all)
       end
     end
 
@@ -64,11 +61,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
       end
 
       it "renders the correct link" do
-        render_inline(described_class.new(course: course.decorate))
-
-        within(".govuk-details__summary") do
-          expect(result).to have_no_link(ske_url_name, href: ske_url)
-        end
+        expect(result).to have_no_link(ske_url_name, visible: :all)
       end
     end
   end
@@ -87,7 +80,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
       end
 
       it "links to the Get Into Teaching SKE page" do
-        expect(result).to have_link(ske_url_name, href: Rails.application.routes.url_helpers.find_track_click_path(url: ske_url), visible: :all)
+        expect(result).to have_link(ske_url_name, href: ske_href, visible: :all)
       end
     end
 
@@ -103,11 +96,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
       end
 
       it "renders the correct link" do
-        render_inline(described_class.new(course: course.decorate))
-
-        within(".govuk-details__summary") do
-          expect(result).to have_link(ske_url_name, href: ske_url)
-        end
+        expect(result).to have_link(ske_url_name, href: ske_href, visible: :all)
       end
     end
   end
@@ -132,7 +121,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
     end
 
     it "does not render the SKE link" do
-      expect(result).to have_no_link(ske_url_name, href: ske_url)
+      expect(result).to have_no_link(ske_url_name, visible: :all)
     end
 
     context "when provider has degree subject requirements text" do
@@ -149,17 +138,11 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
     let(:subjects) { [build(:secondary_subject, :german), build(:secondary_subject, :spanish)] }
 
     it "renders correct message" do
-      within(result.css(".govuk-details__summary", text: "Degree subject requirements")) do
-        expect(result.text).to include(ske_text)
-      end
+      expect(result.text).to include(ske_text)
     end
 
     it "renders the correct link" do
-      render_inline(described_class.new(course: course.decorate))
-
-      within(".govuk-details__summary") do
-        expect(result).to have_link(ske_url_name, href: ske_url)
-      end
+      expect(result).to have_link(ske_url_name, href: ske_href, visible: :all)
     end
   end
 
@@ -167,17 +150,11 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
     let(:subjects) { [build(:secondary_subject, :mathematics), build(:secondary_subject, :english)] }
 
     it "renders correct message" do
-      within(".govuk-details__summary") do
-        expect(result.text).to include(ske_text)
-      end
+      expect(result.text).to include(ske_text)
     end
 
     it "renders the correct link" do
-      render_inline(described_class.new(course: course.decorate))
-
-      within(".govuk-details__summary") do
-        expect(result).to have_link(ske_url_name, href: ske_url)
-      end
+      expect(result).to have_link(ske_url_name, href: ske_href, visible: :all)
     end
   end
 
@@ -198,11 +175,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
     end
 
     it "renders the correct link" do
-      render_inline(described_class.new(course: course.decorate))
-
-      within(".govuk-details__summary") do
-        expect(result).to have_link(ske_url_name, href: ske_url)
-      end
+      expect(result).to have_link(ske_url_name, href: ske_href, visible: :all)
     end
   end
 
@@ -219,7 +192,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
 
       it "does not render the SKE text or link" do
         expect(result.text).not_to include(ske_text)
-        expect(result).to have_no_link(ske_url_name, href: ske_url)
+        expect(result).to have_no_link(ske_url_name, visible: :all)
       end
     end
 
@@ -231,7 +204,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
         expect(result).to have_css(".govuk-details__summary", text: "Degree subject requirements")
         expect(result).to have_css(".govuk-details__text", text: "A degree in a relevant subject.", visible: :all)
         expect(result.text).not_to include(ske_text)
-        expect(result).to have_no_link(ske_url_name, href: ske_url, visible: :all)
+        expect(result).to have_no_link(ske_url_name, visible: :all)
       end
     end
 
