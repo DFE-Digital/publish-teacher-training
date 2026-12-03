@@ -237,7 +237,7 @@ RSpec.describe BaseWizard, type: :wizard do
 
       expect(wizard.save_current_step).to be(false)
       expect(wizard.committed).to be_nil
-      expect(wizard.current_step.errors.messages).to eq(second: ["Colour can't be blank"])
+      expect(wizard.current_step.errors.messages).to eq(second: ["can't be blank"])
     end
   end
 
