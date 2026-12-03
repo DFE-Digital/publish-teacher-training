@@ -2,10 +2,10 @@
 <%= content_for :page_title, title_with_error_prefix(page_title, @user_form.errors.any?) %>
 
 <% content_for :before_content do %>
-  <%= govuk_back_link_to(publish_provider_user_path) %>
+  <%= govuk_back_link_to(publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user)) %>
 <% end %>
 
-<%= form_with(model: @user_form, url: publish_provider_user_path, method: :put, local: true) do |f| %>
+<%= form_with(model: @user_form, url: publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user), method: :put, local: true) do |f| %>
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
@@ -29,7 +29,7 @@
       </fieldset>
 
       <p class="govuk-body">
-        <%= govuk_link_to(t("cancel"), publish_provider_user_path) %>
+        <%= govuk_link_to(t("cancel"), publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user)) %>
       </p>
     </div>
   </div>

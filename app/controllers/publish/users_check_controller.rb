@@ -4,7 +4,6 @@ module Publish
   class UsersCheckController < ApplicationController
     include ReturnToSupport
     include ReturnPaths::Users
-    include UsersCycleYear
 
     def show
       @user_form = UserForm.new(current_user, user)

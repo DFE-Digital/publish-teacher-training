@@ -187,7 +187,7 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   end
 
   def given_i_visit_the_publish_users_index_page
-    publish_users_index_page.load(provider_code: @provider.provider_code)
+    publish_users_index_page.load(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year)
   end
 
   alias_method :when_i_visit_the_publish_users_index_page, :given_i_visit_the_publish_users_index_page
@@ -223,7 +223,7 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   alias_method :when_i_continue, :and_i_continue
 
   def and_i_am_on_the_check_page
-    expect(publish_users_check_page).to be_displayed(provider_code: @provider.provider_code)
+    expect(publish_users_check_page).to be_displayed(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year)
   end
 
   def then_the_user_should_not_be_in_the_database
@@ -300,7 +300,7 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   end
 
   def given_i_visit_the_publish_users_new_page
-    publish_users_new_page.load(provider_code: @provider.provider_code)
+    publish_users_new_page.load(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year)
   end
 
   def then_it_should_display_the_correct_error_messages
@@ -324,7 +324,7 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   end
 
   def then_i_am_taken_to_the_publish_users_delete_page
-    expect(publish_users_delete_page).to be_displayed(provider_code: @provider.provider_code, user_id: @user2.id)
+    expect(publish_users_delete_page).to be_displayed(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year, user_id: @user2.id)
   end
 
   def given_there_is_a_user_who_has_never_signed_in
@@ -399,7 +399,7 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   end
 
   def when_i_visit_the_publish_users_delete_page_for_myself
-    publish_users_delete_page.load(provider_code: @provider.provider_code, user_id: @user.id)
+    publish_users_delete_page.load(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year, user_id: @user.id)
   end
 
   def then_i_am_asked_to_confirm_removing_myself
@@ -456,6 +456,6 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   end
 
   def and_i_am_still_on_the_same_page
-    expect(publish_users_index_page).to be_displayed(provider_code: @provider.provider_code)
+    expect(publish_users_index_page).to be_displayed(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year)
   end
 end

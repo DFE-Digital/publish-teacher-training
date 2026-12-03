@@ -10,7 +10,7 @@
 <%= content_for :page_title, title %>
 
 <% content_for :before_content do %>
-  <%= govuk_back_link_to(publish_provider_user_path(id: params[:id])) %>
+  <%= govuk_back_link_to(publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user)) %>
 <% end %>
 
 <div class="govuk-grid-row">
@@ -28,12 +28,12 @@
     </div>
 
     <%= govuk_button_to t(".remove_user"),
-                        delete_publish_provider_user_path,
+                        delete_publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user),
         method: :delete,
         class: "govuk-button--warning" %>
 
     <p class="govuk-body">
-      <%= govuk_link_to(t("cancel"), publish_provider_user_path(id: params[:id])) %>
+      <%= govuk_link_to(t("cancel"), publish_provider_recruitment_cycle_user_path(@provider.provider_code, @provider.recruitment_cycle_year, @provider_user)) %>
     </p>
   </div>
 </div>

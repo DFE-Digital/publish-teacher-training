@@ -118,7 +118,7 @@ RSpec.describe HeaderComponent, type: :component do
     let(:recruitment_cycle) { find_or_create(:recruitment_cycle) }
     let(:provider) { create(:provider, recruitment_cycle:) }
     let(:courses_path) { publish_provider_recruitment_cycle_courses_path(provider.provider_code, provider.recruitment_cycle_year) }
-    let(:users_path) { publish_provider_users_path(provider_code: provider.provider_code) }
+    let(:users_path) { publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year) }
     let(:request_access_path) { request_access_publish_provider_path(provider.provider_code) }
 
     it "keeps a navigation item active on a child page of its section" do

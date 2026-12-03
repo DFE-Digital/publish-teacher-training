@@ -14,7 +14,7 @@ module Publish
       end
 
       def publish_return_path
-        publish_provider_users_path(params[:provider_code])
+        publish_provider_recruitment_cycle_users_path(provider.provider_code, provider.recruitment_cycle_year)
       end
     end
   end

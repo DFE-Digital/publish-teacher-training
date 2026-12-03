@@ -61,10 +61,10 @@ RSpec.describe "Adding user to provider as an admin", :publish_features, travel:
   end
 
   def given_i_visit_the_publish_add_user_page_from_support
-    visit new_publish_provider_user_path(
-      provider_code: @provider.provider_code,
+    visit new_publish_provider_recruitment_cycle_user_path(
+      @provider.provider_code,
+      @provider.recruitment_cycle_year,
       return_to: "support",
-      support_return: { recruitment_cycle_year: @provider.recruitment_cycle_year },
     )
   end
 
@@ -73,15 +73,15 @@ RSpec.describe "Adding user to provider as an admin", :publish_features, travel:
   end
 
   def then_i_am_on_the_publish_personal_details_page
-    expect(publish_users_new_page).to be_displayed(provider_code: @provider.provider_code)
+    expect(publish_users_new_page).to be_displayed(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year)
   end
 
   def and_i_am_still_on_the_publish_personal_details_page
     expect(page).to have_current_path(
-      publish_provider_users_path(
+      publish_provider_recruitment_cycle_users_path(
         @provider.provider_code,
+        @provider.recruitment_cycle_year,
         return_to: "support",
-        support_return: { recruitment_cycle_year: @provider.recruitment_cycle_year },
       ),
     )
     expect(page).to have_css(".govuk-error-summary")
@@ -118,7 +118,7 @@ RSpec.describe "Adding user to provider as an admin", :publish_features, travel:
   end
 
   def then_i_should_be_on_the_publish_check_page
-    expect(publish_users_check_page).to be_displayed(provider_code: @provider.provider_code)
+    expect(publish_users_check_page).to be_displayed(provider_code: @provider.provider_code, recruitment_cycle_year: @provider.recruitment_cycle_year)
   end
 
   def then_i_am_back_on_the_support_provider_users_index_page
