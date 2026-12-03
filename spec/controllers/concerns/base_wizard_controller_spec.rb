@@ -7,7 +7,8 @@ RSpec.describe BaseWizardController do
 
   let(:test_class) do
     Class.new do
-      def self.before_action(*); end
+      def self.before_actions = @before_actions ||= []
+      def self.before_action(*args) = before_actions << args
       def self.helper_method(*); end
 
       include BaseWizardController
@@ -40,6 +41,10 @@ RSpec.describe BaseWizardController do
     expect(test_class.private_method_defined?(:wizard)).to be(true)
     expect(test_class.private_method_defined?(:current_step)).to be(true)
     expect(test_class.private_method_defined?(:current_step_name)).to be(true)
+  end
+
+  it "redirects to the first step that is not valid on show only, so a check answers submit shows its own errors" do
+    expect(test_class.before_actions).to include([:redirect_to_first_invalid_step, { only: :show }])
   end
 
   describe "#redirect_to_first_invalid_step" do
