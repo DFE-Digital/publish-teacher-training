@@ -169,6 +169,12 @@ class BaseWizard
     resolve_step_path(step_id, return_to_review: step_id, show_errors: true)
   end
 
+  # True on any step after the first when nothing is saved for this
+  # journey. The first step with nothing saved is a new journey.
+  def answers_expired?
+    current_step_name != self.class.first_step_id && state_store.repository.read.blank?
+  end
+
   def final_step?
     current_step_name == :check_answers
   end
