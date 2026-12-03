@@ -21,7 +21,7 @@
   <%= f.govuk_text_field :provider_name,
   label: { text: "Provider name", size: "s" } %>
 
-  <% if @provider.has_had_published_course? %>
+  <% if @provider.provider_code_locked? %>
     <div class="govuk-form-group">
       <p class="govuk-label govuk-label--s"><%= t(".provider_code") %></p>
       <div class="govuk-hint"><%= t(".provider_code_locked_hint") %></div>

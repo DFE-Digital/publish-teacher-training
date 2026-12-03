@@ -1054,6 +1054,61 @@ describe Provider do
     end
   end
 
+  describe "#provider_code_locked?" do
+    let(:provider) { create(:provider) }
+
+    it "is false when the provider has no published course" do
+      create(:course, provider:)
+
+      expect(provider.provider_code_locked?).to be false
+    end
+
+    it "is true when the provider has published a course" do
+      create(:course, :published, provider:)
+
+      expect(provider.provider_code_locked?).to be true
+    end
+
+    it "stays true when a published course is withdrawn and then discarded" do
+      create(:course, :withdrawn, provider:).discard
+
+      expect(provider.provider_code_locked?).to be true
+    end
+
+    it "is false for an accredited provider whose training partner only has a draft course" do
+      accredited_provider = create(:accredited_provider)
+      training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
+      create(:provider_partnership, accredited_provider:, training_provider:)
+      create(:course, provider: training_provider)
+
+      expect(accredited_provider.provider_code_locked?).to be false
+    end
+
+    it "is true for an accredited provider whose training partner has published a course" do
+      accredited_provider = create(:accredited_provider)
+      training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
+      create(:provider_partnership, accredited_provider:, training_provider:)
+      create(:course, :published, provider: training_provider)
+
+      expect(accredited_provider.provider_code_locked?).to be true
+    end
+
+    it "stays true when a training partner's published course is withdrawn" do
+      accredited_provider = create(:accredited_provider)
+      training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
+      create(:provider_partnership, accredited_provider:, training_provider:)
+      create(:course, :withdrawn, provider: training_provider)
+
+      expect(accredited_provider.provider_code_locked?).to be true
+    end
+
+    it "is false for a provider who is not accredited when another provider has published a course" do
+      create(:course, :published)
+
+      expect(provider.provider_code_locked?).to be false
+    end
+  end
+
   describe "Training and Accredited Partnerships" do
     let(:training_provider) { create(:provider) }
     let(:accredited_provider) { create(:accredited_provider) }

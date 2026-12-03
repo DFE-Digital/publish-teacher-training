@@ -405,7 +405,22 @@ class Provider < ApplicationRecord
     Course.with_discarded.where(provider_id: id).where.not(first_published_at: nil).exists?
   end
 
+  # Own published courses lock the code. An accredited provider is also locked
+  # when a training partner in this cycle has had a published course.
+  def provider_code_locked?
+    has_had_published_course? || training_partner_has_had_published_course?
+  end
+
 private
+
+  def training_partner_has_had_published_course?
+    return false unless accredited?
+
+    Course.with_discarded
+      .where(provider_id: training_partners.select(:id))
+      .where.not(first_published_at: nil)
+      .exists?
+  end
 
   def update_courses_program_type
     courses.each do |course|
