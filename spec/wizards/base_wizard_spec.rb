@@ -260,6 +260,13 @@ RSpec.describe BaseWizard, type: :wizard do
 
       expect(wizard_on(:check_answers).first_invalid_step_path).to eq("/wizard/#{state_key}/second")
     end
+
+    it "returns to check answers and shows the errors, with show_errors" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers).first_invalid_step_path(show_errors: true))
+        .to eq("/wizard/#{state_key}/second?return_to_review=second&show_errors=true")
+    end
   end
 
   describe "#exit_path" do
