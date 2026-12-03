@@ -24,15 +24,23 @@ module BaseWizardController
     redirect_to wizard_class.start(context: wizard_context).current_step_path
   end
 
+  # After a failed check answers submit, the step opens with show_errors,
+  # so its errors show next to its fields.
   def show
+    current_step.valid? if params[:show_errors].present?
     render "base_wizards/show"
   end
 
+  # A check answers submit with an answer that is no longer valid goes to
+  # the step of that answer, to fix it there. Continue then returns to
+  # check answers. Any other failure shows the page again with its errors.
   def update
     if wizard.save_current_step
       return complete if wizard.final_step?
 
       redirect_to wizard.next_step_path
+    elsif wizard.final_step? && wizard.invalid_steps.any?
+      redirect_to wizard.first_invalid_step_path(show_errors: true)
     else
       render "base_wizards/show", status: :unprocessable_content
     end
@@ -72,8 +80,8 @@ private
 
   # A step opens only when every step before it is valid. A journey that
   # skips a step, or whose answers expired, goes back to the first step
-  # that is not answered. This runs on show only. A check answers submit
-  # validates every step itself, so its errors show on check answers.
+  # that is not answered. This runs on show only, because update on check
+  # answers sends the user to the step with its errors shown.
   def redirect_to_first_invalid_step
     return if wizard.valid_path_to_current_step?
 

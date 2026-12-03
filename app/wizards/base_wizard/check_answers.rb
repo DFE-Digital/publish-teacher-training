@@ -12,8 +12,8 @@ class BaseWizard
 
   private
 
-    # Each step that is not answered gets the error its own page shows,
-    # keyed by the step so the error summary can link to its row.
+    # Stops the commit while a step is not answered. The controller then
+    # sends the user to that step, where its errors show next to its fields.
     def every_step_answered
       wizard.invalid_steps.each do |step|
         errors.add(step.step_id, step.errors.first.message)
