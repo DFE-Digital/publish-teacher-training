@@ -296,7 +296,18 @@ RSpec.describe BaseWizard, type: :wizard do
     it "keys answers by wizard class, context and state key" do
       repository = BaseWizardSpecWizard.repository_for(state_key:, context:)
 
-      expect(repository.cache_key).to eq("base_wizard_spec_wizard:year=2027:state_key=spec-state-key")
+      expect(repository.cache_key).to eq("BaseWizardSpecWizard:year=2027:state_key=spec-state-key")
+    end
+
+    it "gives different keys to classes whose names underscore to the same text" do
+      stub_const("BaseWizardSpec::AddWizard", Class.new(BaseWizardSpecWizard))
+      stub_const("BaseWizardSpecAddWizard", Class.new(BaseWizardSpecWizard))
+
+      keys = [BaseWizardSpec::AddWizard, BaseWizardSpecAddWizard].map do |wizard_class|
+        wizard_class.repository_for(state_key:, context:).cache_key
+      end
+
+      expect(keys.uniq.size).to eq(2)
     end
 
     it "gives the same key whatever order the context is in" do
@@ -304,7 +315,7 @@ RSpec.describe BaseWizard, type: :wizard do
       other = BaseWizardSpecWizard.repository_for(state_key:, context: { code: "A1", year: "2027" })
 
       expect(one.cache_key).to eq(other.cache_key)
-      expect(one.cache_key).to eq("base_wizard_spec_wizard:code=A1:year=2027:state_key=spec-state-key")
+      expect(one.cache_key).to eq("BaseWizardSpecWizard:code=A1:year=2027:state_key=spec-state-key")
     end
 
     it "gives different keys to contexts whose values join to the same text" do
