@@ -285,7 +285,7 @@ RSpec.describe "Publish provider users", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(
-        "Are you sure you want to remove #{provider_user.full_name} from #{provider.provider_name}?",
+        ERB::Util.html_escape("Are you sure you want to remove #{provider_user.full_name} from #{provider.provider_name}?"),
       )
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(back_to)
       expect(response.body).to include("return_to=support")
