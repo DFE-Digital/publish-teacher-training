@@ -87,7 +87,7 @@ The largest multi-step flow in the app.
 
 ### BaseWizard journeys
 
-For the wizards that use `BaseWizard`, see "Implemented wizards" in [base-wizard.md](base-wizard.md).
+For the wizards that use `BaseWizard`, see "Implemented wizards" in [base-wizard.md](base-wizard.md). No wizard uses it yet.
 
 ## Course edit pages
 
