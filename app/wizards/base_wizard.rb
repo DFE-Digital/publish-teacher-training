@@ -84,13 +84,14 @@ class BaseWizard
       )
     end
 
+    # The class name is used as it is, so two classes cannot share a key.
     # Each context value is named and escaped, so two different contexts
     # cannot give the same key. The context is sorted by key, so the order
     # it is built in does not matter.
     def cache_key_for(state_key:, context:)
       parts = context.sort_by { |key, _| key.to_s }.map { |key, value| "#{key}=#{CGI.escape(value.to_s)}" }
 
-      [name.underscore.tr("/", "_"), *parts, "state_key=#{CGI.escape(state_key.to_s)}"].join(":")
+      [name, *parts, "state_key=#{CGI.escape(state_key.to_s)}"].join(":")
     end
   end
 
