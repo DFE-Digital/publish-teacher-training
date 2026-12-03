@@ -822,6 +822,7 @@ en:
             ticket_number:
               blank: Enter a Zendesk ticket number
               invalid: Enter a Zendesk ticket number, like 694075
+              already_added: A Zendesk ticket has already been added for this change
         provider:
           attributes:
             provider_name:

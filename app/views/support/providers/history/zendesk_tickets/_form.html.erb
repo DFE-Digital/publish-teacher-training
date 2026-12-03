@@ -10,7 +10,6 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     <%= form_with model: @zendesk_ticket, url:, method: http_method do |form| %>
-      <%= form.hidden_field :change_type %>
       <%= form.govuk_error_summary %>
 
       <%= form.govuk_text_field :ticket_number,

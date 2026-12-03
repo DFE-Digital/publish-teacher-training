@@ -51,15 +51,10 @@ module Support
 
         def self.entries_for(audit:, courses_by_id:, zendesk_tickets_by_key: {})
           CHANGE_TYPES.filter_map do |change_type, definition|
-            next unless audit.auditable_type == definition[:auditable_type]
+            values = recorded_values(audit, definition)
+            next if values.nil?
 
-            old_value, new_value = change_pair(audit, definition)
-            next if old_value.nil? && new_value.nil?
-            next if old_value == new_value
-            # Enrichment creates (e.g. rollover) have no old value and are shown;
-            # provider/course creates are excluded upstream in HistoryQuery.
-            next if old_value.nil? && !definition[:allow_create]
-
+            old_value, new_value = values
             new(
               change_type:,
               old_value:,
@@ -73,6 +68,25 @@ module Support
             )
           end
         end
+
+        def self.records_change?(audit, change_type)
+          definition = CHANGE_TYPES[change_type.to_s.to_sym]
+          return false if definition.nil?
+
+          recorded_values(audit, definition).present?
+        end
+
+        def self.recorded_values(audit, definition)
+          return if audit.auditable_type != definition[:auditable_type]
+
+          old_value, new_value = change_pair(audit, definition)
+          return if old_value.nil? && new_value.nil?
+          return if old_value == new_value
+          return if old_value.nil? && !definition[:allow_create]
+
+          [old_value, new_value]
+        end
+        private_class_method :recorded_values
 
         def self.change_pair(audit, definition)
           key = definition[:key]
@@ -159,6 +173,10 @@ module Support
           "#{created_at.to_fs(:govuk_date)} #{created_at.to_fs(:govuk_time)}"
         end
 
+        def change_description
+          [course_description_name, change_sentence].compact.join(" ")
+        end
+
         def status_label(value)
           {
             text: I18n.t(
@@ -167,6 +185,33 @@ module Support
             ),
             colour: STATUS_COLOURS.fetch(value, "grey"),
           }
+        end
+
+      private
+
+        def course_description_name
+          course.name_and_code if course_change? && course.present?
+        end
+
+        def change_sentence
+          return status_change_sentence if status_change?
+
+          I18n.t(
+            "support.providers.history.change.#{change_type}",
+            old_value:,
+            new_value:,
+          )
+        end
+
+        def status_change_sentence
+          scope = "support.providers.history.change"
+          new_label = status_label(new_value)[:text]
+
+          if old_value.nil?
+            "#{I18n.t("#{scope}.#{change_type}_set")} #{new_label}"
+          else
+            "#{I18n.t("#{scope}.#{change_type}_changed_from")} #{status_label(old_value)[:text]} #{I18n.t("#{scope}.status_changed_to")} #{new_label}"
+          end
         end
       end
     end

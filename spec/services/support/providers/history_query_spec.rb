@@ -34,6 +34,7 @@ RSpec.describe Support::Providers::HistoryQuery do
 
     expect(entry.old_value).to eq("2Schools Consortium")
     expect(entry.new_value).to eq("3Schools Consortium")
+    expect(entry.change_description).to eq("Provider name changed from 2Schools Consortium to 3Schools Consortium")
     expect(entry.user_name).to eq("James Turner")
     expect(entry).to be_admin
     expect(entry.zendesk_ticket).to be_nil
@@ -87,10 +88,12 @@ RSpec.describe Support::Providers::HistoryQuery do
     expect(name_entry.course).to eq(course)
     expect(name_entry.old_value).to eq("Primary")
     expect(name_entry.new_value).to eq("Primary with English")
+    expect(name_entry.change_description).to eq("Primary (A123) Course name changed from Primary to Primary with English")
     expect(name_entry).to be_admin
 
     expect(status_entry.old_value).to eq("open")
     expect(status_entry.new_value).to eq("closed")
+    expect(status_entry.change_description).to eq("Primary (A123) Applications status changed from Open to Closed")
     expect(status_entry.user_name).to eq("Emily Banks")
     expect(status_entry).not_to be_admin
   end
@@ -123,6 +126,7 @@ RSpec.describe Support::Providers::HistoryQuery do
     expect(entry).to be_present
     expect(entry.new_value).to eq("rolled_over")
     expect(entry.course).to eq(course)
+    expect(entry.change_description).to eq("Primary (A123) Publishing status set to Rolled over")
   end
 
   it "excludes provider and course create audits from the paginated scope" do

@@ -27,6 +27,9 @@ module Support
           else
             render template, status: :unprocessable_content
           end
+        rescue ActiveRecord::RecordNotUnique
+          zendesk_ticket.errors.add(:ticket_number, :already_added)
+          render template, status: :unprocessable_content
         end
 
         def provider
@@ -42,15 +45,10 @@ module Support
         end
 
         def verified_change_type
-          type = requested_change_type
-          entry = HistoryQuery.for(provider).entries_for([audit]).find { |item| item.change_type.to_s == type }
-          raise ActiveRecord::RecordNotFound if entry.nil?
+          type = params[:change_type].presence
+          raise ActiveRecord::RecordNotFound unless Entry.records_change?(audit, type)
 
           type
-        end
-
-        def requested_change_type
-          params[:change_type].presence || params.dig(:provider_history_zendesk_ticket, :change_type).to_s.presence
         end
 
         def ticket_number_param
