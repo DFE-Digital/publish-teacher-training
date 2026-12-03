@@ -160,8 +160,13 @@ class BaseWizard
     form_steps.keys.filter_map { |step_id| step(step_id) unless valid?(step_id) }
   end
 
-  def first_invalid_step_path
-    resolve_step_path(invalid_steps.first.step_id)
+  # With show_errors, the step shows its errors, and Continue and Back
+  # return to check answers.
+  def first_invalid_step_path(show_errors: false)
+    step_id = invalid_steps.first.step_id
+    return resolve_step_path(step_id) unless show_errors
+
+    resolve_step_path(step_id, return_to_review: step_id, show_errors: true)
   end
 
   def final_step?

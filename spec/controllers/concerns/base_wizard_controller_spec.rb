@@ -13,13 +13,17 @@ RSpec.describe BaseWizardController do
 
       include BaseWizardController
 
-      attr_accessor :redirected_to
+      attr_accessor :redirected_to, :rendered, :params
       attr_writer :wizard
 
       def flash = @flash ||= {}
 
       def redirect_to(path)
         self.redirected_to = path
+      end
+
+      def render(*args)
+        self.rendered = args
       end
 
       def wizard_success_message = "Done"
@@ -72,6 +76,62 @@ RSpec.describe BaseWizardController do
 
       it "redirects to the first step that is not valid" do
         expect(controller.redirected_to).to eq("/wizard/key/first")
+      end
+    end
+  end
+
+  describe "#show" do
+    let(:step) { instance_double(BaseWizard::CheckAnswers, valid?: true) }
+    let(:wizard) { instance_double(BaseWizard, current_step: step) }
+
+    before { controller.wizard = wizard }
+
+    it "shows the step errors with show_errors" do
+      controller.params = ActionController::Parameters.new(show_errors: "true")
+      controller.show
+
+      expect(step).to have_received(:valid?)
+    end
+
+    it "does not validate the step without show_errors" do
+      controller.params = ActionController::Parameters.new
+      controller.show
+
+      expect(step).not_to have_received(:valid?)
+    end
+  end
+
+  describe "#update on check answers" do
+    let(:wizard) do
+      instance_double(
+        BaseWizard,
+        save_current_step: false,
+        final_step?: true,
+        invalid_steps: invalid_steps,
+        first_invalid_step_path: "/wizard/key/second?show_errors=true",
+      )
+    end
+
+    before do
+      controller.wizard = wizard
+      controller.update
+    end
+
+    context "when an answer is no longer valid" do
+      let(:invalid_steps) { [instance_double(BaseWizard::CheckAnswers)] }
+
+      it "goes to the step of that answer, with its errors shown" do
+        expect(wizard).to have_received(:first_invalid_step_path).with(show_errors: true)
+        expect(controller.redirected_to).to eq("/wizard/key/second?show_errors=true")
+      end
+    end
+
+    context "when every answer is valid but the commit fails" do
+      let(:invalid_steps) { [] }
+
+      it "shows check answers again with its errors" do
+        expect(controller.redirected_to).to be_nil
+        expect(controller.rendered).to eq(["base_wizards/show", { status: :unprocessable_content }])
       end
     end
   end
