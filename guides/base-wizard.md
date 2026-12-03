@@ -106,7 +106,7 @@ flowchart TB
 | Part | Where | What it does |
 |---|---|---|
 | Steps graph | `BaseWizard#steps_processor` | Chains your steps in order, then `:check_answers`, then `:exit`. |
-| Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. It is not valid while a form step is not answered. Each such step adds its own first error, keyed by the step id. |
+| Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. It is not valid while a form step is not answered. Each such step adds the full message of its first error, keyed by the step id. |
 | Commit | `BaseWizard#steps_operator` | When check answers is submitted, validates the check answers step, then runs your commit operation. Form steps use the gem defaults, validate then persist. |
 | State store | `BaseWizard::StateStore` | The gem state store, with an accessor for each step attribute. |
 | Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, each context key and value sorted by key, and the `state_key`, joined with `:`. Values are escaped, so two different contexts cannot give the same key. For example, `support_add_provider_wizard:recruitment_cycle_year=2027:state_key=<uuid>`. Answers expire after 24 hours. |
