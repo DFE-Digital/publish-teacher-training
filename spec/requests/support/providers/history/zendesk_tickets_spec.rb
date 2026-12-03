@@ -26,7 +26,7 @@ RSpec.describe "Support provider history Zendesk tickets" do
   end
 
   def ticket_params(ticket_number)
-    { provider_history_zendesk_ticket: { ticket_number:, change_type: "provider_name" }, change_type: "provider_name" }
+    { provider_history_zendesk_ticket: { ticket_number: } }
   end
 
   it "adds a ticket from the history table and then updates it" do
@@ -38,7 +38,7 @@ RSpec.describe "Support provider history Zendesk tickets" do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Zendesk")
     add_ticket = response.parsed_body.at_css(".app-table--history__zendesk a")
-    expect(add_ticket.text.strip).to eq("Add Zendesk ticket")
+    expect(add_ticket.text.squish).to eq("Add Zendesk ticket Provider name changed from 2Schools Consortium to 3Schools Consortium")
 
     get add_ticket[:href]
 
@@ -72,6 +72,21 @@ RSpec.describe "Support provider history Zendesk tickets" do
     expect(response.body).to include("https://becomingateacher.zendesk.com/agent/tickets/864346")
   end
 
+  it "shows an error when a ticket for that change was just added" do
+    login_user(admin)
+    ProviderHistoryZendeskTicket.create!(audit:, change_type: "provider_name", ticket_number: "694075")
+    duplicate = ProviderHistoryZendeskTicket.new(audit:, change_type: "provider_name")
+    allow(ProviderHistoryZendeskTicket).to receive(:find_or_initialize_by).and_return(duplicate)
+
+    post support_recruitment_cycle_provider_history_zendesk_ticket_path(provider.recruitment_cycle_year, provider, audit, change_type: "provider_name"),
+         params: ticket_params("864346")
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("A Zendesk ticket has already been added for this change")
+    expect(response.parsed_body.at_css("input[name='provider_history_zendesk_ticket[ticket_number]']")[:value]).to eq("864346")
+    expect(ProviderHistoryZendeskTicket.find_by!(audit:, change_type: "provider_name").ticket_number).to eq("694075")
+  end
+
   it "asks for a numeric ticket number" do
     login_user(admin)
 
@@ -86,6 +101,35 @@ RSpec.describe "Support provider history Zendesk tickets" do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Enter a Zendesk ticket number, like 694075")
+  end
+
+  it "returns not found when the change type does not belong to the audit" do
+    login_user(admin)
+
+    get new_support_recruitment_cycle_provider_history_zendesk_ticket_path(provider.recruitment_cycle_year, provider, audit, change_type: "provider_code")
+
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "redirects new to edit when the change already has a ticket" do
+    login_user(admin)
+    ProviderHistoryZendeskTicket.create!(audit:, change_type: "provider_name", ticket_number: "694075")
+
+    get new_support_recruitment_cycle_provider_history_zendesk_ticket_path(provider.recruitment_cycle_year, provider, audit, change_type: "provider_name")
+
+    expect(response).to redirect_to(
+      edit_support_recruitment_cycle_provider_history_zendesk_ticket_path(provider.recruitment_cycle_year, provider, audit, change_type: "provider_name"),
+    )
+  end
+
+  it "redirects edit to new when the change has no ticket" do
+    login_user(admin)
+
+    get edit_support_recruitment_cycle_provider_history_zendesk_ticket_path(provider.recruitment_cycle_year, provider, audit, change_type: "provider_name")
+
+    expect(response).to redirect_to(
+      new_support_recruitment_cycle_provider_history_zendesk_ticket_path(provider.recruitment_cycle_year, provider, audit, change_type: "provider_name"),
+    )
   end
 
   it "does not attach a ticket to another provider's history" do

@@ -10,6 +10,9 @@ class CreateProviderHistoryZendeskTicket < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :provider_history_zendesk_ticket, %i[audit_id change_type], unique: true
+    add_index :provider_history_zendesk_ticket,
+              %i[audit_id change_type],
+              unique: true,
+              name: "index_provider_history_zendesk_ticket_on_audit_and_change_type"
   end
 end

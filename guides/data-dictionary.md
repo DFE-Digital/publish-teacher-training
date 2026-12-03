@@ -315,6 +315,18 @@ Links a training provider to an accredited provider. Validates that the accredit
 
 ---
 
+## ProviderHistoryZendeskTicket
+
+**Table:** `provider_history_zendesk_ticket`
+**Model:** [`app/models/provider_history_zendesk_ticket.rb`](../app/models/provider_history_zendesk_ticket.rb)
+
+A Zendesk ticket number attached to one row of a provider's history in the support console. One `audit` row can produce several history rows, so the ticket is stored per audit and change type. Unique on that pair. `audit_id` is a foreign key to `audit`.
+
+- `change_type`: which history row. One of `provider_name`, `provider_code`, `course_name`, `application_status`, or `enrichment_status`.
+- `ticket_number`: digits only, stored with surrounding spaces removed. The support console links it to `https://becomingateacher.zendesk.com/agent/tickets/{number}`.
+
+---
+
 ## ProviderUCASPreference
 
 **Table:** `provider_ucas_preference`

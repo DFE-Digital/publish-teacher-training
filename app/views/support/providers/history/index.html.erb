@@ -52,7 +52,9 @@
                 <%= t(".change") %><span class="govuk-visually-hidden"> <%= t(".zendesk_ticket") %></span>
               <% end %>
             <% else %>
-              <%= govuk_link_to t(".add_zendesk_ticket"), new_support_recruitment_cycle_provider_history_zendesk_ticket_path(@provider.recruitment_cycle_year, @provider, entry.audit_id, change_type: entry.change_type) %>
+              <%= govuk_link_to new_support_recruitment_cycle_provider_history_zendesk_ticket_path(@provider.recruitment_cycle_year, @provider, entry.audit_id, change_type: entry.change_type) do %>
+                <%= t(".add_zendesk_ticket") %><span class="govuk-visually-hidden"> <%= entry.change_description %></span>
+              <% end %>
             <% end %>
           </td>
         </tr>
