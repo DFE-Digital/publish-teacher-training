@@ -8,7 +8,7 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
   let(:result) { render_inline(described_class.new(course: course.decorate)) }
   let(:ske_text) { "If you need to improve your subject knowledge, you may be asked to complete a" }
   let(:ske_url_name) { "subject knowledge enhancement (SKE) course." }
-  let(:ske_url) { "https://getintoteaching.education.gov.uk/train-to-be-a-teacher/subject-knowledge-enhancement" }
+  let(:ske_url) { "https://getintoteaching.education.gov.uk/how-to-apply-for-teacher-training/subject-knowledge-enhancement" }
 
   context "when teacher degree apprenticeship course" do
     let(:subject_name) { :physics }
@@ -86,12 +86,8 @@ describe Find::Courses::EntryRequirementsComponent::View, type: :component do
         expect(result.text).to include(course.degree_subject_requirements)
       end
 
-      it "renders the correct link" do
-        render_inline(described_class.new(course: course.decorate))
-
-        within(".govuk-details__summary") do
-          expect(result).to have_link(ske_url_name, href: ske_url)
-        end
+      it "links to the Get Into Teaching SKE page" do
+        expect(result).to have_link(ske_url_name, href: Rails.application.routes.url_helpers.find_track_click_path(url: ske_url), visible: :all)
       end
     end
 
