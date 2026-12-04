@@ -26,7 +26,9 @@
   <% elsif key == "success_with_body" %>
     <%= govuk_notification_banner(title_text: t("notification_banner.success"), success: true, html_attributes: { role: "alert" }) do |notification_banner| %>
       <% notification_banner.with_heading(text: value["title"]) %>
-      <p class="govuk-body" data-qa="flash__success__body"><%= value["body"].html_safe %></p>
+      <% Array(value["body"]).each do |paragraph| %>
+        <p class="govuk-body"><%= paragraph.html_safe %></p>
+      <% end %>
     <% end %>
   <% elsif key.to_s == "sign_in" %>
     <% reason = (flash[:sign_in_reason] || :general).to_sym %>

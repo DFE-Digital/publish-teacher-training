@@ -76,6 +76,7 @@ govuk_notify:
   remove_user_from_organisation_id: e75ad04e-4efa-4b1a-ae65-b007758483f4
   user_added_as_organisation_to_training_partner_id: 47d3509f-eeac-49a5-a455-e4a911c93496
   email_alert_weekly_digest_template_id: cbd7302c-5a51-435b-a093-2ca684290077
+  candidate_account_deleted_template_id: fb93cd93-b7d3-44cf-a612-ce26813b0714
 
 log_level: info
 magic_link:

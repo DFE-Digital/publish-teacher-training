@@ -1,0 +1,31 @@
+en:
+  find:
+    candidates:
+      accounts:
+        show:
+          page_title: Your account
+          sign_in_details:
+            heading: Change your sign in details
+            body: You use your GOV.UK One Login account to sign in to Find teacher training courses. If you want to change your email address, password or how you get your security codes, you can do this in your GOV.UK One Login account.
+            link: Change the sign in details for your GOV.UK One Login account
+          delete:
+            heading: Delete your account
+            body: If you do not want to use your Find teacher training courses account any more you can delete your account.
+            link: Delete your Find teacher training courses account
+        delete:
+          page_title: Delete your account
+          are_you_sure: Are you sure you want to delete your Find teacher training courses account?
+          consequences_intro: "Deleting your account will:"
+          consequences:
+            - remove all saved courses, and notes on saved courses
+            - clear all recent searches
+            - unsubscribe you from email alerts
+            - delete all data held about you by the Find teacher training courses service
+          one_login_html: This will not delete your %{one_login_link}, as you need this to access other government services.
+          one_login_link: GOV.UK One Login account
+          submit: Delete your account
+        destroy:
+          success_title: Account deleted
+          success_body: Your Find teacher training courses account has been deleted.
+          one_login_body_html: Your %{one_login_link} account has not been deleted. You can continue to use it to sign in to other government services.
+          one_login_link: GOV.UK One Login
