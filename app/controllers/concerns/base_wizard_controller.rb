@@ -1,0 +1,100 @@
+# frozen_string_literal: true
+
+# Controller actions for a BaseWizard.
+#
+# Including controllers define:
+#   wizard_class           - the BaseWizard subclass
+#   wizard_context         - a hash of route params that scope the journey
+#   wizard_success_message - the flash shown after the commit
+#
+# They can override wizard_completed_path, which defaults to the exit path.
+#
+# Step partials live in "<controller_path>/steps/_<step_id>.html.erb".
+module BaseWizardController
+  extend ActiveSupport::Concern
+
+  included do
+    before_action :set_wizard, except: :new
+    before_action :exit_expired_journey, except: :new
+    before_action :redirect_to_first_invalid_step, only: :show
+
+    helper_method :wizard, :current_step, :current_step_name
+  end
+
+  def new
+    redirect_to wizard_class.start(context: wizard_context).current_step_path
+  end
+
+  # After a failed check answers submit, the step opens with show_errors,
+  # so its errors show next to its fields.
+  def show
+    current_step.valid? if params[:show_errors].present?
+    render "base_wizards/show"
+  end
+
+  # A check answers submit with an answer that is no longer valid goes to
+  # the step of that answer, to fix it there. Continue then returns to
+  # check answers. Any other failure shows the page again with its errors.
+  def update
+    if wizard.save_current_step
+      return complete if wizard.final_step?
+
+      redirect_to wizard.next_step_path
+    elsif wizard.final_step? && wizard.invalid_steps.any?
+      redirect_to wizard.first_invalid_step_path(show_errors: true)
+    else
+      render "base_wizards/show", status: :unprocessable_content
+    end
+  end
+
+private
+
+  attr_reader :wizard
+
+  delegate :current_step, :current_step_name, to: :wizard, private: true
+
+  # The completed path and the success message are built before the answers
+  # are cleared, so an override of either can read the answers.
+  def complete
+    completed_path = wizard_completed_path
+    flash[:success] = wizard_success_message
+    wizard.clear_state
+    redirect_to completed_path
+  end
+
+  def wizard_completed_path
+    wizard.exit_path
+  end
+
+  # A step with no page, such as a mistyped step or :exit, is not found.
+  def set_wizard
+    step_id = wizard_class.page_step_id(params[:step])
+    return render_not_found if step_id.nil?
+
+    @wizard = wizard_class.new(
+      state_key: params[:state_key],
+      context: wizard_context,
+      current_step: step_id,
+      current_step_params: params,
+    )
+  end
+
+  # A journey whose answers are gone, because they expired or the state_key
+  # is not known, goes to the exit page with a message to start again.
+  def exit_expired_journey
+    return unless wizard.answers_expired?
+
+    flash[:warning] = t("base_wizard.answers_expired")
+    redirect_to wizard.exit_path
+  end
+
+  # A step opens only when every step before it is valid. A journey that
+  # skips a step, or whose answers expired, goes back to the first step
+  # that is not answered. This runs on show only, because update on check
+  # answers sends the user to the step with its errors shown.
+  def redirect_to_first_invalid_step
+    return if wizard.valid_path_to_current_step?
+
+    redirect_to wizard.first_invalid_step_path
+  end
+end

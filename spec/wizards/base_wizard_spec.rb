@@ -1,0 +1,339 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe BaseWizard, type: :wizard do
+  let(:state_key) { "spec-state-key" }
+  let(:context) { { year: "2027" } }
+
+  before do
+    stub_const("BaseWizardSpecFirst", Class.new do
+      include DfE::Wizard::Step
+
+      attribute :name, :string
+      validates :name, presence: true
+
+      def self.permitted_params = %i[name]
+    end)
+
+    stub_const("BaseWizardSpecSecond", Class.new do
+      include DfE::Wizard::Step
+
+      attribute :colour, :string
+      validates :colour, presence: true
+
+      def self.permitted_params = %i[colour]
+    end)
+
+    stub_const("BaseWizardSpecCommit", Class.new do
+      def initialize(repository:, step:) # rubocop:disable Lint/UnusedMethodArgument
+        @wizard = step.wizard
+      end
+
+      def execute
+        @wizard.committed = true
+        { success: true }
+      end
+    end)
+
+    stub_const("BaseWizardSpecWizard", Class.new(described_class) do
+      step :first, BaseWizardSpecFirst
+      step :second, BaseWizardSpecSecond
+      commit_with BaseWizardSpecCommit
+
+      attr_accessor :committed
+
+      def build_step_path(_helpers, step_id, **options)
+        ["/wizard/#{state_key}/#{step_id}", options.to_query.presence].compact.join("?")
+      end
+
+      def build_exit_path(_helpers) = "/exit"
+    end)
+  end
+
+  after { Rails.cache.clear }
+
+  def wizard_on(step, params = {})
+    BaseWizardSpecWizard.new(
+      state_key:,
+      context:,
+      current_step: step,
+      current_step_params: ActionController::Parameters.new(params),
+    )
+  end
+
+  def save(step, attributes)
+    expect(wizard_on(step, step => attributes).save_current_step).to be(true)
+  end
+
+  describe ".start" do
+    it "starts a new journey on the first step" do
+      wizard = BaseWizardSpecWizard.start(context:)
+
+      expect(wizard.current_step_name).to eq(:first)
+      expect(wizard.state_key).to be_present
+      expect(wizard.current_step_path).to eq("/wizard/#{wizard.state_key}/first")
+    end
+  end
+
+  describe ".step" do
+    it "raises when a step reuses an attribute name from another step" do
+      stub_const("BaseWizardSpecOtherName", Class.new do
+        include DfE::Wizard::Step
+
+        attribute :name, :string
+      end)
+
+      expect {
+        Class.new(BaseWizardSpecWizard) { step :other_name, BaseWizardSpecOtherName }
+      }.to raise_error(ArgumentError, "Step :other_name reuses name from step :first. Attribute names must be unique across steps.")
+    end
+
+    it "raises when a step uses a step id that BaseWizard adds itself" do
+      %i[check_answers exit].each do |step_id|
+        expect {
+          Class.new(BaseWizardSpecWizard) { step step_id, BaseWizardSpecFirst }
+        }.to raise_error(ArgumentError, "Step :#{step_id} uses a step id that BaseWizard adds itself.")
+      end
+    end
+  end
+
+  describe ".commit_with" do
+    it "must be called before the wizard is used" do
+      stub_const("BaseWizardSpecNoCommit", Class.new(described_class) { step :first, BaseWizardSpecFirst })
+
+      expect {
+        BaseWizardSpecNoCommit.new(state_key:, context:)
+      }.to raise_error(NotImplementedError, "BaseWizardSpecNoCommit must call commit_with")
+    end
+  end
+
+  describe ".page_step_id" do
+    it "finds a form step or check answers from its name in a URL" do
+      expect(BaseWizardSpecWizard.page_step_id("second")).to eq(:second)
+      expect(BaseWizardSpecWizard.page_step_id("check_answers")).to eq(:check_answers)
+    end
+
+    it "finds no step for a name that has no page" do
+      expect(BaseWizardSpecWizard.page_step_id("exit")).to be_nil
+      expect(BaseWizardSpecWizard.page_step_id("not_a_step")).to be_nil
+      expect(BaseWizardSpecWizard.page_step_id(nil)).to be_nil
+    end
+  end
+
+  describe "the step order" do
+    subject(:wizard) { wizard_on(:first) }
+
+    it "starts on the first form step" do
+      expect(wizard).to have_root_step(:first)
+    end
+
+    it "goes through the form steps, then check answers, then exit" do
+      expect(wizard).to have_next_step(:second).from(:first)
+      expect(wizard).to have_next_step(:check_answers).from(:second)
+      expect(wizard).to have_next_step(:exit).from(:check_answers)
+    end
+
+    it "goes back through the form steps" do
+      expect(wizard).to have_previous_step(:second).from(:check_answers)
+      expect(wizard).to have_previous_step(:first).from(:second)
+    end
+
+    it "goes back from the first step to the fallback" do
+      expect(wizard.previous_step_path(fallback: "/exit")).to eq("/exit")
+    end
+
+    it "has every step valid on check answers once every step is saved" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      expect(wizard_on(:check_answers)).to have_flow_path(%i[first second check_answers])
+      expect(wizard_on(:check_answers)).to have_valid_path(%i[first second check_answers])
+    end
+
+    it "stops the valid path at the first step that is not saved" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers)).to have_valid_path(%i[first])
+    end
+  end
+
+  describe "#answers_expired?" do
+    it "is true on a later step when nothing is saved" do
+      expect(wizard_on(:second)).to be_answers_expired
+      expect(wizard_on(:check_answers)).to be_answers_expired
+    end
+
+    it "is false on the first step when nothing is saved, because that is a new journey" do
+      expect(wizard_on(:first)).not_to be_answers_expired
+    end
+
+    it "is false when an answer is saved" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers)).not_to be_answers_expired
+    end
+  end
+
+  describe "#final_step?" do
+    it "is true only on check answers" do
+      expect(wizard_on(:second)).not_to be_final_step
+      expect(wizard_on(:check_answers)).to be_final_step
+    end
+  end
+
+  describe "after a Change link" do
+    it "links to the step with return_to_review" do
+      expect(wizard_on(:check_answers).change_path(:second)).to eq("/wizard/#{state_key}/second?return_to_review=second")
+    end
+
+    it "links to the first step by default" do
+      expect(wizard_on(:check_answers).change_path).to eq("/wizard/#{state_key}/first?return_to_review=first")
+    end
+
+    it "continues to check answers when every step is saved" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      expect(wizard_on(:first, return_to_review: "first")).to have_next_step(:check_answers)
+    end
+
+    it "continues to the next step when a later step is not saved" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:first, return_to_review: "first")).to have_next_step(:second)
+    end
+
+    it "goes back to check answers when every step is valid" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      expect(wizard_on(:second, return_to_review: "second")).to have_previous_step(:check_answers)
+    end
+
+    it "goes back to the previous step when an earlier step is not valid" do
+      save(:second, colour: "blue")
+
+      expect(wizard_on(:second, return_to_review: "second")).to have_previous_step(:first)
+    end
+
+    it "goes back to check answers when the edit on this step is not valid" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      wizard = wizard_on(:first, return_to_review: "first", first: { name: "" })
+
+      expect(wizard.save_current_step).to be(false)
+      expect(wizard).to have_previous_step(:check_answers)
+    end
+  end
+
+  describe "#save_current_step" do
+    it "keeps answers for the next request" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:second).step(:first).name).to eq("Ada")
+    end
+
+    it "does not save an answer that is not valid" do
+      expect(wizard_on(:first, first: { name: "" }).save_current_step).to be(false)
+    end
+
+    it "runs the commit operation on check answers, which posts no step params" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+      wizard = wizard_on(:check_answers)
+
+      expect(wizard.save_current_step).to be(true)
+      expect(wizard.committed).to be(true)
+    end
+
+    it "does not run the commit operation when a step is not answered" do
+      save(:first, name: "Ada")
+      wizard = wizard_on(:check_answers)
+
+      expect(wizard.save_current_step).to be(false)
+      expect(wizard.committed).to be_nil
+      expect(wizard.current_step.errors.messages).to eq(second: ["can't be blank"])
+    end
+  end
+
+  describe "#invalid_steps" do
+    it "lists the form steps that are not answered, in step order" do
+      expect(wizard_on(:check_answers).invalid_steps.map(&:step_id)).to eq(%i[first second])
+    end
+
+    it "is empty when every step is answered" do
+      save(:first, name: "Ada")
+      save(:second, colour: "blue")
+
+      expect(wizard_on(:check_answers).invalid_steps).to be_empty
+    end
+  end
+
+  describe "#first_invalid_step_path" do
+    it "is the path of the first step that is not answered" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers).first_invalid_step_path).to eq("/wizard/#{state_key}/second")
+    end
+
+    it "returns to check answers and shows the errors, with show_errors" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers).first_invalid_step_path(show_errors: true))
+        .to eq("/wizard/#{state_key}/second?return_to_review=second&show_errors=true")
+    end
+  end
+
+  describe "#exit_path" do
+    it "is the path the subclass builds" do
+      expect(wizard_on(:first).exit_path).to eq("/exit")
+    end
+  end
+
+  describe ".repository_for" do
+    it "keys answers by wizard class, context and state key" do
+      repository = BaseWizardSpecWizard.repository_for(state_key:, context:)
+
+      expect(repository.cache_key).to eq("BaseWizardSpecWizard:year=2027:state_key=spec-state-key")
+    end
+
+    it "gives different keys to classes whose names underscore to the same text" do
+      stub_const("BaseWizardSpec::AddWizard", Class.new(BaseWizardSpecWizard))
+      stub_const("BaseWizardSpecAddWizard", Class.new(BaseWizardSpecWizard))
+
+      keys = [BaseWizardSpec::AddWizard, BaseWizardSpecAddWizard].map do |wizard_class|
+        wizard_class.repository_for(state_key:, context:).cache_key
+      end
+
+      expect(keys.uniq.size).to eq(2)
+    end
+
+    it "gives the same key whatever order the context is in" do
+      one = BaseWizardSpecWizard.repository_for(state_key:, context: { year: "2027", code: "A1" })
+      other = BaseWizardSpecWizard.repository_for(state_key:, context: { code: "A1", year: "2027" })
+
+      expect(one.cache_key).to eq(other.cache_key)
+      expect(one.cache_key).to eq("BaseWizardSpecWizard:code=A1:year=2027:state_key=spec-state-key")
+    end
+
+    it "gives different keys to contexts whose values join to the same text" do
+      keys = [
+        { code: "A1_2027" },
+        { code: "A1", year: "2027" },
+        { code: "A1:year=2027" },
+      ].map { |context| BaseWizardSpecWizard.repository_for(state_key:, context:).cache_key }
+
+      expect(keys.uniq.size).to eq(3)
+    end
+
+    it "keeps journeys with different state keys apart" do
+      save(:first, name: "Ada")
+
+      other = BaseWizardSpecWizard.new(state_key: "other", context:, current_step: :second)
+
+      expect(other.step(:first).name).to be_nil
+    end
+  end
+end
