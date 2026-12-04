@@ -36,7 +36,7 @@ module Support
     def publish
       ::FinancialIncentives::PublishYearService.call(year:)
 
-      redirect_to_year(success: t(".success", year:))
+      redirect_to_year(success: publish_success_flash)
     end
 
     def new
@@ -170,6 +170,22 @@ module Support
     def create_target_year
       year = Find::CycleTimetable.next_year
       year unless FinancialIncentive.for_year(year).exists?
+    end
+
+    def publish_success_flash
+      {
+        title: t(".success.title", year_range: FinancialIncentive.year_range(year)),
+        body: [
+          t(
+            ".success.flag_active_html",
+            feature_flag_link: helpers.govuk_link_to(
+              t(".success.feature_flag_link_text"),
+              support_feature_flags_path,
+            ),
+          ),
+          t(".success.flag_inactive"),
+        ],
+      }
     end
 
     def redirect_to_year(flash)

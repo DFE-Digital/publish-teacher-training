@@ -3,7 +3,9 @@
     <%= govuk_notification_banner(title_text: title(key), success: success?(key)) do |nb| %>
       <% if value.is_a?(Hash) %>
         <% nb.with_heading(text: value["title"]) %>
-        <p class="govuk-body"><%= value["body"].html_safe %></p>
+        <% Array(value["body"]).each do |paragraph| %>
+          <p class="govuk-body"><%= paragraph.html_safe %></p>
+        <% end %>
       <% else %>
         <% nb.with_heading(text: value) %>
       <% end %>
