@@ -49,7 +49,11 @@ module Support
 
     def provider_code_error
       return unless provider_code_submitted?
-      return provider_code_lock_error if provider.will_save_change_to_provider_code?
+
+      if provider.will_save_change_to_provider_code?
+        lock_error = provider_code_lock_error
+        return lock_error if lock_error
+      end
 
       code = submitted_provider_code
       return :wrong_length unless code.length == 3

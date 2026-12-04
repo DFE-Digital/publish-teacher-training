@@ -416,7 +416,7 @@ class Provider < ApplicationRecord
 
     Course.where(
       provider_id: training_partners.select(:id),
-      accredited_provider_code: provider_code,
+      accredited_provider_code: provider_code_in_database,
     ).exists?
   end
 
