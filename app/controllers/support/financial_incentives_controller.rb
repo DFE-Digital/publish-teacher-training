@@ -50,7 +50,7 @@ module Support
     def publish
       ::FinancialIncentives::PublishYearService.call(year:)
 
-      redirect_to_year(success: t(".success", year:))
+      redirect_to_year(success: publish_success_flash)
     rescue ::FinancialIncentives::PublishYearService::IncompleteYearError => e
       redirect_to_year(warning: t(".missing", count: e.missing_subjects.size, year:))
     end
@@ -176,6 +176,22 @@ module Support
           subject_name: blank_subject.subject_name,
           year:,
         ),
+      }
+    end
+
+    def publish_success_flash
+      {
+        title: t(".success.title", year_range: FinancialIncentive.year_range(year)),
+        body: [
+          t(
+            ".success.flag_active_html",
+            feature_flag_link: helpers.govuk_link_to(
+              t(".success.feature_flag_link_text"),
+              support_feature_flags_path,
+            ),
+          ),
+          t(".success.flag_inactive"),
+        ],
       }
     end
 
