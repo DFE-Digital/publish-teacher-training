@@ -340,7 +340,7 @@ private
   end
 
   def and_i_do_not_see_the_make_visible_button_for_the_previous_year
-    expect(page).to have_no_link("Make #{previous_year} incentives visible")
+    expect(page).to have_no_link("Publish financial incentives on Find")
   end
 
   def then_i_do_not_see_the_status_column
@@ -397,21 +397,28 @@ private
   end
 
   def and_i_choose_to_make_the_current_year_visible
-    click_link_or_button "Make #{current_year} incentives visible"
+    click_link_or_button "Publish financial incentives on Find"
   end
 
   def then_i_see_the_publish_confirmation_page
-    expect(page).to have_content("Make #{current_year} financial incentives visible?")
-    expect(page).to have_content("This will hide the currently visible incentives")
+    expect(page).to have_css("h1", text: "Publish financial incentives on Find")
+    expect(page).to have_css(".govuk-inset-text", text: "Financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle")
+    expect(page).to have_link("financial incentives feature flag", href: support_feature_flags_path)
+    expect(page).to have_content("They will be visible to candidates immediately.")
+    expect(page).to have_content("these financial incentives will be scheduled and put behind the feature flag")
+    expect(page).to have_button("Publish financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle")
     expect(page).to have_no_content("translation missing")
   end
 
   def when_i_confirm_the_year_should_be_visible
-    click_link_or_button "Make financial incentives visible"
+    click_link_or_button "Publish financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle"
   end
 
   def then_the_current_year_is_visible
-    expect(page).to have_content("Financial incentives for #{current_year} are now visible")
+    expect(page).to have_css(".govuk-notification-banner--success", text: "Financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle have been published")
+    expect(page).to have_css(".govuk-notification-banner__content p.govuk-body", count: 2)
+    expect(page).to have_link("financial incentives feature flag", href: support_feature_flags_path)
+    expect(page).to have_content("then you will need to activate the feature flag in order to publish them")
   end
 
   def and_physics_has_a_visible_financial_incentive
