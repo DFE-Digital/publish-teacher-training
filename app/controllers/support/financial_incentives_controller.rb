@@ -69,7 +69,7 @@ module Support
         render :confirm_update
       else
         financial_incentive.save!
-        redirect_to_year(success: t(".success", subject_name: financial_incentive.subject.subject_name))
+        redirect_to_year(update_success_flash)
       end
     end
 
@@ -181,6 +181,22 @@ module Support
 
     def redirect_to_year(flash)
       redirect_to year_support_financial_incentives_path(year), flash:
+    end
+
+    def update_success_flash
+      subject_name = financial_incentive.subject.subject_name
+      return { success: t(".success", subject_name:) } unless financial_incentive.displayed?
+
+      {
+        success: {
+          title: t(".success_visible.title", subject_name:),
+          body: t(".success_visible.#{financial_incentives_announced? ? :activated : :deactivated}"),
+        },
+      }
+    end
+
+    def financial_incentives_announced?
+      FeatureFlag.active?(:bursaries_and_scholarships_announced)
     end
 
     def visible_update_needs_confirmation?
