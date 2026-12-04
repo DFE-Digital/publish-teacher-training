@@ -32,6 +32,7 @@ module Find
         connection_failed
         invalid_authenticity_token
         invalid_host
+        session_expired
       ].freeze
 
       THRESHOLDED_ONE_LOGIN_ERROR_TYPES = %w[invalid_authenticity_token].freeze

@@ -49,6 +49,17 @@ RSpec.describe "Authentication error", service: :find, type: :request do
       )
     end
 
+    it "always reports session_expired without checking the threshold" do
+      expect(ErrorReporting::RateLimiter).not_to receive(:report?)
+
+      get "/auth/failure", params: { message: "session_expired" }
+
+      expect(Sentry).to have_received(:capture_message).with(
+        "One Login failure",
+        hash_including(tags: hash_including(error_type: "session_expired", threshold: 1)),
+      )
+    end
+
     it "reports invalid_authenticity_token once the threshold is reached" do
       allow(ErrorReporting::RateLimiter).to receive(:report?)
         .with(key: "one_login:invalid_authenticity_token", threshold: 10)
