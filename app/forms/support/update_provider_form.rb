@@ -49,7 +49,7 @@ module Support
 
     def provider_code_error
       return unless provider_code_submitted?
-      return :published_course if provider.will_save_change_to_provider_code? && provider.provider_code_locked?
+      return provider_code_lock_error if provider.will_save_change_to_provider_code?
 
       code = submitted_provider_code
       return :wrong_length unless code.length == 3
@@ -64,6 +64,13 @@ module Support
 
       provider.errors.delete(:provider_code)
       provider.errors.add(:provider_code, code_error)
+    end
+
+    def provider_code_lock_error
+      return :published_course if provider.has_had_published_course?
+      return :ratifying_course if provider.ratifying_training_partner_course?
+
+      nil
     end
 
     def provider_code_in_use?(code)

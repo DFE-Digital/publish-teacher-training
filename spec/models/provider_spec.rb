@@ -1075,7 +1075,7 @@ describe Provider do
       expect(provider.provider_code_locked?).to be true
     end
 
-    it "is false for an accredited provider whose training partner only has a draft course" do
+    it "is false for an accredited provider whose training partner only has a draft course they do not ratify" do
       accredited_provider = create(:accredited_provider)
       training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
       create(:provider_partnership, accredited_provider:, training_provider:)
@@ -1084,20 +1084,38 @@ describe Provider do
       expect(accredited_provider.provider_code_locked?).to be false
     end
 
-    it "is true for an accredited provider whose training partner has published a course" do
+    it "is false when a training partner has published a course ratified by someone else" do
       accredited_provider = create(:accredited_provider)
       training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
       create(:provider_partnership, accredited_provider:, training_provider:)
-      create(:course, :published, provider: training_provider)
+      create(:course, :published, :with_accrediting_provider, provider: training_provider)
+
+      expect(accredited_provider.provider_code_locked?).to be false
+    end
+
+    it "is true when an accredited provider ratifies a draft course run by a training partner" do
+      accredited_provider = create(:accredited_provider)
+      training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
+      create(:provider_partnership, accredited_provider:, training_provider:)
+      create(:course, provider: training_provider, accredited_provider_code: accredited_provider.provider_code)
 
       expect(accredited_provider.provider_code_locked?).to be true
     end
 
-    it "stays true when a training partner's published course is withdrawn" do
+    it "is true when an accredited provider ratifies a published course run by a training partner" do
       accredited_provider = create(:accredited_provider)
       training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
       create(:provider_partnership, accredited_provider:, training_provider:)
-      create(:course, :withdrawn, provider: training_provider)
+      create(:course, :published, provider: training_provider, accredited_provider_code: accredited_provider.provider_code)
+
+      expect(accredited_provider.provider_code_locked?).to be true
+    end
+
+    it "stays true when a course they ratify for a training partner is withdrawn" do
+      accredited_provider = create(:accredited_provider)
+      training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
+      create(:provider_partnership, accredited_provider:, training_provider:)
+      create(:course, :withdrawn, provider: training_provider, accredited_provider_code: accredited_provider.provider_code)
 
       expect(accredited_provider.provider_code_locked?).to be true
     end

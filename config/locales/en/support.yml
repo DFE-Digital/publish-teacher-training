@@ -36,6 +36,7 @@ en:
         provider_code: Provider code
         provider_code_hint: "We’ll check that the provider code is valid and is not already in use on Publish for this recruitment cycle"
         provider_code_locked_hint: "The provider code cannot be changed because the provider has one or more published courses"
+        provider_code_ratifying_hint: "The provider code cannot be changed because the provider is ratifying a course run by a training partner"
         provider_code_updated: "Provider code updated to %{provider_code}"
       provider_type:
         lead_school: "School"
