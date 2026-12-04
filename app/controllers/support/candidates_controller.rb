@@ -9,11 +9,8 @@ module Support
     def delete; end
 
     def destroy
-      if @candidate.destroy!
-        redirect_to support_candidates_path, flash: { success: t(".deleted_successfully") }
-      else
-        redirect_to support_candidates_path, flash: { warning: t(".delete_failed") }
-      end
+      ::Candidates::DeleteService.call(candidate: @candidate)
+      redirect_to support_candidates_path, flash: { success: t(".deleted_successfully") }
     end
 
   private

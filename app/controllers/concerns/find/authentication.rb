@@ -58,6 +58,8 @@ module Find
     #
     def start_new_session_for(user, oauth)
       ::Authentication.transaction do
+        next unless Candidate.lock_for_sign_in(user.id)
+
         terminate_session
         user.sessions.destroy_all
 

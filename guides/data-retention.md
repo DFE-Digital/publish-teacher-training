@@ -4,7 +4,7 @@ When a retention policy deletes candidate data, it records what it removed in th
 
 The table matches Apply's `deleted_entities`, so Data & Insights handle every service the same way.
 
-Nothing writes to the table yet. Retention policies and the jobs that apply them come later.
+Only [deleting a candidate](#deleting-a-candidate) with `retention: true` writes to the table, and nothing calls it that way yet. Retention policies and the jobs that apply them come later.
 
 ## The table
 
@@ -39,3 +39,43 @@ Leave out a table with nothing deleted rather than giving it an empty list.
 ## Analytics
 
 Every column is listed in [`config/analytics.yml`](../config/analytics.yml). dfe-analytics sends each new entry to BigQuery as an entity event wherever `send_request_data_to_bigquery` is on, and Airbyte replicates the table through the `deleted_entity` stream in [`terraform/aks/workspace_variables/airbyte_stream_config.json`](../terraform/aks/workspace_variables/airbyte_stream_config.json), with `incremental_append` sync. A new column needs both files.
+
+## Deleting a candidate
+
+[`Candidates::DeleteService`](../app/services/candidates/delete_service.rb) deletes a candidate and all their personal data in one transaction. Support's "Remove candidate" calls it with no options. A retention policy passes `retention: true`, which also writes the `deleted_entity` entry.
+
+- **Locked.** It locks the candidate row first. Find's sign-in locks the candidate too (`Candidate.lock_for_sign_in`), before updating their email and again before writing a session, so a sign-in racing a deletion either finishes first and has what it wrote deleted, or finds the candidate gone and fails. Tables with a foreign key to `candidate` wait on the same lock.
+- **Repeatable.** Deleting a candidate who is already gone counts as done and writes no second entry.
+- **No new audit.** It deletes the candidate's audits and destroys the candidate and their sessions without auditing, so no final copy of the email address or IP is written. Find writes audits for two models, `Candidate` and `Session`. A session's audits name the candidate only in `audited_changes` (`sessionable_type`, `sessionable_id`), because the session row is gone after sign-out, so they are matched there. Check this again if Find starts writing another audited model.
+- **Jobs.** `EmailAlertMailerJob` takes ids and is discarded when the alert has gone. No job creates candidates.
+
+### In the database
+
+Each row is covered by [`delete_service_spec.rb`](../spec/services/candidates/delete_service_spec.rb), which also checks that courses, providers and other candidates are kept.
+
+| Table | Links by | Personal data | On deletion |
+|---|---|---|---|
+| `candidate` | | Email address | Deleted |
+| `saved_course` | `candidate_id` | Note | Deleted. The course is kept |
+| `session` | `sessionable` | IP address, user agent, One Login id token | Deleted |
+| `authentication` | `authenticable` | One Login subject | Deleted |
+| `candidate_recent_search` | `find_candidate_id` | Location and filters | Deleted, discarded searches included |
+| `candidate_email_alerts` | `candidate_id` | Location and filters | Deleted, unsubscribed alerts included |
+| `audit` | `auditable`, or `audited_changes` for `Session` | Email address history, IP address | Deleted, signed-out sessions' audits included |
+| `deleted_entity` | `entity_id` | None, ids only | Kept |
+
+### Outside the database
+
+The service does not reach these.
+
+| Where | What | Owner | Follow-up |
+|---|---|---|---|
+| BigQuery entity events and Airbyte | Every table above, less the columns in `analytics_blocklist.yml`. Email address, session IP and One Login subject are hidden PII; `saved_course.note` and session user agent are not | Data & Insights | Remove what `deleted_entity` names. Support deletions arrive as `delete_entity` events, except from `audit`, which is deleted without callbacks, and `candidate_recent_search`, which sends no entity events at all |
+| BigQuery web requests and custom events | Candidate id as `user_id`, query strings with search terms, note text in the `candidate_note_*` events | Data & Insights | Remove by `user_id` |
+| GOV.UK Notify | Recipient address and email alert body | GOV.UK Notify | Notify's own retention |
+| Application logs | Session id, IP, user agent, request parameters (`note` and `location` are not filtered) | Infrastructure | Platform log retention |
+| `solid_queue_jobs.arguments` | Analytics event payloads, `hidden_data` included | Find and Publish developers | Finished jobs clear after an hour. Failed jobs stay until discarded |
+| Database backups | Everything | Infrastructure | 7-day blob backups ([`infrastructure.mmd`](infrastructure.mmd)). Azure point-in-time retention is not recorded here |
+| Cookies | Search URL in `results_path`, Rails session for up to 2 weeks | The candidate's browser | None |
+
+Sentry sets no user context and filters parameters, so it holds no candidate data by design.

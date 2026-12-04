@@ -39,7 +39,7 @@ module Find
       def callback
         candidate = Find::CandidateAuthenticator.new(oauth: omniauth).call
 
-        if start_new_session_for candidate, omniauth
+        if candidate && start_new_session_for(candidate, omniauth)
           return_to = return_to_after_authenticating
 
           if session["save_course_id_after_authenticating"].present?

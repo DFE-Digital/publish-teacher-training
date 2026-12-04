@@ -66,6 +66,36 @@ RSpec.describe Candidate, type: :model do
     end
   end
 
+  describe ".lock_for_sign_in", :commits_data, :no_default_recycle do
+    self.use_transactional_tests = false
+
+    let!(:candidate) { create(:candidate) }
+
+    after do
+      Audited.audit_class.where(auditable_type: "Candidate", auditable_id: candidate.id).delete_all
+      described_class.where(id: candidate.id).delete_all
+    end
+
+    it "lets two sign-ins holding the same candidate both update it" do
+      first_locked = Concurrent::Event.new
+
+      sign_ins = %w[first@example.com second@example.com].map.with_index do |email_address, index|
+        Thread.new do
+          ActiveRecord::Base.connection_pool.with_connection do
+            first_locked.wait(10) unless index.zero?
+            described_class.transaction do
+              described_class.lock_for_sign_in(candidate.id).tap { first_locked.set }
+              sleep 0.2
+              described_class.find(candidate.id).update!(email_address:)
+            end
+          end
+        end
+      end
+
+      expect { sign_ins.each(&:value) }.not_to raise_error
+    end
+  end
+
   describe ".search" do
     it "returns all candidates when query is blank" do
       candidate_one = create(:candidate, email_address: "alpha@example.com")

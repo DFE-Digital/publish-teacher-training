@@ -9,7 +9,6 @@ en:
         remove_candidate: Remove candidate
       destroy:
         deleted_successfully: Candidate deleted
-        delete_failed: This candidate could not be deleted
       details:
         email_address: Email address
         created_at: Created at

@@ -201,6 +201,33 @@ module Find
             expect(new_candidate.authentications.last.subject_key).to eq("sign_in_user_id")
           end
         end
+
+        context "candidate deleted before signing in" do
+          let(:candidate) { create(:find_developer_candidate) }
+
+          it "reports the sign-in as failed" do
+            Candidate.where(id: candidate.id).delete_all
+
+            request_callback
+
+            expect(flash[:warning]).to eq(I18n.t("find.authentication.sessions.authentication_error"))
+          end
+        end
+
+        context "candidate deleted while signing in" do
+          before do
+            allow(Find::CandidateAuthenticator).to receive(:new).and_return(instance_double(Find::CandidateAuthenticator, call: candidate))
+            Candidate.where(id: candidate.id).delete_all
+          end
+
+          it "writes no session and reports the sign-in as failed" do
+            request_callback
+
+            expect(Session.where(sessionable_type: "Candidate", sessionable_id: candidate.id)).to be_empty
+            expect(response).to redirect_to(find_root_path)
+            expect(flash[:warning]).to eq(I18n.t("find.authentication.sessions.authentication_error"))
+          end
+        end
       end
     end
   end
