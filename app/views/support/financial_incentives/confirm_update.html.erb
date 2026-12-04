@@ -63,7 +63,7 @@
       <% end %>
       <%= hidden_field_tag :confirmed, "true" %>
 
-      <%= form.govuk_submit t(".submit", subject_name: @financial_incentive.subject.subject_name, cycle: financial_incentive_cycle(@year)) %>
+      <%= form.govuk_submit t(".submit", subject_name: @financial_incentive.subject.subject_name, year_range: FinancialIncentive.year_range(@year)) %>
 
       <%= govuk_link_to t("cancel"), year_support_financial_incentives_path(@year) %>
     <% end %>

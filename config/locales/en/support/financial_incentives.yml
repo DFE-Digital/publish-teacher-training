@@ -46,8 +46,8 @@ en:
           status: Status
           subject: Subject
       edit:
-        page_title: Edit financial incentives for the %{cycle} recruitment cycle
-        heading: Edit financial incentives for the %{cycle} recruitment cycle
+        page_title: Edit financial incentives for the %{year_range} recruitment cycle
+        heading: Edit financial incentives for the %{year_range} recruitment cycle
         warning: Changes to this incentive will be visible to candidates when the feature flag is active.
         fields:
           degree_dependent:
@@ -76,7 +76,7 @@ en:
         feature_flag_link_text: financial incentives feature flag
         intro_activated_html: If the %{feature_flag_link} is activated, these changes will go live and be visible to candidates immediately.
         intro_deactivated: If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.
-        submit: Update %{subject_name} financial incentives for the %{cycle} recruitment cycle
+        submit: Update %{subject_name} financial incentives for the %{year_range} recruitment cycle
         values:
           "no": "No"
           none: None
@@ -101,5 +101,5 @@ en:
         success: Financial incentive for %{subject_name} updated
         success_visible:
           title: "%{subject_name} financial incentives have been updated"
-          activated: If the financial incentives feature flag is activated, these changes are now live and visible to candidates.
-          deactivated: If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.
+          activated: These changes are now live and visible to candidates.
+          deactivated: The changes will remain behind the feature flag until it is activated.
