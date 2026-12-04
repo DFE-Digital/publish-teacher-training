@@ -34,7 +34,7 @@
 
   <% if show_action_column && @missing_subjects.none? && @financial_incentives.any? && !@financial_incentives.all?(&:displayed?) %>
     <div class="govuk-button-group">
-      <%= govuk_button_link_to t(".make_visible", year: @year), confirm_publish_support_financial_incentives_path(year: @year) %>
+      <%= govuk_button_link_to t(".make_visible"), confirm_publish_support_financial_incentives_path(year: @year) %>
     </div>
   <% end %>
 

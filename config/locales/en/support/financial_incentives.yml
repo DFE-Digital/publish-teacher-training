@@ -30,7 +30,7 @@ en:
             other: "%{count} subjects missing financial incentives for %{year}"
           body: Create blank hidden financial incentives for missing subjects before making this year visible.
           create: Create blank incentives for missing subjects
-        make_visible: Make %{year} incentives visible
+        make_visible: Publish financial incentives on Find
         create_blank: Create blank incentive
         table:
           action: Action
@@ -61,12 +61,13 @@ en:
             legend: Subject knowledge enhancement
             label: SKE course available
       confirm_publish:
-        page_title: Make %{year} financial incentives visible
-        heading: Make %{year} financial incentives visible?
-        warning: This will hide the currently visible incentives and make all %{year} incentives visible for active subjects.
-        feature_flag_context: Find and the public API will only show these incentives while the bursaries and scholarships feature flag is active.
-        submit: Make financial incentives visible
-        subjects: Subjects
+        page_title: Publish financial incentives on Find
+        heading: Publish financial incentives on Find
+        cycle: Financial incentives for the %{year_range} recruitment cycle
+        flag_active_html: If the %{feature_flag_link} is activated, these financial incentives will be published on Find and will replace the current financial incentives for all subjects. They will be visible to candidates immediately.
+        flag_inactive: If the feature flag is deactivated, then these financial incentives will be scheduled and put behind the feature flag. To publish them and make them visible to candidates on Find, you'll need to activate the feature flag.
+        feature_flag_link_text: financial incentives feature flag
+        submit: Publish financial incentives for the %{year_range} recruitment cycle
         missing: Create missing financial incentives before making %{year} visible
       confirm_update:
         page_title: Confirm financial incentive changes
@@ -89,7 +90,11 @@ en:
         success: Blank financial incentive for %{subject_name} created
         already_exists: "%{subject_name} already has a financial incentive for %{year}"
       publish:
-        success: Financial incentives for %{year} are now visible
+        success:
+          title: Financial incentives for the %{year_range} recruitment cycle have been published
+          feature_flag_link_text: financial incentives feature flag
+          flag_active_html: If the %{feature_flag_link} is activated, these financial incentives will now be live and visible to candidates on Find.
+          flag_inactive: If the feature flag is deactivated, then you will need to activate the feature flag in order to publish them and make them visible to candidates on Find.
         missing:
           one: Financial incentives for %{year} are missing for %{count} subject
           other: Financial incentives for %{year} are missing for %{count} subjects

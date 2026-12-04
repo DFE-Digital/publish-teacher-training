@@ -97,6 +97,39 @@ describe FlashBanner do
     end
   end
 
+  describe "success flash with a hash message" do
+    let(:flash) do
+      ActionDispatch::Flash::FlashHash.new(
+        "success" => {
+          "title" => "Incentives published",
+          "body" => ["First paragraph with <a href=\"/flags\">a link</a>", "Second paragraph"],
+        },
+      )
+    end
+
+    before do
+      render_inline(described_class.new(flash:))
+    end
+
+    it "renders the title and each body paragraph" do
+      expect(component).to have_css(".govuk-notification-banner--success")
+      expect(component).to have_text("Incentives published")
+      expect(component).to have_css("p.govuk-body", count: 2)
+      expect(component).to have_link("a link", href: "/flags")
+      expect(component).to have_css("p.govuk-body", text: "Second paragraph")
+    end
+
+    context "when the body is a single string" do
+      let(:flash) do
+        ActionDispatch::Flash::FlashHash.new("success" => { "title" => "Done", "body" => "Only paragraph" })
+      end
+
+      it "renders one paragraph" do
+        expect(component).to have_css("p.govuk-body", count: 1, text: "Only paragraph")
+      end
+    end
+  end
+
   describe "multiple flash messages" do
     let(:flash) do
       ActionDispatch::Flash::FlashHash.new(
