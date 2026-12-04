@@ -4,7 +4,17 @@
   <%= govuk_back_link_to(support_financial_incentives_path) %>
 <% end %>
 
-<h1 class="govuk-heading-l"><%= t(".page_title", year_range: FinancialIncentive.year_range(@year)) %></h1>
+<% show_status_column = financial_incentive_mixed_statuses?(@financial_incentives_by_subject_id, @subjects) %>
+<% show_action_column = financial_incentive_year_editable?(@year) %>
+
+<h1 class="govuk-heading-l"><%= t(".heading") %></h1>
+
+<h2 class="govuk-heading-m">
+  <%= financial_incentive_cycle_heading(@year) %>
+  <% if financial_incentive_year_published?(@year) %>
+    <%= govuk_tag(text: t("support.financial_incentives.index.published_tag"), colour: "green") %>
+  <% end %>
+</h2>
 
 <% if @financial_incentives.none? %>
   <div class="govuk-!-text-align-centre govuk-!-padding-6">
@@ -17,17 +27,17 @@
     <%= govuk_notification_banner(title_text: t(".important")) do |notification_banner| %>
       <% notification_banner.with_heading(text: t(".missing.heading", count: @missing_subjects.size, year: @year)) %>
       <p class="govuk-body"><%= t(".missing.body") %></p>
-      <%= govuk_button_to t(".missing.create"), create_missing_support_financial_incentives_path(year: @year), method: :post, class: "govuk-button--secondary" %>
+      <% if show_action_column %>
+        <%= govuk_button_to t(".missing.create"), create_missing_support_financial_incentives_path(year: @year), method: :post, class: "govuk-button--secondary" %>
+      <% end %>
     <% end %>
   <% end %>
 
-  <div class="govuk-button-group">
-    <% if @missing_subjects.none? && @financial_incentives.any? && !@financial_incentives.all?(&:displayed?) %>
+  <% if show_action_column && @missing_subjects.none? && @financial_incentives.any? && !@financial_incentives.all?(&:displayed?) %>
+    <div class="govuk-button-group">
       <%= govuk_button_link_to t(".make_visible", year: @year), confirm_publish_support_financial_incentives_path(year: @year) %>
-    <% elsif @missing_subjects.none? && @financial_incentives.all?(&:displayed?) %>
-      <%= govuk_tag(text: t(".visible_tag", year: @year), colour: "green") %>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
 
   <%= govuk_table do |table| %>
     <% table.with_head do |head| %>
@@ -40,8 +50,12 @@
         <% row.with_cell(text: t(".table.non_uk_scholarship")) %>
         <% row.with_cell(text: t(".table.ske")) %>
         <% row.with_cell(text: t(".table.degree_dependent")) %>
-        <% row.with_cell(text: t(".table.status")) %>
-        <% row.with_cell(text: t(".table.action")) %>
+        <% if show_status_column %>
+          <% row.with_cell(text: t(".table.status")) %>
+        <% end %>
+        <% if show_action_column %>
+          <% row.with_cell(text: t(".table.action")) %>
+        <% end %>
       <% end %>
     <% end %>
 
@@ -57,12 +71,16 @@
           <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.non_uk_scholarship_eligible?)) %>
           <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.subject_knowledge_enhancement_course_available?)) %>
           <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.degree_dependent?)) %>
-          <% row.with_cell { financial_incentive_status_tag(financial_incentive) } %>
-          <% row.with_cell do %>
-            <% if financial_incentive.present? %>
-              <%= govuk_link_to t("change"), edit_support_financial_incentive_path(financial_incentive, year: @year) %>
-            <% else %>
-              <%= govuk_button_to t(".create_blank"), create_blank_support_financial_incentives_path(year: @year, subject_id: subject.id), method: :post, class: "govuk-button--secondary govuk-!-margin-bottom-0" %>
+          <% if show_status_column %>
+            <% row.with_cell { financial_incentive_status_tag(financial_incentive) } %>
+          <% end %>
+          <% if show_action_column %>
+            <% row.with_cell do %>
+              <% if financial_incentive.present? %>
+                <%= govuk_link_to t("change"), edit_support_financial_incentive_path(financial_incentive, year: @year) %>
+              <% else %>
+                <%= govuk_button_to t(".create_blank"), create_blank_support_financial_incentives_path(year: @year, subject_id: subject.id), method: :post, class: "govuk-button--secondary govuk-!-margin-bottom-0" %>
+              <% end %>
             <% end %>
           <% end %>
         <% end %>
