@@ -249,8 +249,14 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
     let!(:pgde_with_qts_course) do
       create(:course, :with_full_time_sites, :published, qualification: "pgde_with_qts", name: "Computing")
     end
-    let!(:course_without_qts) do
+    let!(:undergraduate_course) do
       create(:course, :with_full_time_sites, :published, qualification: "undergraduate_degree_with_qts", name: "Drama")
+    end
+    let!(:pgce_without_qts_course) do
+      create(:course, :with_full_time_sites, :published, level: "further_education", qualification: "pgce", name: "English")
+    end
+    let!(:pgde_without_qts_course) do
+      create(:course, :with_full_time_sites, :published, level: "further_education", qualification: "pgde", name: "French")
     end
 
     context "when filter by qts" do
@@ -281,6 +287,40 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
       it "returns courses with qts and pgce/pgde qualifications" do
         expect(results).to match_collection(
           [pgce_with_qts_course, pgde_with_qts_course],
+          attribute_names: %w[qualification],
+        )
+      end
+    end
+
+    [%w[qts qts_with_pgce_or_pgde], %w[qts_with_pgce_or_pgde qts]].each do |qualifications|
+      context "when filter by #{qualifications.join(' and ')}" do
+        let(:params) { { qualifications: } }
+
+        it "returns courses with either, but not undergraduate courses or courses without qts" do
+          expect(results).to match_collection(
+            [qts_course, pgce_with_qts_course, pgde_with_qts_course],
+            attribute_names: %w[qualification],
+          )
+        end
+      end
+    end
+
+    context "when filter by an option the filter doesn't offer" do
+      let(:params) { { qualifications: %w[nonsense] } }
+
+      it "applies no qualification filter" do
+        query = described_class.new(params:).tap(&:call)
+
+        expect(query.applied_scopes).not_to have_key(:qualifications_scope)
+      end
+    end
+
+    context "when filter by qts and an option the filter doesn't offer" do
+      let(:params) { { qualifications: %w[qts nonsense] } }
+
+      it "ignores the unknown option" do
+        expect(results).to match_collection(
+          [qts_course],
           attribute_names: %w[qualification],
         )
       end

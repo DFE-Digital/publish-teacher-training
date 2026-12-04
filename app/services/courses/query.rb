@@ -16,6 +16,11 @@ module Courses
       "fee_intl_ascending" => :fee_intl_ascending_order_scope,
     }.freeze
     ORDERS = ORDER_SCOPES.keys.freeze
+    QUALIFICATION_FILTERS = {
+      "qts" => %i[qts],
+      "qts_with_pgce_or_pgde" => %i[pgce_with_qts pgde_with_qts],
+      "qts_with_pgce" => %i[pgce_with_qts pgde_with_qts], # old links
+    }.freeze
 
     attr_reader :applied_scopes, :scope, :params
 
@@ -218,16 +223,13 @@ module Courses
     def qualifications_scope
       return @scope if params[:qualifications].blank?
 
+      # Each ticked box adds its qualifications, so ticking more shows more.
+      qualifications = Array(params[:qualifications]).flat_map { |option| QUALIFICATION_FILTERS.fetch(option, []) }.uniq
+      return @scope if qualifications.empty?
+
       @applied_scopes[:qualifications_scope] = params[:qualifications]
 
-      case params[:qualifications]
-      when %w[qts]
-        @scope.where(qualification: [Course.qualifications[:qts]])
-      when %w[qts_with_pgce_or_pgde], %w[qts_with_pgce]
-        @scope.where(qualification: [Course.qualifications[:pgce_with_qts], Course.qualifications[:pgde_with_qts]])
-      else
-        @scope
-      end
+      @scope.where(qualification: qualifications.map { |qualification| Course.qualifications[qualification] })
     end
 
     def further_education_scope

@@ -36,8 +36,8 @@ module Publish
       SQL
 
       # Filter option -> Course enum keys. Both mirror Courses::Query (the Find
-      # search query), except that selecting several options here unions them
-      # rather than falling through to "no filter".
+      # search query), and selecting several options unions them. Find also
+      # accepts the old qts_with_pgce option, which Publish never offered.
       QUALIFICATION_OPTIONS = {
         "qts" => %i[qts],
         "qts_with_pgce_or_pgde" => %i[pgce_with_qts pgde_with_qts],
