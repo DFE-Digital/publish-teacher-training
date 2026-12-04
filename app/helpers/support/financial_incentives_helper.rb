@@ -28,12 +28,6 @@ module Support
       FinancialIncentive.for_year(year).displayed.exists?
     end
 
-    def financial_incentive_cycle(year)
-      year = year.to_i
-
-      "#{year - 1}-#{year}"
-    end
-
     def financial_incentive_year_label(year)
       label = FinancialIncentive.year_range(year)
       return label unless year == FinancialIncentive.current_year

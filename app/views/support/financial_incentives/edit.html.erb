@@ -1,4 +1,4 @@
-<% content_for :page_title, t(".page_title", cycle: financial_incentive_cycle(@year)) %>
+<% content_for :page_title, t(".page_title", year_range: FinancialIncentive.year_range(@year)) %>
 
 <% content_for :before_content do %>
   <%= govuk_back_link_to(year_support_financial_incentives_path(@year)) %>
@@ -10,7 +10,7 @@
       <%= f.govuk_error_summary %>
 
       <span class="govuk-caption-l"><%= @financial_incentive.subject.subject_name %></span>
-      <h1 class="govuk-heading-l"><%= t(".heading", cycle: financial_incentive_cycle(@year)) %></h1>
+      <h1 class="govuk-heading-l"><%= t(".heading", year_range: FinancialIncentive.year_range(@year)) %></h1>
 
       <% if @financial_incentive.displayed? %>
         <%= govuk_warning_text(text: t(".warning")) %>

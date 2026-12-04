@@ -230,7 +230,7 @@ private
       click_link_or_button "Change"
     end
 
-    expect(page).to have_content("Edit financial incentives for the 2026-2027 recruitment cycle")
+    expect(page).to have_content("Edit financial incentives for the 2026 to 2027 recruitment cycle")
   end
 
   def and_i_change_the_bursary_amount
@@ -242,19 +242,19 @@ private
     expect(page).to have_content("Are you sure you want to update Physics financial incentives on Find?")
     expect(page).to have_content("If the financial incentives feature flag is activated, these changes will go live and be visible to candidates immediately.")
     expect(page).to have_content("If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.")
-    expect(page).to have_button("Update Physics financial incentives for the 2026-2027 recruitment cycle")
+    expect(page).to have_button("Update Physics financial incentives for the 2026 to 2027 recruitment cycle")
     expect(page).to have_no_content("These changes will be visible to candidates when the feature flag is active.")
     expect(page).to have_content("£12,345")
     expect(page).to have_no_content("translation missing")
   end
 
   def when_i_confirm_the_financial_incentive_changes
-    click_link_or_button "Update Physics financial incentives for the 2026-2027 recruitment cycle"
+    click_link_or_button "Update Physics financial incentives for the 2026 to 2027 recruitment cycle"
   end
 
   def then_the_physics_financial_incentive_is_updated
     expect(page).to have_content("Physics financial incentives have been updated")
-    expect(page).to have_content("If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.")
+    expect(page).to have_content("The changes will remain behind the feature flag until it is activated.")
     expect(physics_incentive.reload.bursary_amount).to eq("12345")
   end
 

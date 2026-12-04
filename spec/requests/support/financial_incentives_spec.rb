@@ -23,14 +23,14 @@ RSpec.describe "Support financial incentives" do
     get edit_support_financial_incentive_path(published_incentive, year: published_incentive.year)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Edit financial incentives for the 2026-2027 recruitment cycle")
+    expect(response.body).to include("Edit financial incentives for the 2026 to 2027 recruitment cycle")
   end
 
   it "uses the recruitment cycle in the edit title for an upcoming incentive" do
     get edit_support_financial_incentive_path(upcoming_incentive, year: upcoming_incentive.year)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Edit financial incentives for the 2027-2028 recruitment cycle")
+    expect(response.body).to include("Edit financial incentives for the 2027 to 2028 recruitment cycle")
     expect(response.body).not_to include("Changes to this incentive will be visible to candidates when the feature flag is active.")
   end
 
@@ -43,7 +43,7 @@ RSpec.describe "Support financial incentives" do
     expect(response.body).to include("is activated, these changes will go live and be visible to candidates immediately.")
     expect(response.parsed_body.at_css("main a[href='#{support_feature_flags_path}']").text).to eq("financial incentives feature flag")
     expect(response.body).to include("If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.")
-    expect(response.body).to include("Update Ancient Greek financial incentives for the 2026-2027 recruitment cycle")
+    expect(response.body).to include("Update Ancient Greek financial incentives for the 2026 to 2027 recruitment cycle")
     expect(response.body).not_to include("These changes will be visible to candidates when the feature flag is active.")
     expect(published_incentive.reload.bursary_amount).to eq("20000")
   end
@@ -57,8 +57,8 @@ RSpec.describe "Support financial incentives" do
     expect(response).to redirect_to(year_support_financial_incentives_path(2027))
     follow_redirect!
     expect(response.body).to include("Ancient Greek financial incentives have been updated")
-    expect(response.body).to include("If the financial incentives feature flag is activated, these changes are now live and visible to candidates.")
-    expect(response.body).not_to include("If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.")
+    expect(response.body).to include("These changes are now live and visible to candidates.")
+    expect(response.body).not_to include("The changes will remain behind the feature flag until it is activated.")
   ensure
     FeatureFlag.deactivate(:bursaries_and_scholarships_announced)
   end
@@ -70,8 +70,8 @@ RSpec.describe "Support financial incentives" do
     expect(response).to redirect_to(year_support_financial_incentives_path(2027))
     follow_redirect!
     expect(response.body).to include("Ancient Greek financial incentives have been updated")
-    expect(response.body).to include("If the feature flag is deactivated, the changes will remain behind the feature flag until it is activated.")
-    expect(response.body).not_to include("these changes are now live and visible to candidates")
+    expect(response.body).to include("The changes will remain behind the feature flag until it is activated.")
+    expect(response.body).not_to include("These changes are now live and visible to candidates.")
   end
 
   it "updates an upcoming incentive without a confirmation page" do
