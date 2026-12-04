@@ -17,6 +17,7 @@ import DfeAutocompleteController from './controllers/dfe_autocomplete_controller
 import RadiusQuickLinkSuggestionsController from './controllers/radius_quick_link_suggestions_controller'
 import RemoteAutocompleteController from '../shared/remote_autocomplete_controller'
 import VisibilityController from './controllers/visibility_controller'
+import CookieBannerController from './controllers/cookie_banner_controller'
 import DetailsComponentController from './controllers/details_component_controller'
 
 window.Stimulus = Application.start()
@@ -27,6 +28,7 @@ Stimulus.register('dfe-autocomplete', DfeAutocompleteController)
 Stimulus.register('remote-autocomplete', RemoteAutocompleteController)
 Stimulus.register('visibility', VisibilityController)
 Stimulus.register('details-component', DetailsComponentController)
+Stimulus.register('cookie-banner', CookieBannerController)
 Stimulus.register(
   'radius-quick-link-suggestions',
   RadiusQuickLinkSuggestionsController

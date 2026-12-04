@@ -19,6 +19,12 @@ module Find
       )
     end
 
+    it "rejects an unknown choice sent from the banner's script" do
+      patch :update, params: { find_cookie_preferences_form: { analytics_consent: "maybe" } }, format: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
     it "leaves Clarity's cookies alone once analytics cookies are accepted" do
       request.cookies[Settings.cookies.analytics.name] = "granted"
 

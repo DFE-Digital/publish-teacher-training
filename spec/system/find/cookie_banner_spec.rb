@@ -22,6 +22,51 @@ RSpec.describe "Cookie banner on Find", service: :find do
     and_clarity_is_loaded_with_consent
   end
 
+  scenario "choosing in the banner with JavaScript keeps me on the same page and its referrer", :js do
+    given_the_cookie_banner_is_switched_on
+    and_clarity_cannot_reach_the_network
+    when_i_arrive_at_the_find_homepage_from_get_into_teaching
+    and_i_accept_analytics_cookies
+    then_i_see_i_have_accepted_analytics_cookies_in_place
+    and_clarity_is_loaded_with_consent
+    and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching
+
+    when_i_hide_the_cookie_message
+    then_i_do_not_see_the_cookie_banner
+    and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching
+
+    when_i_visit_the_find_homepage
+    then_i_do_not_see_the_cookie_banner
+    and_clarity_is_loaded_with_consent
+
+    when_i_arrive_at_the_find_homepage_from_get_into_teaching_without_a_choice
+    and_i_reject_analytics_cookies
+    then_i_see_i_have_rejected_analytics_cookies
+    and_clarity_is_not_loaded
+    and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching
+  end
+
+  scenario "when saving my choice in the page fails it is saved by reloading the page", :js do
+    given_the_cookie_banner_is_switched_on
+    and_clarity_cannot_reach_the_network
+    when_i_visit_the_find_homepage
+    and_saving_my_choice_in_the_page_fails
+    and_i_accept_analytics_cookies
+    then_i_see_i_have_accepted_analytics_cookies
+    and_clarity_is_loaded_with_consent
+  end
+
+  scenario "a second choice while the first is saving is ignored", :js do
+    given_the_cookie_banner_is_switched_on
+    and_clarity_cannot_reach_the_network
+    when_i_visit_the_find_homepage
+    and_saving_my_choice_is_slow
+    and_i_accept_analytics_cookies
+    and_i_reject_analytics_cookies
+    then_i_see_i_have_accepted_analytics_cookies_in_place
+    and_only_my_first_choice_was_sent
+  end
+
   scenario "rejecting analytics cookies keeps Clarity off" do
     given_the_cookie_banner_is_switched_on
     when_i_visit_the_find_homepage
@@ -65,6 +110,55 @@ private
     visit find_root_path
   end
 
+  def and_clarity_cannot_reach_the_network
+    page.driver.with_playwright_page { |playwright_page| playwright_page.route(/clarity\.ms/, ->(route, _request) { route.abort }) }
+  end
+
+  def when_i_arrive_at_the_find_homepage_from_get_into_teaching
+    visit find_root_path
+    homepage_url = current_url
+    page.driver.with_playwright_page { |playwright_page| playwright_page.goto(homepage_url, referer: get_into_teaching_url) }
+    execute_script("window.arrivedFromGetIntoTeaching = true")
+  end
+
+  def when_i_arrive_at_the_find_homepage_from_get_into_teaching_without_a_choice
+    page.driver.with_playwright_page { |playwright_page| playwright_page.context.clear_cookies }
+    when_i_arrive_at_the_find_homepage_from_get_into_teaching
+  end
+
+  def then_i_see_i_have_accepted_analytics_cookies_in_place
+    expect(page).to have_css("[role='alert']:focus", text: "You’ve accepted analytics cookies.")
+    expect(page).to have_no_button("Accept analytics cookies")
+  end
+
+  def and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching
+    expect(evaluate_script("window.arrivedFromGetIntoTeaching")).to be(true)
+    expect(evaluate_script("document.referrer")).to eq(get_into_teaching_url)
+  end
+
+  def and_saving_my_choice_is_slow
+    execute_script(<<~JS)
+      const fetchNow = window.fetch
+      window.choicesSent = 0
+      window.fetch = (...args) => {
+        window.choicesSent += 1
+        return new Promise((resolve) => setTimeout(resolve, 500)).then(() => fetchNow(...args))
+      }
+    JS
+  end
+
+  def and_saving_my_choice_in_the_page_fails
+    execute_script("window.fetch = () => Promise.resolve(new Response(null, { status: 500 }))")
+  end
+
+  def and_only_my_first_choice_was_sent
+    expect(evaluate_script("window.choicesSent")).to eq(1)
+  end
+
+  def get_into_teaching_url
+    "https://getintoteaching.education.gov.uk/"
+  end
+
   def when_i_visit_the_cookies_page
     visit find_cookies_path
   end
@@ -75,8 +169,7 @@ private
   end
 
   def then_i_do_not_see_the_cookie_banner
-    expect(page).to have_no_css("h2", text: "Cookies on Find teacher training courses")
-    expect(page).to have_no_button("Hide cookie message")
+    expect(page).to have_no_css(".govuk-cookie-banner")
   end
 
   def when_i_accept_analytics_cookies
@@ -140,4 +233,5 @@ private
   end
 
   alias_method :then_clarity_is_not_loaded, :and_clarity_is_not_loaded
+  alias_method :and_i_accept_analytics_cookies, :when_i_accept_analytics_cookies
 end
