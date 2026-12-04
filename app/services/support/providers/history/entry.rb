@@ -197,7 +197,7 @@ module Support
           return status_change_sentence if status_change?
 
           I18n.t(
-            "support.providers.history.change.#{change_type}",
+            "support.providers.history.change.#{change_type}_html",
             old_value:,
             new_value:,
           )
