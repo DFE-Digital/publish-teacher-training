@@ -61,29 +61,29 @@ module Support
           expect(provider.reload.provider_code).to eq("Q10")
         end
 
-        it "saves a new provider code when an accredited provider's training partner only has a draft course" do
+        it "saves a new provider code when a training partner's course is not ratified by this provider" do
           training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
           create(:provider_partnership, accredited_provider: provider, training_provider:)
-          create(:course, provider: training_provider)
+          create(:course, :published, :with_accrediting_provider, provider: training_provider)
 
           expect(subject.save).to be_truthy
           expect(provider.reload.provider_code).to eq("Z99")
         end
 
-        it "does not save a new provider code when an accredited provider's training partner has published a course" do
+        it "does not save a new provider code when this provider ratifies a course run by a training partner" do
           training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
           create(:provider_partnership, accredited_provider: provider, training_provider:)
-          create(:course, :published, provider: training_provider)
+          create(:course, provider: training_provider, accredited_provider_code: provider.provider_code)
 
           expect(subject.save).to be_falsey
           expect(provider.reload.provider_code).to eq("Q10")
-          expect(provider.errors[:provider_code]).to eq(["Provider code cannot be changed because this provider has had a published course"])
+          expect(provider.errors[:provider_code]).to eq(["Provider code cannot be changed because this provider is ratifying a course run by a training partner"])
         end
 
-        it "does not save a new provider code when a training partner's published course has been withdrawn" do
+        it "does not save a new provider code when a course they ratify for a training partner has been withdrawn" do
           training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
           create(:provider_partnership, accredited_provider: provider, training_provider:)
-          create(:course, :withdrawn, provider: training_provider)
+          create(:course, :withdrawn, provider: training_provider, accredited_provider_code: provider.provider_code)
 
           expect(subject.save).to be_falsey
           expect(provider.reload.provider_code).to eq("Q10")

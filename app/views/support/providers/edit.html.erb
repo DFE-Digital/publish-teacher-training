@@ -24,7 +24,7 @@
   <% if @provider.provider_code_locked? %>
     <div class="govuk-form-group">
       <p class="govuk-label govuk-label--s"><%= t(".provider_code") %></p>
-      <div class="govuk-hint"><%= t(".provider_code_locked_hint") %></div>
+      <div class="govuk-hint"><%= t(@provider.has_had_published_course? ? ".provider_code_locked_hint" : ".provider_code_ratifying_hint") %></div>
       <p class="govuk-body"><%= @provider.provider_code %></p>
     </div>
   <% else %>

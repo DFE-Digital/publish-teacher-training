@@ -37,17 +37,30 @@ RSpec.describe "Support editing a provider code" do
       expect(response.body).to include(provider.provider_code)
     end
 
-    it "shows the provider code as text when an accredited provider's training partner has a published course" do
+    it "shows an editable provider code when a training partner's published course is ratified by someone else" do
       accredited_provider = create(:accredited_provider, recruitment_cycle: provider.recruitment_cycle)
       training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
       create(:provider_partnership, accredited_provider:, training_provider:)
-      create(:course, :published, provider: training_provider)
+      create(:course, :published, :with_accrediting_provider, provider: training_provider)
+
+      get edit_support_recruitment_cycle_provider_path(accredited_provider.recruitment_cycle_year, accredited_provider)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('name="provider[provider_code]"')
+      expect(response.body).not_to include("The provider code cannot be changed")
+    end
+
+    it "shows the provider code as text when the provider is ratifying a course run by a training partner" do
+      accredited_provider = create(:accredited_provider, recruitment_cycle: provider.recruitment_cycle)
+      training_provider = create(:provider, recruitment_cycle: accredited_provider.recruitment_cycle)
+      create(:provider_partnership, accredited_provider:, training_provider:)
+      create(:course, provider: training_provider, accredited_provider_code: accredited_provider.provider_code)
 
       get edit_support_recruitment_cycle_provider_path(accredited_provider.recruitment_cycle_year, accredited_provider)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('name="provider[provider_code]"')
-      expect(response.body).to include("The provider code cannot be changed because the provider has one or more published courses")
+      expect(response.body).to include("The provider code cannot be changed because the provider is ratifying a course run by a training partner")
       expect(response.body).to include(accredited_provider.provider_code)
     end
 
