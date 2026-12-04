@@ -1,4 +1,4 @@
-<% content_for :page_title, t(".page_title") %>
+<% content_for :page_title, t(".page_title", subject_name: @financial_incentive.subject.subject_name) %>
 
 <% content_for :before_content do %>
   <%= govuk_back_link_to(edit_support_financial_incentive_path(@financial_incentive, year: @year)) %>
@@ -6,10 +6,19 @@
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds-from-desktop">
-    <span class="govuk-caption-l"><%= @financial_incentive.subject.subject_name %></span>
-    <h1 class="govuk-heading-l"><%= t(".heading") %></h1>
+    <h1 class="govuk-heading-l"><%= t(".heading", subject_name: @financial_incentive.subject.subject_name) %></h1>
 
-    <%= govuk_warning_text(text: t(".warning")) %>
+    <p class="govuk-body">
+      <%= t(
+            ".intro_activated_html",
+            feature_flag_link: govuk_link_to(
+              t(".feature_flag_link_text"),
+              support_feature_flags_path,
+            ),
+          ) %>
+    </p>
+
+    <p class="govuk-body"><%= t(".intro_deactivated") %></p>
 
     <%= govuk_summary_list do |summary_list| %>
       <% summary_list.with_row do |row| %>
@@ -54,11 +63,9 @@
       <% end %>
       <%= hidden_field_tag :confirmed, "true" %>
 
-      <%= form.govuk_submit t(".confirm_changes") %>
-    <% end %>
+      <%= form.govuk_submit t(".submit", subject_name: @financial_incentive.subject.subject_name, year_range: FinancialIncentive.year_range(@year)) %>
 
-    <p class="govuk-body">
       <%= govuk_link_to t("cancel"), year_support_financial_incentives_path(@year) %>
-    </p>
+    <% end %>
   </div>
 </div>
