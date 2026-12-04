@@ -39,6 +39,12 @@ module Support
       FinancialIncentive.for_year(year).displayed.exists?
     end
 
+    def financial_incentive_cycle_heading(year)
+      key = year == FinancialIncentive.current_year ? :cycle_heading_current : :cycle_heading
+
+      t(".#{key}", year_range: FinancialIncentive.year_range(year))
+    end
+
     def financial_incentive_year_label(year)
       label = FinancialIncentive.year_range(year)
       return label unless year == FinancialIncentive.current_year

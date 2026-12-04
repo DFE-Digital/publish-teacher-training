@@ -7,13 +7,14 @@
 <% show_status_column = financial_incentive_mixed_statuses?(@financial_incentives_by_subject_id, @subjects) %>
 <% show_action_column = financial_incentive_year_editable?(@year) %>
 
-<h1 class="govuk-heading-l"><%= t(".page_title", year_range: FinancialIncentive.year_range(@year)) %></h1>
+<h1 class="govuk-heading-l"><%= t(".heading") %></h1>
 
-<% if financial_incentive_year_published?(@year) %>
-  <p class="govuk-body">
+<h2 class="govuk-heading-m">
+  <%= financial_incentive_cycle_heading(@year) %>
+  <% if financial_incentive_year_published?(@year) %>
     <%= govuk_tag(text: t("support.financial_incentives.index.published_tag"), colour: "green") %>
-  </p>
-<% end %>
+  <% end %>
+</h2>
 
 <% if @financial_incentives.none? %>
   <div class="govuk-!-text-align-centre govuk-!-padding-6">
