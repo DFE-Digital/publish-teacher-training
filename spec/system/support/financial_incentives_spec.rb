@@ -100,6 +100,7 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
   scenario "hiding the action column and publish button for previous recruitment cycles" do
     given_the_previous_year_has_financial_incentives
     when_i_visit_the_previous_year_financial_incentives_page
+    then_i_see_the_previous_cycle_heading_without_current_year
     then_i_do_not_see_the_action_column
     and_i_do_not_see_change_links
     and_i_do_not_see_the_make_visible_button_for_the_previous_year
@@ -260,9 +261,16 @@ private
   end
 
   def then_i_see_the_published_tag_in_the_page_heading
-    expect(page).to have_css("h1", exact_text: "Financial incentives #{FinancialIncentive.year_range(current_year)}")
+    expect(page).to have_css("h1", exact_text: "Financial incentives")
+    expect(page).to have_css("h2", text: "Recruitment cycle #{FinancialIncentive.year_range(current_year)} - Current year")
     expect(page).to have_no_css("h1 .govuk-tag")
-    expect(page).to have_css("h1 + p .govuk-tag", text: "Published")
+    expect(page).to have_css("h2 .govuk-tag", text: "Published")
+  end
+
+  def then_i_see_the_previous_cycle_heading_without_current_year
+    expect(page).to have_css("h1", exact_text: "Financial incentives")
+    expect(page).to have_css("h2", exact_text: "Recruitment cycle #{FinancialIncentive.year_range(previous_year)}")
+    expect(page).to have_no_content("Current year")
   end
 
   def given_mathematics_is_missing_a_financial_incentive_for_the_previous_year
