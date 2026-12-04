@@ -38,5 +38,17 @@ RSpec.describe OmniAuth::Strategies::GovukOneLoginGuarded do
         strategy.callback_phase
       end
     end
+
+    context "when the session has oidc data" do
+      let(:session) { { oidc: { state_digest: "digest", nonce_digest: "nonce" } } }
+
+      it "delegates to the gem's callback and returns its result" do
+        allow_any_instance_of(OmniAuth::Strategies::GovukOneLogin) # rubocop:disable RSpec/AnyInstance
+          .to receive(:callback_phase).and_return(:parent_result)
+        expect(strategy).not_to receive(:fail!)
+
+        expect(strategy.callback_phase).to eq(:parent_result)
+      end
+    end
   end
 end
