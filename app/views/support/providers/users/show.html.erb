@@ -52,12 +52,12 @@
         delete_publish_provider_user_path(
           provider_code: @provider.provider_code,
           id: @provider_user.id,
-          back_to: support_recruitment_cycle_provider_user_path(
-            @provider.recruitment_cycle_year,
-            @provider,
-            @provider_user,
-          ),
           **publish_return_to_support_params(
+            back_to: support_recruitment_cycle_provider_user_path(
+              @provider.recruitment_cycle_year,
+              @provider,
+              @provider_user,
+            ),
             recruitment_cycle_year: @provider.recruitment_cycle_year,
           ),
         ),

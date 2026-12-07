@@ -20,6 +20,12 @@ RSpec.describe Publish::ReturnToSupport do
       def publish_completion_path
         :publish_path
       end
+
+      # Stands in for ActionController's url_from. The real host check is
+      # covered by spec/requests/publish/users_spec.rb.
+      def url_from(location)
+        location if location.to_s.start_with?("/") && !location.to_s.start_with?("//")
+      end
     end
   end
 
@@ -136,6 +142,104 @@ RSpec.describe Publish::ReturnToSupport do
 
       expect(controller.send(:support_return_state)).to eq({})
       expect(controller.send(:support_return_params)).to eq(return_to: "support")
+    end
+  end
+
+  describe "#back_path" do
+    let(:back_to) { "/support/2026/providers/1/users/2" }
+
+    it "uses back_to when an admin returns to Support" do
+      controller.current_user = admin
+      controller.params = parameters(
+        return_to: "support",
+        support_return: { back_to:, page: "3" },
+      )
+
+      expect(controller.send(:back_path)).to eq(back_to)
+    end
+
+    it "uses the completion path when there is no back_to" do
+      controller.current_user = admin
+      controller.params = parameters(return_to: "support", support_return: { page: "3" })
+
+      expect(controller.send(:back_path)).to eq([:support_path, { page: "3" }])
+    end
+
+    it "uses the completion path when back_to is not a local path" do
+      controller.current_user = admin
+      controller.params = parameters(
+        return_to: "support",
+        support_return: { back_to: "https://evil.example/phish" },
+      )
+
+      expect(controller.send(:back_path)).to eq([:support_path, {}])
+    end
+
+    it "ignores back_to when the user is not an admin" do
+      controller.current_user = non_admin
+      controller.params = parameters(return_to: "support", support_return: { back_to: })
+
+      expect(controller.send(:back_path)).to eq(:publish_path)
+    end
+  end
+
+  describe "back_to and completion" do
+    before do
+      controller.current_user = admin
+      controller.params = parameters(
+        return_to: "support",
+        support_return: { back_to: "/support/2026/providers/1/users/2", page: "3" },
+      )
+    end
+
+    it "passes back_to on to the next step" do
+      expect(controller.send(:support_return_params)[:support_return]).to include(
+        back_to: "/support/2026/providers/1/users/2",
+      )
+    end
+
+    it "does not pass back_to to support_completion_path" do
+      expect(controller.send(:completion_path)).to eq([:support_path, { page: "3" }])
+    end
+  end
+
+  describe "a controller without the path methods" do
+    let(:test_class) do
+      Class.new do
+        def self.helper_method(*); end
+
+        def self.name = "WidgetsController"
+
+        include Publish::ReturnToSupport
+
+        attr_accessor :params, :current_user
+      end
+    end
+
+    it "names the missing method" do
+      controller.current_user = non_admin
+      controller.params = parameters({})
+
+      expect { controller.send(:completion_path) }.to raise_error(
+        NotImplementedError,
+        /WidgetsController .* does not define publish_completion_path/,
+      )
+    end
+  end
+
+  describe "controllers that include it" do
+    it "define every path method the concern calls" do
+      Rails.application.eager_load!
+
+      controllers = ActionController::Base.descendants.select { |klass| klass.include?(described_class) }
+      missing = controllers.flat_map do |klass|
+        described_class::REQUIRED_PATH_METHODS
+          .reject { |name| klass.private_method_defined?(name) || klass.method_defined?(name) }
+          .map { |name| "#{klass.name}##{name}" }
+      end
+
+      expect(controllers).not_to be_empty
+      expect(missing).to be_empty
     end
   end
 end
