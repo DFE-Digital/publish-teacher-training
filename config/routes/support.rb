@@ -16,11 +16,9 @@ namespace :support, constraints: { host: Settings.publish_hosts }, defaults: { h
       get :suggest
     end
   end
-  resources :financial_incentives, path: "financial-incentives", only: %i[index edit update] do
+  resources :financial_incentives, path: "financial-incentives", only: %i[index new create edit update] do
     collection do
       post :create_year, path: "create-year"
-      post :create_missing, path: "create-missing"
-      post :create_blank, path: "create-blank"
       get :confirm_publish, path: "confirm-publish"
       post :publish
       get ":year", action: :show, as: :year, constraints: { year: /\d{4}/ }

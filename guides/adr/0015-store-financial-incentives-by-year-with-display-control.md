@@ -98,10 +98,10 @@ The support workflow follows these rules:
 - Financial incentive years are selected by the plain integer year stored on `FinancialIncentive`.
 - Creating a new year creates hidden financial incentives for every active subject. Discontinued subjects are excluded.
 - New year records copy values from each subject's currently displayed incentive. If a subject has no displayed incentive, the new record is created with blank/default incentive values.
-- The index view shows all active subjects for the selected year, including subjects with missing records.
-- Missing records can be repaired by creating blank hidden incentives, either one subject at a time or for all missing active subjects.
+- The year view shows all active subjects for the selected year. A subject without a record (for example a newly added subject) has no financial incentive by default and is shown as just its name with a Change link.
+- Support users add an incentive for a subject without a record through the Change link. The new record is hidden, unless the year is already published, in which case it is displayed so it shows alongside the rest of the year.
 - Making a year visible requires a confirmation step.
-- A year can only be made visible when every active subject has a financial incentive for that year.
+- A year can be made visible when some active subjects have no record for it. Those subjects have no financial incentive once the year is published.
 - Publishing a year happens in a transaction: currently displayed active-subject incentives are hidden, then the selected year's active-subject incentives are marked as displayed.
 - Editing an incentive that is already displayed requires confirmation because the change affects candidate-facing data when the feature flag is active.
 

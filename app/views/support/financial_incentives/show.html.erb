@@ -23,17 +23,7 @@
     <%= govuk_button_to t(".no_incentives.create", year: @year), create_year_support_financial_incentives_path(year: @year), method: :post %>
   </div>
 <% else %>
-  <% if @missing_subjects.any? %>
-    <%= govuk_notification_banner(title_text: t(".important")) do |notification_banner| %>
-      <% notification_banner.with_heading(text: t(".missing.heading", count: @missing_subjects.size, year: @year)) %>
-      <p class="govuk-body"><%= t(".missing.body") %></p>
-      <% if show_action_column %>
-        <%= govuk_button_to t(".missing.create"), create_missing_support_financial_incentives_path(year: @year), method: :post, class: "govuk-button--secondary" %>
-      <% end %>
-    <% end %>
-  <% end %>
-
-  <% if show_action_column && @missing_subjects.none? && @financial_incentives.any? && !@financial_incentives.all?(&:displayed?) %>
+  <% if show_action_column && !@financial_incentives.all?(&:displayed?) %>
     <div class="govuk-button-group">
       <%= govuk_button_link_to t(".make_visible", year: @year), confirm_publish_support_financial_incentives_path(year: @year) %>
     </div>
@@ -67,10 +57,10 @@
           <% row.with_cell(text: financial_incentive_amount(financial_incentive&.bursary_amount)) %>
           <% row.with_cell(text: financial_incentive_amount(financial_incentive&.scholarship)) %>
           <% row.with_cell(text: financial_incentive_amount(financial_incentive&.early_career_payments)) %>
-          <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.non_uk_bursary_eligible?)) %>
-          <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.non_uk_scholarship_eligible?)) %>
-          <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.subject_knowledge_enhancement_course_available?)) %>
-          <% row.with_cell(text: financial_incentive_yes_no(financial_incentive&.degree_dependent?)) %>
+          <% row.with_cell(text: financial_incentive_flag(financial_incentive, :non_uk_bursary_eligible)) %>
+          <% row.with_cell(text: financial_incentive_flag(financial_incentive, :non_uk_scholarship_eligible)) %>
+          <% row.with_cell(text: financial_incentive_flag(financial_incentive, :subject_knowledge_enhancement_course_available)) %>
+          <% row.with_cell(text: financial_incentive_flag(financial_incentive, :degree_dependent)) %>
           <% if show_status_column %>
             <% row.with_cell { financial_incentive_status_tag(financial_incentive) } %>
           <% end %>
@@ -79,7 +69,7 @@
               <% if financial_incentive.present? %>
                 <%= govuk_link_to t("change"), edit_support_financial_incentive_path(financial_incentive, year: @year) %>
               <% else %>
-                <%= govuk_button_to t(".create_blank"), create_blank_support_financial_incentives_path(year: @year, subject_id: subject.id), method: :post, class: "govuk-button--secondary govuk-!-margin-bottom-0" %>
+                <%= govuk_link_to t("change"), new_support_financial_incentive_path(year: @year, subject_id: subject.id) %>
               <% end %>
             <% end %>
           <% end %>

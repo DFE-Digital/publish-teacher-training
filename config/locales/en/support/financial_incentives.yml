@@ -15,10 +15,8 @@ en:
         heading: Financial incentives
         cycle_heading: Recruitment cycle %{year_range}
         cycle_heading_current: Recruitment cycle %{year_range} - Current year
-        important: Important
         statuses:
           hidden: Hidden
-          missing: Missing
           visible: Visible
         values:
           "no": "No"
@@ -27,14 +25,7 @@ en:
           heading: There are no financial incentives for %{year}
           body: Create hidden financial incentives for every active subject by copying the currently visible incentive for each subject.
           create: Create financial incentives for %{year}
-        missing:
-          heading:
-            one: "%{count} subject missing financial incentives for %{year}"
-            other: "%{count} subjects missing financial incentives for %{year}"
-          body: Create blank hidden financial incentives for missing subjects before making this year visible.
-          create: Create blank incentives for missing subjects
         make_visible: Make %{year} incentives visible
-        create_blank: Create blank incentive
         table:
           action: Action
           bursary: Bursary
@@ -46,10 +37,7 @@ en:
           ske: SKE
           status: Status
           subject: Subject
-      edit:
-        page_title: Edit financial incentives for the %{year_range} recruitment cycle
-        heading: Edit financial incentives for the %{year_range} recruitment cycle
-        warning: Changes to this incentive will be visible to candidates when the feature flag is active.
+      form:
         fields:
           degree_dependent:
             legend: Degree dependent
@@ -63,6 +51,14 @@ en:
           subject_knowledge_enhancement_course_available:
             legend: Subject knowledge enhancement
             label: SKE course available
+      new:
+        page_title: Add financial incentive
+        heading: Add %{year} financial incentive
+        submit: Add financial incentive
+      edit:
+        page_title: Edit financial incentives for the %{year_range} recruitment cycle
+        heading: Edit financial incentives for the %{year_range} recruitment cycle
+        warning: Changes to this incentive will be visible to candidates when the feature flag is active.
       confirm_publish:
         page_title: Make %{year} financial incentives visible
         heading: Make %{year} financial incentives visible?
@@ -70,7 +66,6 @@ en:
         feature_flag_context: Find and the public API will only show these incentives while the bursaries and scholarships feature flag is active.
         submit: Make financial incentives visible
         subjects: Subjects
-        missing: Create missing financial incentives before making %{year} visible
       confirm_update:
         page_title: Are you sure you want to update %{subject_name} financial incentives on Find?
         heading: Are you sure you want to update %{subject_name} financial incentives on Find?
@@ -87,17 +82,10 @@ en:
           title: Financial incentives created for the %{year_range} recruitment cycle
           body: The currently visible financial incentives have been copied to this cycle.
         already_exists: Financial incentives for %{year} already exist
-      create_missing:
-        success: "%{count} blank financial incentives for %{year} created"
-        none_missing: There are no missing financial incentives for %{year}
-      create_blank:
-        success: Blank financial incentive for %{subject_name} created
-        already_exists: "%{subject_name} already has a financial incentive for %{year}"
+      create:
+        success: Financial incentive for %{subject_name} added
       publish:
         success: Financial incentives for %{year} are now visible
-        missing:
-          one: Financial incentives for %{year} are missing for %{count} subject
-          other: Financial incentives for %{year} are missing for %{count} subjects
       update:
         success: Financial incentive for %{subject_name} updated
         success_visible:

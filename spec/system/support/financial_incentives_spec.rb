@@ -13,7 +13,7 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     and_the_next_year_has_no_financial_incentives
   end
 
-  scenario "creating a new year from the landing page and repairing a missing incentive" do
+  scenario "creating a new year from the landing page and adding an incentive for a subject without one" do
     given_i_visit_the_support_settings_page
     when_i_click_financial_incentives
     then_i_see_the_financial_incentives_landing_page
@@ -25,12 +25,30 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     and_discontinued_subjects_do_not_get_financial_incentives
     and_i_am_on_the_next_year_page
 
-    given_mathematics_is_missing_a_financial_incentive
+    given_mathematics_has_no_financial_incentive_for_the_next_year
     when_i_visit_the_next_year_financial_incentives_page
-    then_i_see_mathematics_is_missing_a_financial_incentive
+    then_i_see_mathematics_with_only_a_change_link
 
-    when_i_create_a_blank_financial_incentive_for_mathematics
-    then_mathematics_has_a_blank_hidden_financial_incentive
+    when_i_add_a_financial_incentive_for_mathematics
+    then_mathematics_has_a_hidden_financial_incentive_for_the_next_year
+  end
+
+  scenario "publishing a year when a subject has no incentive for it" do
+    given_the_current_year_has_hidden_financial_incentives
+    and_mathematics_has_no_financial_incentive_for_the_current_year
+    when_i_visit_the_current_year_financial_incentives_page
+    and_i_choose_to_make_the_current_year_visible
+    when_i_confirm_the_year_should_be_visible
+    then_the_current_year_is_visible
+    and_mathematics_still_has_no_financial_incentive_for_the_current_year
+  end
+
+  scenario "adding an incentive for a subject in a published year" do
+    given_the_current_year_has_visible_financial_incentives
+    and_mathematics_has_no_financial_incentive_for_the_current_year
+    when_i_visit_the_current_year_financial_incentives_page
+    and_i_add_a_financial_incentive_for_mathematics_in_the_current_year
+    then_mathematics_has_a_visible_financial_incentive_for_the_current_year
   end
 
   scenario "publishing a year and confirming edits to a visible incentive" do
@@ -54,6 +72,7 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
 
   scenario "marking a subject's incentive as degree dependent" do
     given_the_current_year_has_visible_financial_incentives
+    and_physics_has_a_bursary_amount
     when_i_visit_the_current_year_financial_incentives_page
     when_i_edit_the_physics_financial_incentive
     and_i_mark_the_incentive_as_degree_dependent
@@ -82,19 +101,30 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     and_i_see_the_action_column
   end
 
-  scenario "hiding the status column when all incentives share a status and blanking empty amounts" do
+  scenario "hiding the status column when all incentives share a status and blanking empty cells" do
     given_the_current_year_has_hidden_financial_incentives
     and_physics_has_no_incentive_amounts
+    and_mathematics_has_a_bursary_amount
     when_i_visit_the_current_year_financial_incentives_page
     then_i_do_not_see_the_status_column
     and_i_see_the_action_column
-    and_physics_amount_cells_are_blank
+    and_physics_amount_and_eligibility_cells_are_blank
+    and_mathematics_shows_no_for_eligibility
     and_i_do_not_see_none_in_the_incentives_table
+  end
 
-    given_mathematics_is_missing_a_financial_incentive_for_the_current_year
+  scenario "showing the status column when incentives have different statuses" do
+    given_the_current_year_has_hidden_financial_incentives
+    and_physics_is_the_only_visible_financial_incentive
     when_i_visit_the_current_year_financial_incentives_page
     then_i_see_the_status_column
-    and_i_see_mathematics_is_missing_on_the_current_year_page
+  end
+
+  scenario "a subject without an incentive has no status and does not affect the status column" do
+    given_the_current_year_has_hidden_financial_incentives
+    and_mathematics_has_no_financial_incentive_for_the_current_year
+    when_i_visit_the_current_year_financial_incentives_page
+    then_i_do_not_see_the_status_column
   end
 
   scenario "hiding the action column and publish button for previous recruitment cycles" do
@@ -104,10 +134,6 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     then_i_do_not_see_the_action_column
     and_i_do_not_see_change_links
     and_i_do_not_see_the_make_visible_button_for_the_previous_year
-
-    given_mathematics_is_missing_a_financial_incentive_for_the_previous_year
-    when_i_visit_the_previous_year_financial_incentives_page
-    then_i_see_the_missing_subjects_banner_without_a_create_button
   end
 
   scenario "visiting an unsupported year redirects to the landing page" do
@@ -195,7 +221,7 @@ private
     expect(page).to have_current_path(year_support_financial_incentives_path(next_year))
   end
 
-  def given_mathematics_is_missing_a_financial_incentive
+  def given_mathematics_has_no_financial_incentive_for_the_next_year
     @mathematics = Subject.find_by!(subject_name: "Mathematics")
     FinancialIncentive.find_by!(subject: mathematics, year: next_year).destroy!
   end
@@ -212,26 +238,58 @@ private
     visit year_support_financial_incentives_path(year)
   end
 
-  def then_i_see_mathematics_is_missing_a_financial_incentive
-    expect(page).to have_content("1 subject missing financial incentives for #{next_year}")
+  def then_i_see_mathematics_with_only_a_change_link
+    expect(page).to have_no_content("Missing")
+    expect(page).to have_no_button("Create blank incentive")
 
     within("tr", text: mathematics.subject_name) do
-      expect(page).to have_content("Missing")
-      expect(page).to have_button("Create blank incentive")
+      expect(page).to have_link("Change")
+      expect(page.all("td, th").map(&:text).reject(&:empty?)).to eq([mathematics.subject_name, "Change"])
     end
   end
 
-  def when_i_create_a_blank_financial_incentive_for_mathematics
+  def when_i_add_a_financial_incentive_for_mathematics
     within("tr", text: mathematics.subject_name) do
-      click_link_or_button "Create blank incentive"
+      click_link_or_button "Change"
     end
+
+    expect(page).to have_css("h1", text: "Add #{next_year} financial incentive")
+    fill_in "Bursary amount", with: "5000"
+    click_link_or_button "Add financial incentive"
   end
 
-  def then_mathematics_has_a_blank_hidden_financial_incentive
-    expect(page).to have_content("Blank financial incentive for Mathematics created")
-    expect(financial_incentive_for(mathematics, year: next_year)).not_to be_displayed
-    and_i_do_not_see_none_in_the_incentives_table
-    then_i_do_not_see_the_status_column
+  def then_mathematics_has_a_hidden_financial_incentive_for_the_next_year
+    expect(page).to have_content("Financial incentive for Mathematics added")
+    expect(page).to have_no_content("translation missing")
+
+    incentive = financial_incentive_for(mathematics, year: next_year)
+    expect(incentive).not_to be_displayed
+    expect(incentive.bursary_amount).to eq("5000")
+    expect(page).to have_current_path(year_support_financial_incentives_path(next_year))
+  end
+
+  def and_mathematics_has_no_financial_incentive_for_the_current_year
+    @mathematics = Subject.find_by!(subject_name: "Mathematics")
+    FinancialIncentive.find_by!(subject: mathematics, year: current_year).destroy!
+  end
+
+  def and_mathematics_still_has_no_financial_incentive_for_the_current_year
+    expect(FinancialIncentive.find_by(subject: mathematics, year: current_year)).to be_nil
+    expect(financial_incentive_for(physics, year: current_year)).to be_displayed
+  end
+
+  def and_i_add_a_financial_incentive_for_mathematics_in_the_current_year
+    within("tr", text: mathematics.subject_name) do
+      click_link_or_button "Change"
+    end
+
+    fill_in "Bursary amount", with: "5000"
+    click_link_or_button "Add financial incentive"
+  end
+
+  def then_mathematics_has_a_visible_financial_incentive_for_the_current_year
+    expect(page).to have_content("Financial incentive for Mathematics added")
+    expect(financial_incentive_for(mathematics, year: current_year)).to be_displayed
   end
 
   def given_the_current_year_has_hidden_financial_incentives
@@ -246,9 +304,17 @@ private
     )
   end
 
-  def given_mathematics_is_missing_a_financial_incentive_for_the_current_year
+  def and_physics_has_a_bursary_amount
+    financial_incentive_for(physics, year: current_year).update!(bursary_amount: "1000")
+  end
+
+  def and_mathematics_has_a_bursary_amount
     @mathematics = Subject.find_by!(subject_name: "Mathematics")
-    FinancialIncentive.find_by!(subject: mathematics, year: current_year).destroy!
+    financial_incentive_for(mathematics, year: current_year).update!(bursary_amount: "1000")
+  end
+
+  def and_physics_is_the_only_visible_financial_incentive
+    financial_incentive_for(physics, year: current_year).display!
   end
 
   def given_the_previous_year_has_financial_incentives
@@ -273,19 +339,8 @@ private
     expect(page).to have_no_content("Current year")
   end
 
-  def given_mathematics_is_missing_a_financial_incentive_for_the_previous_year
-    @mathematics = Subject.find_by!(subject_name: "Mathematics")
-    FinancialIncentive.find_by!(subject: mathematics, year: previous_year).destroy!
-  end
-
   def and_i_do_not_see_the_make_visible_button_for_the_previous_year
     expect(page).to have_no_link("Make #{previous_year} incentives visible")
-  end
-
-  def then_i_see_the_missing_subjects_banner_without_a_create_button
-    expect(page).to have_content("1 subject missing financial incentives for #{previous_year}")
-    expect(page).to have_no_button("Create blank incentives for missing subjects")
-    expect(page).to have_no_button("Create blank incentive")
   end
 
   def then_i_do_not_see_the_status_column
@@ -311,28 +366,32 @@ private
     expect(page).to have_no_link("Change")
   end
 
-  def and_physics_amount_cells_are_blank
-    headings = page.all("thead th").map(&:text)
-    physics_cells = page.find("tbody tr", text: physics.subject_name).all("td, th").map(&:text)
-    row = headings.zip(physics_cells).to_h
+  def and_physics_amount_and_eligibility_cells_are_blank
+    row = table_row_for(physics)
 
-    expect(row.fetch("Bursary")).to eq("")
-    expect(row.fetch("Scholarship")).to eq("")
-    expect(row.fetch("Early career payments")).to eq("")
+    ["Bursary", "Scholarship", "Early career payments", "Non-UK bursary", "Non-UK scholarship", "SKE", "Degree dependent"].each do |heading|
+      expect(row.fetch(heading)).to eq(""), "expected #{heading} to be blank but was #{row.fetch(heading).inspect}"
+    end
+  end
+
+  def and_mathematics_shows_no_for_eligibility
+    row = table_row_for(mathematics)
+
+    expect(row.fetch("Bursary")).to eq("£1,000")
+    ["Non-UK bursary", "Non-UK scholarship", "SKE", "Degree dependent"].each do |heading|
+      expect(row.fetch(heading)).to eq("No")
+    end
+  end
+
+  def table_row_for(subject)
+    headings = page.all("thead th").map(&:text)
+    cells = page.find("tbody tr", text: subject.subject_name).all("td, th").map(&:text)
+    headings.zip(cells).to_h
   end
 
   def and_i_do_not_see_none_in_the_incentives_table
     within("table") do
       expect(page).to have_no_content("None")
-    end
-  end
-
-  def and_i_see_mathematics_is_missing_on_the_current_year_page
-    expect(page).to have_content("1 subject missing financial incentives for #{current_year}")
-
-    within("tr", text: mathematics.subject_name) do
-      expect(page).to have_content("Missing")
-      expect(page).to have_button("Create blank incentive")
     end
   end
 
