@@ -72,13 +72,15 @@ private
       delete_publish_provider_user_path(
         provider_code: @user.providers.first.provider_code,
         id: @user.id,
-        back_to: support_recruitment_cycle_provider_user_path(
-          Find::CycleTimetable.current_year,
-          @user.providers.first,
-          @user,
-        ),
         return_to: "support",
-        support_return: { recruitment_cycle_year: Find::CycleTimetable.current_year },
+        support_return: {
+          back_to: support_recruitment_cycle_provider_user_path(
+            Find::CycleTimetable.current_year,
+            @user.providers.first,
+            @user,
+          ),
+          recruitment_cycle_year: Find::CycleTimetable.current_year,
+        },
       ),
     )
   end
