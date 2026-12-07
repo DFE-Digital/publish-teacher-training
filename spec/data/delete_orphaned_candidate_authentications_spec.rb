@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
-require Rails.root.join("db/data/20261201120000_delete_orphaned_candidate_authentications")
+require Rails.root.join("db/data/20261207144030_delete_orphaned_candidate_authentications")
 
 describe DeleteOrphanedCandidateAuthentications do
   it "deletes authentications whose candidate is gone and keeps every other authentication" do

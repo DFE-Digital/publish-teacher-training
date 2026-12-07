@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
-require Rails.root.join("db/data/20261202150000_delete_orphaned_candidate_session_audits")
+require Rails.root.join("db/data/20261207144144_delete_orphaned_candidate_session_audits")
 
 describe DeleteOrphanedCandidateSessionAudits do
   it "deletes session audits whose candidate is gone and keeps every other session audit" do
