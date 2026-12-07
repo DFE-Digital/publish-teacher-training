@@ -11,7 +11,8 @@ module Candidates
 
     def call
       Candidate.transaction do
-        next unless Candidate.lock.find_by(id: candidate.id)
+        @candidate = Candidate.lock.find_by(id: candidate.id)
+        next unless candidate
 
         deleted_records = removed_rows.transform_values(&:ids).compact_blank if retention
 

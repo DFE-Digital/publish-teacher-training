@@ -96,6 +96,17 @@ RSpec.describe Candidates::DeleteService do
     expect { described_class.call(candidate: stale_candidate, retention: true) }.not_to change(DeletedEntity, :count)
   end
 
+  it "removes and records sessions written after the caller loaded the candidate's sessions" do
+    loaded_session = create(:session, sessionable: candidate)
+    preloaded_candidate = Candidate.includes(:sessions).find(candidate.id)
+    later_session = create(:session, sessionable: candidate, session_key: "later")
+
+    described_class.call(candidate: preloaded_candidate, retention: true)
+
+    expect(Session.where(id: [loaded_session.id, later_session.id])).to be_empty
+    expect(DeletedEntity.sole.deleted_records["session"]).to contain_exactly(loaded_session.id, later_session.id)
+  end
+
   describe "racing a sign-in", :commits_data, :no_default_recycle do
     self.use_transactional_tests = false
 
