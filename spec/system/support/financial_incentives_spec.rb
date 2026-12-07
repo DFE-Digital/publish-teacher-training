@@ -405,7 +405,7 @@ private
     expect(page).to have_css(".govuk-inset-text", text: "Financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle")
     expect(page).to have_link("financial incentives feature flag", href: support_feature_flags_path)
     expect(page).to have_content("They will be visible to candidates immediately.")
-    expect(page).to have_content("these financial incentives will be scheduled and put behind the feature flag")
+    expect(page).to have_content("the public API will serve them immediately. Find will only show them once the feature flag is activated")
     expect(page).to have_button("Publish financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle")
     expect(page).to have_no_content("translation missing")
   end
@@ -418,7 +418,7 @@ private
     expect(page).to have_css(".govuk-notification-banner--success", text: "Financial incentives for the #{FinancialIncentive.year_range(current_year)} recruitment cycle have been published")
     expect(page).to have_css(".govuk-notification-banner__content p.govuk-body", count: 2)
     expect(page).to have_link("financial incentives feature flag", href: support_feature_flags_path)
-    expect(page).to have_content("then you will need to activate the feature flag in order to publish them")
+    expect(page).to have_content("the public API is already serving these financial incentives")
   end
 
   def and_physics_has_a_visible_financial_incentive
