@@ -66,5 +66,5 @@
 <% elsif @search.present? %>
   <p class="govuk-body"><%= t(".no_results", search: @search) %></p>
 <% else %>
-  <p class="govuk-body"><%= t(".no_changes_html") %></p>
+  <%= t(".no_changes_html") %>
 <% end %>
