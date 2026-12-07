@@ -64,7 +64,7 @@ en:
         heading: Publish financial incentives on Find
         cycle: Financial incentives for the %{year_range} recruitment cycle
         flag_active_html: If the %{feature_flag_link} is activated, these financial incentives will be published on Find and will replace the current financial incentives for all subjects. They will be visible to candidates immediately.
-        flag_inactive: If the feature flag is deactivated, then these financial incentives will be scheduled and put behind the feature flag. To publish them and make them visible to candidates on Find, you'll need to activate the feature flag.
+        flag_inactive: If the feature flag is deactivated, these financial incentives will replace the current ones straight away and the public API will serve them immediately. Find will only show them once the feature flag is activated.
         feature_flag_link_text: financial incentives feature flag
         submit: Publish financial incentives for the %{year_range} recruitment cycle
       confirm_update:
@@ -90,7 +90,7 @@ en:
           title: Financial incentives for the %{year_range} recruitment cycle have been published
           feature_flag_link_text: financial incentives feature flag
           flag_active_html: If the %{feature_flag_link} is activated, these financial incentives will now be live and visible to candidates on Find.
-          flag_inactive: If the feature flag is deactivated, then you will need to activate the feature flag in order to publish them and make them visible to candidates on Find.
+          flag_inactive: If the feature flag is deactivated, the public API is already serving these financial incentives, but candidates won't see them on Find until you activate the feature flag.
       update:
         success: Financial incentive for %{subject_name} updated
         success_visible:
