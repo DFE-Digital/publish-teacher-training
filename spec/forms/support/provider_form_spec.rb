@@ -108,7 +108,7 @@ module Support
           "GGG",
         )
           .for(:provider_code)
-          .with_message("Enter a valid provider code (One number, at least, with numbers or uppercase letters)")
+          .with_message("Enter a valid provider code. It must be exactly 3 characters with at least one number.")
       end
 
       include_examples "blank validation", :provider_name, "Enter a provider name"

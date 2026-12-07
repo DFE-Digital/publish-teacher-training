@@ -59,7 +59,7 @@ RSpec.describe "Viewing and editing a provider" do
       when_i_click_on_the_change_link
       when_i_enter_a_provider_code("Y88")
       and_i_click_the_submit_button
-      then_i_see_the_provider_code_error("Provider code already in use. Enter a new provider code")
+      then_i_see_the_provider_code_error("Provider code already taken")
       and_the_stored_provider_code_is_unchanged
     end
 
@@ -74,7 +74,7 @@ RSpec.describe "Viewing and editing a provider" do
       when_i_click_on_the_change_link
       when_i_enter_a_provider_code("abc")
       and_i_click_the_submit_button
-      then_i_see_the_provider_code_error("Enter a valid provider code. It must be exactly 3 characters with at least one number. All letters must be in upper case.")
+      then_i_see_the_provider_code_error("Enter a valid provider code. It must be exactly 3 characters with at least one number.")
       and_the_provider_code_field_still_shows("abc")
     end
   end

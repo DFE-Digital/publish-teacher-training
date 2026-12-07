@@ -31,6 +31,37 @@ module Support
           expect(provider.reload.provider_code).to eq("Z99")
         end
 
+        it "saves a lower case provider code in upper case" do
+          lower_case_form = described_class.new(provider, attributes: { provider_code: "z99" })
+
+          expect(lower_case_form.save).to be_truthy
+          expect(provider.reload.provider_code).to eq("Z99")
+        end
+
+        it "moves user notifications onto the new provider code" do
+          user = create(:user)
+          provider.users << user
+          notification = create(:user_notification, user:, provider:, course_publish: true, course_update: true)
+
+          expect(subject.save).to be_truthy
+          expect(notification.reload.provider_code).to eq("Z99")
+        end
+
+        it "keeps a notification for another cycle that still uses the old code" do
+          user = create(:user)
+          provider.users << user
+          earlier_provider = create(:provider, :previous_recruitment_cycle, provider_code: provider.provider_code)
+          earlier_user = create(:user)
+          earlier_provider.users << earlier_user
+          earlier_notification = create(:user_notification, user: earlier_user, provider: earlier_provider, course_publish: true, course_update: false)
+          current_notification = create(:user_notification, user:, provider:, course_publish: true, course_update: true)
+
+          expect(subject.save).to be_truthy
+          expect(earlier_notification.reload.provider_code).to eq("Q10")
+          expect(current_notification.reload.provider_code).to eq("Q10")
+          expect(UserNotification.where(user:, provider_code: "Z99", course_publish: true, course_update: true)).to exist
+        end
+
         it "saves a new provider code when the provider only has a draft course" do
           create(:course, provider:)
 
@@ -107,14 +138,14 @@ module Support
 
           expect(subject.save).to be_falsey
           expect(provider.reload.provider_code).not_to eq("Z99")
-          expect(provider.errors[:provider_code]).to eq(["Provider code already in use. Enter a new provider code"])
+          expect(provider.errors[:provider_code]).to eq(["Provider code already taken"])
         end
 
         it "does not save a code used by a discarded provider in this recruitment cycle" do
           create(:provider, :discarded, recruitment_cycle: provider.recruitment_cycle, provider_code: "Z99")
 
           expect(subject.save).to be_falsey
-          expect(provider.errors[:provider_code]).to eq(["Provider code already in use. Enter a new provider code"])
+          expect(provider.errors[:provider_code]).to eq(["Provider code already taken"])
         end
 
         it "does not save a code that is not 3 characters" do
@@ -129,7 +160,7 @@ module Support
 
           expect(invalid_form.save).to be_falsey
           expect(provider.errors[:provider_code]).to eq(
-            ["Enter a valid provider code. It must be exactly 3 characters with at least one number. All letters must be in upper case."],
+            ["Enter a valid provider code. It must be exactly 3 characters with at least one number."],
           )
           expect(invalid_form.submitted_provider_code).to eq("abc")
         end
