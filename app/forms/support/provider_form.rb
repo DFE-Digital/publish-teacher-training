@@ -17,12 +17,6 @@ module Support
     UNIVERSITY_ACCREDITED_PROVIDER_NUMBER_FORMAT = /\A1\d{3}\z/
     SCITT_ACCREDITED_PROVIDER_NUMBER_FORMAT = /\A5\d{3}\z/
     ACCREDITED_PROVIDER_NUMBER_FORMAT = /\A[15]\d{3}\z/
-    # Provider code must have at least one number and the rest are numbers or letters in any order
-    #
-    # ^(?=[a-zA-Z0-9]{3}$): Ensures the string is exactly three characters long and consists of letters or digits.
-    # (?=.*\d): Ensures there is at least one digit.
-    # [a-zA-Z\d]{3}$: Matches exactly three characters that are either letters or digits.
-    PROVIDER_CODE_FORMAT = /\A(?=[a-zA-Z0-9]{3}$)(?=.*\d)[a-zA-Z\d]{3}\z/
 
     attr_accessor(*FIELDS, :recruitment_cycle)
 
@@ -33,7 +27,9 @@ module Support
 
     validates :provider_name, presence: true, length: { maximum: 100 }
 
-    validates :provider_code, presence: true, length: { is: 3 }, format: { with: PROVIDER_CODE_FORMAT }
+    before_validation :normalise_provider_code
+
+    validates :provider_code, presence: true, length: { is: 3 }, format: { with: Provider::PROVIDER_CODE_FORMAT }
 
     validate :provider_code_taken
 
@@ -71,10 +67,14 @@ module Support
       provider_type&.to_sym == :university
     end
 
+    def normalise_provider_code
+      self.provider_code = provider_code.upcase if provider_code.present?
+    end
+
     def provider_code_taken
       return if provider_code.blank?
 
-      errors.add(:provider_code, :taken) if Provider.exists?(recruitment_cycle:, provider_code: provider_code.upcase)
+      errors.add(:provider_code, :taken) if Provider.with_discarded.exists?(recruitment_cycle:, provider_code:)
     end
 
     def provider_type_school_is_an_invalid_accredited_provider

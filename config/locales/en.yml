@@ -832,8 +832,7 @@ en:
               blank: "Enter provider code"
               taken: "Provider code already taken"
               wrong_length: "Provider code must be 3 characters"
-              invalid_format: "Enter a valid provider code. It must be exactly 3 characters with at least one number. All letters must be in upper case."
-              in_use: "Provider code already in use. Enter a new provider code"
+              invalid: "Enter a valid provider code. It must be exactly 3 characters with at least one number."
               published_course: "Provider code cannot be changed because this provider has had a published course"
               ratifying_course: "Provider code cannot be changed because this provider is ratifying a course run by a training partner"
             provider_type:
@@ -1037,7 +1036,7 @@ en:
               too_long: "Enter a provider name that is 100 characters or fewer"
             provider_code:
               blank: "Enter a provider code"
-              invalid: "Enter a valid provider code (One number, at least, with numbers or uppercase letters)"
+              invalid: "Enter a valid provider code. It must be exactly 3 characters with at least one number."
               taken: "Provider code already taken"
               wrong_length: Provider code should be %{count} characters
             ukprn:

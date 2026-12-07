@@ -14,6 +14,10 @@ class Provider < ApplicationRecord
   before_create :set_defaults
 
   after_save :update_courses_program_type, if: :provider_type_previously_changed?
+  after_update :retarget_user_notifications, if: :saved_change_to_provider_code?
+
+  # Stored uppercase. Letters may be entered in either case; normalizes upcases them before validation.
+  PROVIDER_CODE_FORMAT = /\A(?=[A-Z0-9]{3}\z)(?=.*\d)[A-Z0-9]{3}\z/
 
   has_associated_audits
   audited except: :changed_at
@@ -178,7 +182,11 @@ class Provider < ApplicationRecord
 
   validates :provider_name, presence: true, length: { maximum: 100 }
 
-  validates :provider_code, presence: true, uniqueness: { scope: :recruitment_cycle }
+  validates :provider_code, presence: true, uniqueness: { scope: :recruitment_cycle, conditions: -> { with_discarded } }
+  validates :provider_code, length: { is: 3 }, if: -> { persisted? && will_save_change_to_provider_code? }
+  validates :provider_code,
+            format: { with: PROVIDER_CODE_FORMAT },
+            if: -> { persisted? && will_save_change_to_provider_code? && provider_code.to_s.length == 3 }
 
   validates :provider_type, presence: true
 
@@ -194,6 +202,7 @@ class Provider < ApplicationRecord
   validates :accredited_provider_number, accredited_provider_number_format: true, if: :accredited?
 
   validate :accredited_provider_type
+  validate :provider_code_remains_editable, if: -> { persisted? && will_save_change_to_provider_code? }
 
   validates :about_us, words_count: { maximum: 100 }
   validates :value_proposition, words_count: { maximum: 100 }
@@ -202,6 +211,14 @@ class Provider < ApplicationRecord
     return unless accredited?
 
     errors.add(:accredited, :invalid_provider_type) unless provider_type.to_s.in?(%w[scitt university])
+  end
+
+  def provider_code_remains_editable
+    if has_had_published_course?
+      errors.add(:provider_code, :published_course)
+    elsif ratifying_training_partner_course?
+      errors.add(:provider_code, :ratifying_course)
+    end
   end
 
   acts_as_mappable lat_column_name: :latitude, lng_column_name: :longitude
@@ -421,6 +438,25 @@ class Provider < ApplicationRecord
   end
 
 private
+
+  def retarget_user_notifications
+    old_code, new_code = saved_change_to_provider_code
+    notifications = UserNotification.where(provider_code: old_code)
+    old_code_still_used = Provider.with_discarded.where(provider_code: old_code).where.not(id:).exists?
+    notifications = notifications.where(user_id: user_permissions.select(:user_id)) if old_code_still_used
+
+    notifications.find_each do |notification|
+      already_notified = UserNotification.exists?(user_id: notification.user_id, provider_code: new_code)
+
+      if already_notified
+        notification.destroy! unless old_code_still_used
+      elsif old_code_still_used
+        notification.dup.update!(provider_code: new_code)
+      else
+        notification.update!(provider_code: new_code)
+      end
+    end
+  end
 
   def update_courses_program_type
     courses.each do |course|

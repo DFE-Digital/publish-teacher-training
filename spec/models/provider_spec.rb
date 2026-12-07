@@ -128,6 +128,21 @@ describe Provider do
           expect(duplicated_provider_code.errors.messages.any?).to be false
         end
       end
+
+      it "rejects a changed code with no number" do
+        provider = create(:provider)
+        provider.provider_code = "abc"
+
+        expect(provider).not_to be_valid
+        expect(provider.errors[:provider_code]).to include("Enter a valid provider code. It must be exactly 3 characters with at least one number.")
+      end
+
+      it "accepts a lower case code and stores it in upper case" do
+        provider = create(:provider)
+        provider.update!(provider_code: "ab1")
+
+        expect(provider.reload.provider_code).to eq("AB1")
+      end
     end
 
     describe "provider_type validations" do

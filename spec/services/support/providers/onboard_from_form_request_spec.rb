@@ -31,7 +31,7 @@ RSpec.describe Support::Providers::OnboardFromFormRequest do
         postcode: onboarding_request.postcode,
         recruitment_cycle:,
       )
-      expect(provider.provider_code).to match(Support::ProviderForm::PROVIDER_CODE_FORMAT)
+      expect(provider.provider_code).to match(Provider::PROVIDER_CODE_FORMAT)
       expect(provider.organisations.pluck(:name)).to eq(["Northshore Training"])
       expect(provider.users).to contain_exactly(
         have_attributes(
