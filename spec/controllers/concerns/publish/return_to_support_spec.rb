@@ -13,11 +13,11 @@ RSpec.describe Publish::ReturnToSupport do
 
       attr_accessor :params, :current_user
 
-      def support_return_path(state)
+      def support_completion_path(state)
         [:support_path, state]
       end
 
-      def publish_return_path
+      def publish_completion_path
         :publish_path
       end
     end
@@ -40,7 +40,7 @@ RSpec.describe Publish::ReturnToSupport do
         )
       end
 
-      it "returns support_return_params and passes state to support_return_path" do
+      it "returns support_return_params and passes state to support_completion_path" do
         state = { page: "3", sort: "last_signed_in" }
 
         expect(controller.send(:support_return_params)).to eq(
@@ -48,7 +48,7 @@ RSpec.describe Publish::ReturnToSupport do
           support_return: state,
         )
         expect(controller.send(:completion_path)).to eq(
-          controller.send(:support_return_path, state),
+          controller.send(:support_completion_path, state),
         )
       end
     end
@@ -93,7 +93,7 @@ RSpec.describe Publish::ReturnToSupport do
     end
   end
 
-  describe "#support_flow_params" do
+  describe "#support_return_state" do
     before do
       controller.current_user = admin
     end
@@ -104,7 +104,7 @@ RSpec.describe Publish::ReturnToSupport do
         support_return: { page: "2", unexpected: "keep-me" },
       )
 
-      expect(controller.send(:support_flow_params)).to eq(
+      expect(controller.send(:support_return_state)).to eq(
         page: "2",
         unexpected: "keep-me",
       )
@@ -125,7 +125,7 @@ RSpec.describe Publish::ReturnToSupport do
         },
       )
 
-      expect(controller.send(:support_flow_params)).to eq(page: "2")
+      expect(controller.send(:support_return_state)).to eq(page: "2")
     end
 
     it "gives empty state when support_return is not a hash" do
@@ -134,7 +134,7 @@ RSpec.describe Publish::ReturnToSupport do
         support_return: "not-a-hash",
       )
 
-      expect(controller.send(:support_flow_params)).to eq({})
+      expect(controller.send(:support_return_state)).to eq({})
       expect(controller.send(:support_return_params)).to eq(return_to: "support")
     end
   end
