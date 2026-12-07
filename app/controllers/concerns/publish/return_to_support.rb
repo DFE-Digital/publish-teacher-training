@@ -11,11 +11,13 @@ module Publish
   # so it cannot collide with Publish's own query params (e.g. page).
   # Only flat values pass through; nested hashes and arrays are dropped.
   #
-  # Optional params[:back_to] is an internal path for Cancel/Back only. After a
+  # support_return[back_to] is an internal path for Cancel/Back only. After a
   # successful action, use completion_path (not back_to) so destroy never returns to
-  # a deleted record's show page. back_to is not forwarded onto the action URL.
+  # a deleted record's show page. back_to is never passed to support_completion_path.
   module ReturnToSupport
     extend ActiveSupport::Concern
+
+    REQUIRED_PATH_METHODS = %i[support_completion_path publish_completion_path].freeze
 
     included do
       helper_method :returning_to_support?,
@@ -55,11 +57,25 @@ module Publish
     end
 
     def completion_path
-      returning_to_support? ? support_completion_path(support_return_state) : publish_completion_path
+      if returning_to_support?
+        call_return_path(:support_completion_path, support_return_state.except(:back_to))
+      else
+        call_return_path(:publish_completion_path)
+      end
     end
 
     def back_path
-      (returning_to_support? && url_from(params[:back_to])) || completion_path
+      (returning_to_support? && url_from(support_return_state[:back_to])) || completion_path
+    end
+
+    def call_return_path(name, *args)
+      unless respond_to?(name, true)
+        raise NotImplementedError,
+              "#{self.class.name} includes Publish::ReturnToSupport but does not define " \
+              "#{name}. Include a Publish::ReturnPaths module."
+      end
+
+      send(name, *args)
     end
   end
 end

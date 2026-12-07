@@ -278,9 +278,8 @@ RSpec.describe "Publish provider users", type: :request do
       get delete_publish_provider_user_path(
         provider_code: provider.provider_code,
         id: provider_user.id,
-        back_to:,
         return_to: "support",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
+        support_return: { back_to:, recruitment_cycle_year: provider.recruitment_cycle_year },
       )
 
       expect(response).to have_http_status(:ok)
@@ -303,8 +302,8 @@ RSpec.describe "Publish provider users", type: :request do
         provider_code: provider.provider_code,
         id: provider_user.id,
         return_to: "support",
-        back_to:,
         support_return: {
+          back_to:,
           recruitment_cycle_year: provider.recruitment_cycle_year,
           page: 2,
           sort: "last_signed_in",
@@ -320,8 +319,10 @@ RSpec.describe "Publish provider users", type: :request do
         provider_code: provider.provider_code,
         id: provider_user.id,
         return_to: "support",
-        back_to: "https://evil.example/phish",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
+        support_return: {
+          back_to: "https://evil.example/phish",
+          recruitment_cycle_year: provider.recruitment_cycle_year,
+        },
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
@@ -337,8 +338,10 @@ RSpec.describe "Publish provider users", type: :request do
         provider_code: provider.provider_code,
         id: provider_user.id,
         return_to: "support",
-        back_to: "/\\evil.example/phish",
-        support_return: { recruitment_cycle_year: provider.recruitment_cycle_year },
+        support_return: {
+          back_to: "/\\evil.example/phish",
+          recruitment_cycle_year: provider.recruitment_cycle_year,
+        },
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
@@ -357,13 +360,13 @@ RSpec.describe "Publish provider users", type: :request do
         provider_code: provider.provider_code,
         id: provider_user.id,
         return_to: "support",
-        # back_to may be the show page; destroy must still use completion_path (list).
-        back_to: support_recruitment_cycle_provider_user_path(
-          provider.recruitment_cycle_year,
-          provider,
-          provider_user,
-        ),
         support_return: {
+          # back_to may be the show page; destroy must still use completion_path (list).
+          back_to: support_recruitment_cycle_provider_user_path(
+            provider.recruitment_cycle_year,
+            provider,
+            provider_user,
+          ),
           recruitment_cycle_year: provider.recruitment_cycle_year,
           page: 2,
           sort: "last_signed_in",
