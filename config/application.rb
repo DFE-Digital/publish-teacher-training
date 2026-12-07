@@ -63,10 +63,6 @@ module ManageCoursesBackend
     config.skylight.probes += %w[active_job]
     config.skylight.native_log_level = :fatal
 
-    config.view_component.preview_paths = [Rails.root.join("spec/components")]
-    config.view_component.preview_route = "/support/view_components"
-    config.view_component.preview_controller = "Support::ViewComponentsController"
-
     show_previews = !Rails.env.production? || Settings.environment.name.in?(%w[qa review])
     config.action_mailer.preview_paths = [Rails.root.join("spec/mailers/previews")]
     config.action_mailer.show_previews = show_previews
