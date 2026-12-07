@@ -128,7 +128,8 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
 
     scenario "Removing myself" do
       given_i_belong_to_another_provider
-      when_i_visit_the_publish_users_delete_page_for_myself
+      given_i_visit_the_publish_users_index_page
+      when_i_click_remove_user_for_myself
       then_i_am_asked_to_confirm_removing_myself
       when_i_confirm
       then_i_am_on_my_remaining_provider
@@ -136,7 +137,9 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
     end
 
     scenario "Removing myself from my only organisation" do
-      when_i_visit_the_publish_users_delete_page_for_myself
+      given_i_visit_the_publish_users_index_page
+      when_i_click_on_the_user
+      and_i_click_remove_user
       when_i_confirm
       then_i_am_told_i_belong_to_no_organisation
       and_i_am_told_i_was_removed
@@ -146,18 +149,6 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
       given_i_visit_the_publish_users_index_page
       when_i_click_remove_user_for_user_two
       then_i_am_taken_to_the_publish_users_delete_page
-    end
-
-    scenario "Not offered against my own row" do
-      given_i_visit_the_publish_users_index_page
-      then_my_own_row_offers_no_way_to_remove_me
-      and_other_rows_still_do
-    end
-
-    scenario "Not offered on my own page" do
-      given_i_visit_the_publish_users_index_page
-      when_i_click_on_the_user
-      then_i_am_not_offered_a_way_to_remove_myself
     end
   end
 
@@ -339,18 +330,6 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
     expect(page).to have_table(with_rows: [{ "Email" => @user3.email, "Last signed in" => "Never signed in" }])
   end
 
-  def then_my_own_row_offers_no_way_to_remove_me
-    expect(page).to have_no_link("Remove user for #{@user.full_name}")
-  end
-
-  def and_other_rows_still_do
-    expect(page).to have_link("Remove user for #{@user2.full_name}")
-  end
-
-  def then_i_am_not_offered_a_way_to_remove_myself
-    expect(page).to have_no_link("Remove user")
-  end
-
   def i_should_be_on_the_publish_users_show_page
     expect(publish_users_show_page).to be_displayed
   end
@@ -398,8 +377,8 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
     @other_provider = create(:provider, provider_name: "Robin's Toffee Academy", users: [@user])
   end
 
-  def when_i_visit_the_publish_users_delete_page_for_myself
-    publish_users_delete_page.load(provider_code: @provider.provider_code, user_id: @user.id)
+  def when_i_click_remove_user_for_myself
+    click_link_or_button "Remove user for #{@user.full_name}"
   end
 
   def then_i_am_asked_to_confirm_removing_myself
