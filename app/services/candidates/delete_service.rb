@@ -11,7 +11,8 @@ module Candidates
 
     def call
       Candidate.transaction do
-        candidate.lock!
+        next unless Candidate.lock.find_by(id: candidate.id)
+
         deleted_records = removed_rows.transform_values(&:ids).compact_blank if retention
 
         removed_rows.fetch(Audited.audit_class.table_name).delete_all
@@ -19,8 +20,6 @@ module Candidates
 
         DeletedEntity.create!(entity_name: Candidate.table_name, entity_id: candidate.id, deleted_records:) if retention
       end
-    rescue ActiveRecord::RecordNotFound
-      nil
     end
 
   private

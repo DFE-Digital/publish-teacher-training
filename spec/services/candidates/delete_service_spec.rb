@@ -75,10 +75,10 @@ RSpec.describe Candidates::DeleteService do
     end
 
     it "leaves the candidate and their data in place when the retention record cannot be written" do
-      allow(DeletedEntity).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
+      allow(DeletedEntity).to receive(:create!).and_raise(ActiveRecord::RecordNotFound)
 
       expect { described_class.call(candidate:, retention: true) }
-        .to raise_error(ActiveRecord::RecordInvalid)
+        .to raise_error(ActiveRecord::RecordNotFound)
         .and(not_change { remaining_rows(candidate.id) })
     end
   end
