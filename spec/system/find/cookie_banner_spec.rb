@@ -22,6 +22,19 @@ RSpec.describe "Cookie banner on Find", service: :find do
     and_clarity_is_loaded_with_consent
   end
 
+  scenario "accepting in the banner with JavaScript keeps me on the page I arrived on", :js do
+    given_the_cookie_banner_is_switched_on
+    and_clarity_cannot_reach_the_network
+    when_i_arrive_at_the_find_homepage_from_get_into_teaching
+    and_i_accept_analytics_cookies
+    then_i_see_i_have_accepted_analytics_cookies_in_place
+    and_clarity_is_loaded_with_consent
+    and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching
+
+    when_i_visit_the_find_homepage
+    then_i_do_not_see_the_cookie_banner
+  end
+
   scenario "rejecting analytics cookies keeps Clarity off" do
     given_the_cookie_banner_is_switched_on
     when_i_visit_the_find_homepage
@@ -63,6 +76,31 @@ private
 
   def when_i_visit_the_find_homepage
     visit find_root_path
+  end
+
+  def and_clarity_cannot_reach_the_network
+    page.driver.with_playwright_page { |playwright_page| playwright_page.route(/clarity\.ms/, ->(route, _request) { route.abort }) }
+  end
+
+  def when_i_arrive_at_the_find_homepage_from_get_into_teaching
+    visit find_root_path
+    homepage_url = current_url
+    page.driver.with_playwright_page { |playwright_page| playwright_page.goto(homepage_url, referer: get_into_teaching_url) }
+    execute_script("window.arrivedFromGetIntoTeaching = true")
+  end
+
+  def then_i_see_i_have_accepted_analytics_cookies_in_place
+    expect(page).to have_css("[role='alert']:focus", text: "You’ve accepted analytics cookies.")
+    expect(page).to have_no_button("Accept analytics cookies")
+  end
+
+  def and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching
+    expect(evaluate_script("window.arrivedFromGetIntoTeaching")).to be(true)
+    expect(evaluate_script("document.referrer")).to eq(get_into_teaching_url)
+  end
+
+  def get_into_teaching_url
+    "https://getintoteaching.education.gov.uk/"
   end
 
   def when_i_visit_the_cookies_page
@@ -140,4 +178,5 @@ private
   end
 
   alias_method :then_clarity_is_not_loaded, :and_clarity_is_not_loaded
+  alias_method :and_i_accept_analytics_cookies, :when_i_accept_analytics_cookies
 end
