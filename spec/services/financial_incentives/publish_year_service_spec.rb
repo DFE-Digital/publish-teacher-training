@@ -35,16 +35,19 @@ RSpec.describe FinancialIncentives::PublishYearService, :without_subjects do
       end
     end
 
-    context "when the target year is missing an active subject" do
+    context "when the target year has no record for an active subject" do
       before do
+        given_the_previous_year_is_visible
         create(:financial_incentive, :hidden, subject: first_subject, year: target_year)
       end
 
-      it "raises an error with the missing subjects" do
-        expect { publish_year }
-          .to raise_error(described_class::IncompleteYearError) do |error|
-            expect(error.missing_subjects).to contain_exactly(second_subject)
-          end
+      it "publishes the subjects with a record and leaves the other subject without a visible incentive" do
+        publish_year
+
+        expect(first_target_incentive.reload).to be_displayed
+        expect(first_previous_incentive.reload).not_to be_displayed
+        expect(second_previous_incentive.reload).not_to be_displayed
+        expect(second_subject.reload.financial_incentive).to be_nil
       end
     end
   end

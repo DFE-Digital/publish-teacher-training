@@ -4,7 +4,6 @@ module Support
   module FinancialIncentivesHelper
     STATUS_COLOURS = {
       hidden: "grey",
-      missing: "red",
       visible: "green",
     }.freeze
 
@@ -18,15 +17,31 @@ module Support
       t(".values.#{key}")
     end
 
+    # Rows without funding keep their eligibility columns blank rather than
+    # showing "No" for every column. A "Yes" is always shown.
+    def financial_incentive_flag(financial_incentive, attribute)
+      return "" if financial_incentive.blank?
+
+      value = financial_incentive.public_send(:"#{attribute}?")
+      return "" if !value && !financial_incentive_funded?(financial_incentive)
+
+      financial_incentive_yes_no(value)
+    end
+
     def financial_incentive_status_tag(financial_incentive)
+      return "" if financial_incentive.blank?
+
       status = financial_incentive_status(financial_incentive)
 
       govuk_tag(text: t(".statuses.#{status}"), colour: STATUS_COLOURS.fetch(status))
     end
 
+    # Subjects without an incentive for the year have no status, so only rows
+    # that exist count towards deciding whether the Status column is needed.
     def financial_incentive_mixed_statuses?(financial_incentives_by_subject_id, subjects)
       subjects
-        .map { |subject| financial_incentive_status(financial_incentives_by_subject_id[subject.id]) }
+        .filter_map { |subject| financial_incentives_by_subject_id[subject.id] }
+        .map { |financial_incentive| financial_incentive_status(financial_incentive) }
         .uniq
         .size > 1
     end
@@ -55,9 +70,13 @@ module Support
   private
 
     def financial_incentive_status(financial_incentive)
-      return :missing if financial_incentive.blank?
-
       financial_incentive.displayed? ? :visible : :hidden
+    end
+
+    def financial_incentive_funded?(financial_incentive)
+      financial_incentive.bursary_amount.present? ||
+        financial_incentive.scholarship.present? ||
+        financial_incentive.early_career_payments.present?
     end
   end
 end

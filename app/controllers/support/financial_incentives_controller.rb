@@ -5,6 +5,7 @@ module Support
     before_action :set_year, except: :index
     before_action :redirect_unless_year_allowed, only: :show
     before_action :set_financial_incentive, only: %i[edit update]
+    before_action :redirect_to_existing_financial_incentive, only: %i[new create]
 
     def index
       @years = landing_years
@@ -14,7 +15,6 @@ module Support
     def show
       @subjects = subjects
       @financial_incentives_by_subject_id = financial_incentives_by_subject_id
-      @missing_subjects = missing_subjects
       @financial_incentives = financial_incentives
     end
 
@@ -31,28 +31,27 @@ module Support
       redirect_to_year(warning: t(".already_exists", year:))
     end
 
-    def create_missing
-      redirect_to_year(create_missing_flash)
-    end
-
-    def create_blank
-      redirect_to_year(create_blank_flash)
-    end
-
-    def confirm_publish
-      @missing_subjects = missing_subjects
-
-      return if @missing_subjects.none?
-
-      redirect_to_year(warning: t(".missing", year:))
-    end
+    def confirm_publish; end
 
     def publish
       ::FinancialIncentives::PublishYearService.call(year:)
 
       redirect_to_year(success: t(".success", year:))
-    rescue ::FinancialIncentives::PublishYearService::IncompleteYearError => e
-      redirect_to_year(warning: t(".missing", count: e.missing_subjects.size, year:))
+    end
+
+    def new
+      @financial_incentive = build_financial_incentive
+    end
+
+    def create
+      @financial_incentive = build_financial_incentive(financial_incentive_params)
+
+      if financial_incentive.invalid?
+        render :new, status: :unprocessable_entity
+      else
+        save_new_financial_incentive
+        redirect_to_year(success: t(".success", subject_name: financial_incentive.subject.subject_name))
+      end
     end
 
     def edit
@@ -93,10 +92,6 @@ module Support
       @financial_incentives ||= financial_incentives_by_subject_id.values
     end
 
-    def missing_subjects
-      @missing_subjects ||= subjects.reject { |subject| financial_incentives_by_subject_id.key?(subject.id) }
-    end
-
     def set_year
       @year = selected_year
     end
@@ -109,6 +104,38 @@ module Support
 
     def set_financial_incentive
       @financial_incentive = FinancialIncentive.includes(:subject).find(params[:id])
+    end
+
+    def redirect_to_existing_financial_incentive
+      existing = FinancialIncentive.find_by(subject: new_subject, year: @year)
+      return if existing.blank?
+
+      redirect_to edit_support_financial_incentive_path(existing, year: @year)
+    end
+
+    def new_subject
+      @new_subject ||= Subject.active.find(params[:subject_id])
+    end
+
+    def build_financial_incentive(attributes = {})
+      FinancialIncentive.new(
+        FinancialIncentive::DEFAULT_ATTRIBUTES.merge(attributes).merge(
+          subject: new_subject,
+          year: @year,
+          displayed: false,
+        ),
+      )
+    end
+
+    # A subject added to a year that is already published should show alongside
+    # the rest of that year, so it is displayed straight away.
+    def save_new_financial_incentive
+      year_published = FinancialIncentive.for_year(@year).displayed.exists?
+
+      FinancialIncentive.transaction do
+        financial_incentive.save!
+        financial_incentive.display! if year_published
+      end
     end
 
     def selected_year
@@ -143,40 +170,6 @@ module Support
     def create_target_year
       year = Find::CycleTimetable.next_year
       year unless FinancialIncentive.for_year(year).exists?
-    end
-
-    def created_missing_count
-      @created_missing_count ||= ::FinancialIncentives::CreateMissingService.call(year:)
-    end
-
-    def created_blank_count
-      @created_blank_count ||= ::FinancialIncentives::CreateMissingService.call(year:, subject: blank_subject)
-    end
-
-    def blank_subject
-      @blank_subject ||= Subject.active.find(params[:subject_id])
-    end
-
-    def create_missing_flash
-      if created_missing_count.positive?
-        return { success: t(".success", count: created_missing_count, year:) }
-      end
-
-      { warning: t(".none_missing", year:) }
-    end
-
-    def create_blank_flash
-      if created_blank_count.positive?
-        return { success: t(".success", subject_name: blank_subject.subject_name) }
-      end
-
-      {
-        warning: t(
-          ".already_exists",
-          subject_name: blank_subject.subject_name,
-          year:,
-        ),
-      }
     end
 
     def redirect_to_year(flash)

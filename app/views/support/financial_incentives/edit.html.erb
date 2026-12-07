@@ -6,41 +6,11 @@
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds-from-desktop">
-    <%= form_with model: @financial_incentive, url: support_financial_incentive_path(@financial_incentive, year: @year), scope: :financial_incentive, local: true do |f| %>
-      <%= f.govuk_error_summary %>
-
-      <span class="govuk-caption-l"><%= @financial_incentive.subject.subject_name %></span>
-      <h1 class="govuk-heading-l"><%= t(".heading", year_range: FinancialIncentive.year_range(@year)) %></h1>
-
-      <% if @financial_incentive.displayed? %>
-        <%= govuk_warning_text(text: t(".warning")) %>
-      <% end %>
-
-      <%= f.govuk_text_field :bursary_amount, label: { text: FinancialIncentive.human_attribute_name(:bursary_amount), size: "s" }, width: 10, prefix_text: "£" %>
-      <%= f.govuk_text_field :scholarship, label: { text: FinancialIncentive.human_attribute_name(:scholarship), size: "s" }, width: 10, prefix_text: "£" %>
-      <%= f.govuk_text_field :early_career_payments, label: { text: FinancialIncentive.human_attribute_name(:early_career_payments), size: "s" }, width: 10, prefix_text: "£" %>
-
-      <%= f.govuk_check_boxes_fieldset :non_uk_bursary_eligible, legend: { text: t(".fields.non_uk_bursary_eligible.legend"), size: "s" }, multiple: false do %>
-        <% f.govuk_check_box :non_uk_bursary_eligible, true, false, label: { text: t(".fields.non_uk_bursary_eligible.label") }, multiple: false %>
-      <% end %>
-
-      <%= f.govuk_check_boxes_fieldset :non_uk_scholarship_eligible, legend: { text: t(".fields.non_uk_scholarship_eligible.legend"), size: "s" }, multiple: false do %>
-        <% f.govuk_check_box :non_uk_scholarship_eligible, true, false, label: { text: t(".fields.non_uk_scholarship_eligible.label") }, multiple: false %>
-      <% end %>
-
-      <%= f.govuk_check_boxes_fieldset :subject_knowledge_enhancement_course_available, legend: { text: t(".fields.subject_knowledge_enhancement_course_available.legend"), size: "s" }, multiple: false do %>
-        <% f.govuk_check_box :subject_knowledge_enhancement_course_available, true, false, label: { text: t(".fields.subject_knowledge_enhancement_course_available.label") }, multiple: false %>
-      <% end %>
-
-      <%= f.govuk_check_boxes_fieldset :degree_dependent, legend: { text: t(".fields.degree_dependent.legend"), size: "s" }, multiple: false do %>
-        <% f.govuk_check_box :degree_dependent, "true", "false", label: { text: t(".fields.degree_dependent.label") }, multiple: false %>
-      <% end %>
-
-      <%= f.govuk_submit t("support.update_record") %>
-    <% end %>
-
-    <p class="govuk-body">
-      <%= govuk_link_to t("cancel"), year_support_financial_incentives_path(@year) %>
-    </p>
+    <%= render "form",
+               financial_incentive: @financial_incentive,
+               url: support_financial_incentive_path(@financial_incentive, year: @year),
+               heading: t(".heading", year_range: FinancialIncentive.year_range(@year)),
+               submit_text: t("support.update_record"),
+               warning: (t(".warning") if @financial_incentive.displayed?) %>
   </div>
 </div>
