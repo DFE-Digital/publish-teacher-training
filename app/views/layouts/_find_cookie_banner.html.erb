@@ -1,17 +1,20 @@
-<%= form_with scope: :find_cookie_preferences_form, url: find_cookies_path, method: :patch do |f| %>
+<% in_place = flash[:analytics_consent].nil? %>
+<% confirmations = in_place ? Find::CookiePreferencesForm::CONSENT_VALUES : [flash[:analytics_consent]] %>
+<%= form_with scope: :find_cookie_preferences_form, url: find_cookies_path, method: :patch, data: { controller: "cookie-banner", action: "submit->cookie-banner#submit", cookie_banner_clarity_src_value: (javascript_path("find/clarity") if clarity_enabled?) } do |f| %>
   <%= govuk_cookie_banner(aria_label: t(".heading", service_name: t("service_name.find"))) do |banner| %>
-    <% if flash[:analytics_consent] %>
-      <% banner.with_message do |message| %>
-        <p class="govuk-body"><%= t(".#{flash[:analytics_consent]}_html", link: govuk_link_to(t(".change_settings"), find_cookies_path)) %></p>
-        <% message.with_action { f.govuk_submit(t(".hide"), name: "hide", value: "true") } %>
-      <% end %>
-    <% else %>
-      <% banner.with_message(heading_text: t(".heading", service_name: t("service_name.find"))) do |message| %>
+    <% if in_place %>
+      <% banner.with_message(heading_text: t(".heading", service_name: t("service_name.find")), html_attributes: { data: { cookie_banner_target: "question" } }) do |message| %>
         <p class="govuk-body"><%= t(".essential") %></p>
         <p class="govuk-body"><%= t(".analytics") %></p>
         <% message.with_action { f.govuk_submit(t(".accept"), name: f.field_name(:analytics_consent), value: "granted") } %>
         <% message.with_action { f.govuk_submit(t(".reject"), name: f.field_name(:analytics_consent), value: "denied") } %>
         <% message.with_action { govuk_link_to(t(".view_cookies"), find_cookies_path) } %>
+      <% end %>
+    <% end %>
+    <% confirmations.each do |consent| %>
+      <% banner.with_message(hidden: in_place, role: ("alert" if in_place), html_attributes: (in_place ? { tabindex: -1, data: { cookie_banner_target: consent } } : {})) do |message| %>
+        <p class="govuk-body"><%= t(".#{consent}_html", link: govuk_link_to(t(".change_settings"), find_cookies_path)) %></p>
+        <% message.with_action { f.govuk_submit(t(".hide"), name: "hide", value: "true") } %>
       <% end %>
     <% end %>
   <% end %>

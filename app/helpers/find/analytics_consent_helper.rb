@@ -10,8 +10,12 @@ module Find
       request.cookie_jar[Settings.cookies.analytics.name]
     end
 
+    def clarity_enabled?
+      Rails.env.production?
+    end
+
     def load_clarity?
-      Rails.env.production? && (!analytics_consent_required? || analytics_consent == "granted")
+      clarity_enabled? && (!analytics_consent_required? || analytics_consent == "granted")
     end
 
     def show_cookie_banner?
