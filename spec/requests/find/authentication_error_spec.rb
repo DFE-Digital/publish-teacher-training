@@ -30,11 +30,11 @@ RSpec.describe "Authentication error", service: :find, type: :request do
     it "always reports known gem error types without checking the threshold" do
       expect(ErrorReporting::RateLimiter).not_to receive(:report?)
 
-      get "/auth/failure", params: { message: "callback_state_mismatch" }
+      get "/auth/failure", params: { message: "callback_access_denied" }
 
       expect(Sentry).to have_received(:capture_message).with(
         "One Login failure",
-        hash_including(tags: hash_including(error_type: "callback_state_mismatch", threshold: 1)),
+        hash_including(tags: hash_including(error_type: "callback_access_denied", threshold: 1)),
       )
     end
 
@@ -49,23 +49,23 @@ RSpec.describe "Authentication error", service: :find, type: :request do
       )
     end
 
-    it "reports session_expired once the threshold is reached" do
+    it "reports callback_state_mismatch once the threshold is reached" do
       allow(ErrorReporting::RateLimiter).to receive(:report?)
-        .with(key: "one_login:session_expired", threshold: 10)
+        .with(key: "one_login:callback_state_mismatch", threshold: 10)
         .and_return(true)
 
-      get "/auth/failure", params: { message: "session_expired" }
+      get "/auth/failure", params: { message: "callback_state_mismatch" }
 
       expect(Sentry).to have_received(:capture_message).with(
         "One Login failure",
-        hash_including(tags: hash_including(error_type: "session_expired", threshold: 10)),
+        hash_including(tags: hash_including(error_type: "callback_state_mismatch", threshold: 10)),
       )
     end
 
-    it "stays silent for session_expired below the threshold" do
+    it "stays silent for callback_state_mismatch below the threshold" do
       allow(ErrorReporting::RateLimiter).to receive(:report?).and_return(false)
 
-      get "/auth/failure", params: { message: "session_expired" }
+      get "/auth/failure", params: { message: "callback_state_mismatch" }
 
       expect(Sentry).not_to have_received(:capture_message)
     end

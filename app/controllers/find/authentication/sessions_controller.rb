@@ -32,10 +32,9 @@ module Find
         connection_failed
         invalid_authenticity_token
         invalid_host
-        session_expired
       ].freeze
 
-      THRESHOLDED_ONE_LOGIN_ERROR_TYPES = %w[invalid_authenticity_token session_expired].freeze
+      THRESHOLDED_ONE_LOGIN_ERROR_TYPES = %w[invalid_authenticity_token callback_state_mismatch].freeze
 
       def callback
         candidate = Find::CandidateAuthenticator.new(oauth: omniauth).call
