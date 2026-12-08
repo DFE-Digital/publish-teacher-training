@@ -636,7 +636,7 @@ GEM
       activesupport (>= 7.0)
       concurrent-ruby (~> 1.0)
     retriable (4.2.0)
-    rexml (3.4.4)
+    rexml (3.4.5)
     rgeo (3.1.0)
     rgeo-activerecord (8.1.0)
       activerecord (>= 8.1, < 8.2)
