@@ -17,13 +17,13 @@ module Support
       t(".values.#{key}")
     end
 
-    # Rows without funding keep their eligibility columns blank rather than
-    # showing "No" for every column. A "Yes" is always shown.
+    # The year table only shows "Yes" for eligibility flags. False or missing
+    # values stay blank so the table matches the designs.
     def financial_incentive_flag(financial_incentive, attribute)
       return "" if financial_incentive.blank?
 
       value = financial_incentive.public_send(:"#{attribute}?")
-      return "" if !value && !financial_incentive_funded?(financial_incentive)
+      return "" unless value
 
       financial_incentive_yes_no(value)
     end
@@ -71,12 +71,6 @@ module Support
 
     def financial_incentive_status(financial_incentive)
       financial_incentive.displayed? ? :visible : :hidden
-    end
-
-    def financial_incentive_funded?(financial_incentive)
-      financial_incentive.bursary_amount.present? ||
-        financial_incentive.scholarship.present? ||
-        financial_incentive.early_career_payments.present?
     end
   end
 end
