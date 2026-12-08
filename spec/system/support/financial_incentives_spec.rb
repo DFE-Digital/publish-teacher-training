@@ -86,7 +86,7 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     then_i_see_degree_dependent_on_the_confirmation_page("No")
 
     when_i_confirm_the_financial_incentive_changes
-    then_physics_shows_degree_dependent_on_the_financial_incentives_page("No")
+    then_physics_shows_degree_dependent_on_the_financial_incentives_page("")
   end
 
   scenario "showing the published tag for years with displayed incentives" do
@@ -109,8 +109,8 @@ RSpec.describe "Financial incentives support", travel: mid_cycle(2027) do
     then_i_do_not_see_the_status_column
     and_i_see_the_action_column
     and_physics_amount_and_eligibility_cells_are_blank
-    and_mathematics_shows_no_for_eligibility
-    and_i_do_not_see_none_in_the_incentives_table
+    and_mathematics_eligibility_cells_are_blank
+    and_i_do_not_see_none_or_no_in_the_incentives_table
   end
 
   scenario "showing the status column when incentives have different statuses" do
@@ -374,12 +374,12 @@ private
     end
   end
 
-  def and_mathematics_shows_no_for_eligibility
+  def and_mathematics_eligibility_cells_are_blank
     row = table_row_for(mathematics)
 
     expect(row.fetch("Bursary")).to eq("£1,000")
     ["Non-UK bursary", "Non-UK scholarship", "SKE", "Degree dependent"].each do |heading|
-      expect(row.fetch(heading)).to eq("No")
+      expect(row.fetch(heading)).to eq("")
     end
   end
 
@@ -389,9 +389,10 @@ private
     headings.zip(cells).to_h
   end
 
-  def and_i_do_not_see_none_in_the_incentives_table
-    within("table") do
-      expect(page).to have_no_content("None")
+  def and_i_do_not_see_none_or_no_in_the_incentives_table
+    page.all("tbody td").map(&:text).each do |cell|
+      expect(cell).not_to eq("None")
+      expect(cell).not_to eq("No")
     end
   end
 
