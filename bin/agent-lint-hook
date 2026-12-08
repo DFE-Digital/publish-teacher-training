@@ -1,0 +1,115 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs RuboCop on a Ruby file an AI coding agent has just edited and reports any
+# offences back to the agent, so it fixes them before a person or CI sees them.
+#
+# Registered as a PostToolUse hook in .claude/settings.json. Claude Code runs it
+# after each file edit, and Cursor loads the same hook through its Claude Code
+# import. Both pass details of the edit as JSON on stdin. See guides/ai/README.md.
+#
+# This script runs on any Ruby, including an old system one, because agent
+# shells often start without a version manager. RuboCop runs on the project Ruby.
+
+require "json"
+require "open3"
+require "rbconfig"
+
+RUBY_FILE = /(\.(rb|rake|ru|jbuilder)|\/(Gemfile|Rakefile))\z/
+MAX_OFFENCES = 20
+RUBY_INSTALL_DIRS = %w[
+  ~/.rubies/ruby-%s
+  ~/.rbenv/versions/%s
+  ~/.asdf/installs/ruby/%s
+  ~/.local/share/mise/installs/ruby/%s
+].freeze
+
+PATH_KEYS = %w[file_path path target_file].freeze
+
+def edited_file(payload)
+  input = payload["tool_input"].is_a?(Hash) ? payload["tool_input"] : payload
+  path = input.values_at(*PATH_KEYS).compact.first
+  return unless path.is_a?(String) && path.match?(RUBY_FILE)
+
+  path = File.expand_path(path, payload["cwd"] || Dir.pwd)
+  path if File.file?(path)
+end
+
+# The nearest directory above the file that has this project's RuboCop binstub.
+# Looking it up from the file keeps this working inside a git worktree.
+def project_root(file)
+  dir = File.dirname(file)
+  dir = File.dirname(dir) until File.exist?(File.join(dir, "bin/rubocop")) || File.dirname(dir) == dir
+  dir if File.exist?(File.join(dir, "bin/rubocop"))
+end
+
+# The Ruby named in .ruby-version, looked up where the common version managers
+# install it. chruby keeps gems outside the install, so point GEM_HOME at them.
+def project_ruby(root)
+  version = File.read(File.join(root, ".ruby-version")).strip
+  return [{}, RbConfig.ruby] if version == RUBY_VERSION
+
+  ruby = RUBY_INSTALL_DIRS
+    .map { |dir| File.expand_path("bin/ruby", sprintf(dir, version)) }
+    .find { |path| File.executable?(path) }
+  return [{}, "ruby"] unless ruby
+
+  gem_home = File.expand_path("~/.gem/ruby/#{version}")
+  [{ "GEM_HOME" => (gem_home if Dir.exist?(gem_home)), "GEM_PATH" => nil }, ruby]
+end
+
+def offences_in(root, file)
+  env, ruby = project_ruby(root)
+  output, error, = Open3.capture3(env, ruby, "bin/rubocop", "--force-exclusion", "--format", "json", file, chdir: root)
+
+  JSON.parse(output).fetch("files").flat_map { |inspected| inspected.fetch("offenses") }
+rescue JSON::ParserError, KeyError, SystemCallError
+  reason = error.to_s.lines.map(&:strip).reject(&:empty?).first
+  warn "agent-lint-hook: RuboCop did not run on #{file}. #{reason}"
+  warn "Check that the Ruby in .ruby-version is installed and `bundle install` has been run."
+  exit 1
+end
+
+def report(offences, path)
+  lines = offences.first(MAX_OFFENCES).map do |offence|
+    location = offence.fetch("location")
+    "  #{path}:#{location.fetch('start_line')}:#{location.fetch('start_column')}: #{offence.fetch('cop_name')}: #{offence.fetch('message')}"
+  end
+  lines << "  and #{offences.size - MAX_OFFENCES} more" if offences.size > MAX_OFFENCES
+
+  <<~MESSAGE
+    RuboCop found #{offences.size} #{offences.size == 1 ? 'offence' : 'offences'} in #{path}. CI fails on these.
+    #{lines.join("\n")}
+    Fix them in the file before moving on. `bundle exec rubocop -a #{path}` corrects the safe ones.
+  MESSAGE
+end
+
+# Cursor reads the message from JSON on stdout. Claude Code reads it from stderr
+# when the hook exits with 2.
+def tell_agent(message)
+  if ENV.key?("CURSOR_VERSION")
+    puts JSON.generate(
+      "additional_context" => message,
+      "hookSpecificOutput" => { "hookEventName" => "PostToolUse", "additionalContext" => message },
+    )
+    exit 0
+  end
+
+  warn message
+  exit 2
+end
+
+payload = begin
+  JSON.parse($stdin.read)
+rescue JSON::ParserError
+  {}
+end
+
+file = edited_file(payload)
+root = file && project_root(file)
+exit 0 unless root
+
+offences = offences_in(root, file)
+exit 0 if offences.empty?
+
+tell_agent(report(offences, file.delete_prefix("#{root}/")))

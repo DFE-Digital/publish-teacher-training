@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.*.local)",
+      "Read(./config/master.key)",
+      "Read(./config/settings.local.yml)",
+      "Read(./config/settings/*.local.yml)",
+      "Read(./config/environments/*.local.yml)",
+      "Read(*.pem)",
+      "Read(*secret*.tfvars)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/agent-shell-guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/agent-lint-hook",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

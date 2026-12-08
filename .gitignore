@@ -63,6 +63,14 @@ terraform/custom_domains/environment_domains/vendor/
 *.sql
 !db/scripts/*.sql
 
+# Ignore data exports and database dumps, which can hold personal data.
+# Data files the app or its tests need live in /csv and /spec/fixtures.
+*.csv
+*.xlsx
+*.dump
+!/csv/*.csv
+!/spec/fixtures/**/*.csv
+
 # Exclude api doc application node modules
 docs/node_modules
 docs/package-lock.json

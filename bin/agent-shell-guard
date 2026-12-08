@@ -1,0 +1,49 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Stops an AI coding agent running commands against shared environments or
+# printing secrets, which AGENTS.md lists under "Never".
+#
+# Registered as a PreToolUse hook in .claude/settings.json. Claude Code runs it
+# before each shell command, and Cursor loads the same hook through its Claude
+# Code import. Both pass the command as JSON on stdin, and exit code 2 blocks it.
+# See guides/ai/README.md.
+#
+# This catches accidents. The security boundary is still the access and
+# credentials each person holds.
+
+require "json"
+
+BLOCKED = [
+  /\Amake\b.*\b(qa|staging|sandbox|production)\b/,
+  /\Amake\b.*secrets/,
+  /\A(terraform|az|kubectl)\b/,
+  /\A(\.\/)?bin\/konduit\.sh\b/,
+].freeze
+
+QUOTED = /'[^']*'|"(?:\\.|[^"\\])*"/
+SEPARATORS = /&&|\|\||[;|&\n()`]/
+PREFIXES = /\A(?:(?:sudo|time|nohup|command|env|\w+=\S*)\s+)*/
+
+# Each command in a line such as `cd terraform && FOO=1 make production deploy`,
+# without quoted text, leading variable assignments or wrappers such as `time`.
+def simple_commands(line)
+  line.gsub(QUOTED, '""').split(SEPARATORS).map { |command| command.strip.sub(PREFIXES, "") }
+end
+
+payload = begin
+  JSON.parse($stdin.read)
+rescue JSON::ParserError
+  {}
+end
+
+input = payload["tool_input"].is_a?(Hash) ? payload["tool_input"] : payload
+blocked = simple_commands(input["command"].to_s).find { |command| BLOCKED.any? { |pattern| command.match?(pattern) } }
+exit 0 unless blocked
+
+warn <<~MESSAGE
+  Blocked: `#{blocked}` runs against a shared environment or handles its secrets.
+  AGENTS.md lists this under "Never". Do not look for another way to run it.
+  Stop and ask the person you are working with to run it themselves.
+MESSAGE
+exit 2

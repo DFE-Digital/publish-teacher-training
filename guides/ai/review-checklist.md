@@ -11,9 +11,11 @@ What to check when reviewing a change to this repository, whether a person or an
 
 ## What to check
 
+Tools already cover code style (RuboCop, erb_lint, Standard, Stylelint), Brakeman's security scan, tables and columns missing from the analytics config (`rails dfe:analytics:check`), unsafe index and column migrations (`strong_migrations`) and Publish actions that never call `authorize` (`verify_authorized`). Leave those to the build. The checks below need a reviewer.
+
 ### Authorisation and security
 
-- New Publish actions are authorised with Pundit, and records are looked up through the signed-in user or provider rather than raw ids from params. The public API allows anonymous reads on purpose, so don't ask for sign-in or ownership checks there.
+- Publish records are looked up through the signed-in user or provider rather than raw ids from params. The public API allows anonymous reads on purpose, so don't ask for sign-in or ownership checks there.
 - Controllers that skip authentication or authorisation name the actions in `only:`.
 - Redirects to a URL from params or the session use an allow-list and reject protocol-relative URLs (`//example.com`).
 - GET requests don't change business data. Deliberate usage and history writes are fine, such as recording API key use or a candidate's recent searches.
@@ -23,9 +25,9 @@ What to check when reviewing a change to this repository, whether a person or an
 ### Data, migrations and analytics
 
 - Schema changes in `db/migrate` and data changes in `db/data`, never both in one migration.
-- Indexes on existing tables are added concurrently. Before a new unique index, the existing data has been checked for duplicates.
-- Columns are removed in two steps: ignore the column first, then drop it in a later release. Saved Blazer queries that use the column are updated.
-- New tables and columns are listed in `config/analytics.yml` or `config/analytics_blocklist.yml`. Personal data is in `config/analytics_hidden_pii.yml`, emptied in `db/scripts/sanitise.sql`, and considered for the Airbyte stream config. `docs/database-diagram.mmd` is updated.
+- Before a new unique index, the existing data has been checked for duplicates.
+- A column being dropped was ignored in an earlier release, and saved Blazer queries that use it are updated.
+- New personal data is listed in `config/analytics_hidden_pii.yml`, emptied in `db/scripts/sanitise.sql`, and considered for the Airbyte stream config (`terraform/aks/workspace_variables/airbyte_stream_config.json`). `docs/database-diagram.mmd` is updated.
 - Free text, emails, names or precise locations aren't sent to analytics, logs or job arguments without a reason.
 - Bulk `update_all` or `delete_all` calls account for the callbacks and validations they skip.
 

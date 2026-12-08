@@ -1,0 +1,11 @@
+# Secrets and local credentials. AGENTS.md lists reading these under "Never".
+# Keep this list in step with the Read rules in .claude/settings.json.
+.env
+.env.local
+.env.*.local
+config/master.key
+config/settings.local.yml
+config/settings/*.local.yml
+config/environments/*.local.yml
+*.pem
+*secret*.tfvars
