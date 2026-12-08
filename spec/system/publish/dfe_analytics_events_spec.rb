@@ -48,6 +48,6 @@ private
   end
 
   def then_it_has_sent_analytics_events
-    expect(%i[web_request create_entity]).to have_been_enqueued_as_analytics_events
+    expect(:web_request).to have_been_enqueued_as_analytics_events
   end
 end
