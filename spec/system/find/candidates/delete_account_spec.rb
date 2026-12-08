@@ -57,6 +57,7 @@ RSpec.describe "Deleting a candidate account", service: :find do
   def when_i_follow_the_delete_link
     click_link "Delete your Find teacher training courses account"
     expect(page).to have_css("h1", text: "Delete your account")
+    expect(page).to have_link("Cancel", href: find_candidate_account_path)
   end
 
   def and_i_confirm_the_deletion_and_am_emailed_a_confirmation

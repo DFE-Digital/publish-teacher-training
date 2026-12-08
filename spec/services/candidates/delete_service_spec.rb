@@ -96,6 +96,13 @@ RSpec.describe Candidates::DeleteService do
     expect { described_class.call(candidate: stale_candidate, retention: true) }.not_to change(DeletedEntity, :count)
   end
 
+  it "reports whether this call deleted the candidate" do
+    stale_candidate = Candidate.find(candidate.id)
+
+    expect(described_class.call(candidate:)).to be(true)
+    expect(described_class.call(candidate: stale_candidate)).to be(false)
+  end
+
   it "removes and records sessions written after the caller loaded the candidate's sessions" do
     loaded_session = create(:session, sessionable: candidate)
     preloaded_candidate = Candidate.includes(:sessions).find(candidate.id)

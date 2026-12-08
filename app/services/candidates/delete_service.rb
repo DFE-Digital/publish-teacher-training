@@ -12,7 +12,7 @@ module Candidates
     def call
       Candidate.transaction do
         @candidate = Candidate.lock.find_by(id: candidate.id)
-        next unless candidate
+        next false unless candidate
 
         deleted_records = removed_rows.transform_values(&:ids).compact_blank if retention
 
@@ -20,6 +20,7 @@ module Candidates
         Session.without_auditing { candidate.without_auditing { candidate.destroy! } }
 
         DeletedEntity.create!(entity_name: Candidate.table_name, entity_id: candidate.id, deleted_records:) if retention
+        true
       end
     end
 
