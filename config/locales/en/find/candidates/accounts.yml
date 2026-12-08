@@ -24,6 +24,7 @@ en:
           one_login_html: This will not delete your %{one_login_link}, as you need this to access other government services.
           one_login_link: GOV.UK One Login account
           submit: Delete your account
+          cancel: Cancel
         destroy:
           success_title: Account deleted
           success_body: Your Find teacher training courses account has been deleted.

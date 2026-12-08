@@ -13,8 +13,8 @@ module Find
         email_address = @candidate.email_address
         id_token = Current.session.id_token
 
-        ::Candidates::DeleteService.call(candidate: @candidate, retention: true)
-        CandidateMailer.account_deleted(email_address).deliver_later
+        deleted = ::Candidates::DeleteService.call(candidate: @candidate, retention: true)
+        CandidateMailer.account_deleted(email_address).deliver_later if deleted
 
         reset_candidate_session
 
