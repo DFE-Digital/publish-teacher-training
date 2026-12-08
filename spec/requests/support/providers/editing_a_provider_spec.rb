@@ -75,6 +75,29 @@ RSpec.describe "Support editing a provider code" do
   end
 
   describe "PATCH update" do
+    it "shows the saved provider code in the heading when the new code is already taken" do
+      create(:provider, recruitment_cycle: provider.recruitment_cycle, provider_code: "Z99")
+
+      patch support_recruitment_cycle_provider_path(provider.recruitment_cycle_year, provider), params: {
+        provider: { provider_code: "Z99", provider_name: provider.provider_name },
+      }
+
+      expect(response.body).to include("#{provider.provider_name} (Q10)")
+      expect(response.body).not_to include("#{provider.provider_name} (Z99)")
+      expect(response.body).to include('value="Z99"')
+    end
+
+    it "shows the saved provider code when a locked provider is sent a new code" do
+      create(:course, :published, provider:)
+
+      patch support_recruitment_cycle_provider_path(provider.recruitment_cycle_year, provider), params: {
+        provider: { provider_code: "Z99", provider_name: provider.provider_name },
+      }
+
+      expect(response.body).to include("#{provider.provider_name} (Q10)")
+      expect(response.body).not_to include("Z99")
+    end
+
     it "does not change the provider code when a course has been withdrawn" do
       create(:course, :withdrawn, provider:)
 
