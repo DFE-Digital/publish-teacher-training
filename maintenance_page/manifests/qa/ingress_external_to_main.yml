@@ -11,6 +11,6 @@ spec:
       - pathType: ImplementationSpecific
         backend:
           service:
-            name: publish-qa
+            name: publish-qa-find
             port:
               number: 80
