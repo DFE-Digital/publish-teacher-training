@@ -51,7 +51,7 @@ To change what is blocked, edit the list in `bin/agent-shell-guard`. For secret 
 Not started yet. Each will be added once the team has agreed it.
 
 - [ ] Working agreement: how the team uses AI tools and who is responsible for what
-- [ ] Security boundaries: what AI tools may and may not access
+- [ ] More security boundaries once agreed, such as which tools are approved and what else AI tools may not access
 - [ ] Maintenance workflow and definition of done for agent-assisted changes
 - [ ] Checklists for changes that often go wrong: adding a table or column, changing the public API, cycle-dependent changes, data scripts
 - [ ] A debugging guide pointing to the right logs, dashboards and tools, written alongside the runbooks

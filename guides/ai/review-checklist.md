@@ -20,13 +20,13 @@ Tools already cover code style (RuboCop, erb_lint, Standard, Stylelint), Brakema
 - Redirects to a URL from params or the session use an allow-list and reject protocol-relative URLs (`//example.com`).
 - GET requests don't change business data. Deliberate usage and history writes are fine, such as recording API key use or a candidate's recent searches.
 - No `html_safe` or `raw` on text that could contain user input. User text placed in GOV.UK Notify emails is sanitised.
-- If the code rescues an exception, it still reports it to Sentry. Prefer services that return a result over exceptions for normal outcomes.
+- If the code rescues an exception, it still reports it to Sentry.
 
 ### Data, migrations and analytics
 
 - Schema changes in `db/migrate` and data changes in `db/data`, never both in one migration.
 - Before a new unique index, the existing data has been checked for duplicates.
-- A column being dropped was ignored in an earlier release, and saved Blazer queries that use it are updated.
+- A column being dropped was ignored in an earlier release. Saved Blazer queries live in the database, so ask whether any use the column.
 - New personal data is listed in `config/analytics_hidden_pii.yml`, emptied in `db/scripts/sanitise.sql`, and considered for the Airbyte stream config (`terraform/aks/workspace_variables/airbyte_stream_config.json`). `docs/database-diagram.mmd` is updated.
 - Free text, emails, names or precise locations aren't sent to analytics, logs or job arguments without a reason.
 - Bulk `update_all` or `delete_all` calls account for the callbacks and validations they skip.
@@ -40,7 +40,7 @@ Tools already cover code style (RuboCop, erb_lint, Standard, Stylelint), Brakema
 ### Recruitment cycle
 
 - No hard-coded cycle years or dates. Use `Find::CycleTimetable` and the `RecruitmentCycle` records.
-- Changes to what providers enter or candidates see are gated on the cycle year rather than a new feature flag, where that fits.
+- Team preference: changes to what providers enter or candidates see are gated on the cycle year rather than a new feature flag, where that fits.
 - Code that copies records, such as rollover or course copying, is safe to run more than once.
 
 ### Queries and performance
