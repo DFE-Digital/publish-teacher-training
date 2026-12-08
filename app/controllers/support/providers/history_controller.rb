@@ -3,7 +3,7 @@
 module Support
   module Providers
     class HistoryController < ApplicationController
-      PER_PAGE = 50
+      PER_PAGE = 20
 
       def index
         query = HistoryQuery.for(provider, search: params.permit(:text_search, :page)[:text_search])
