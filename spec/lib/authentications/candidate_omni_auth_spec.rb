@@ -54,7 +54,7 @@ module Authentications
         end
 
         it "sets provider to :govuk_one_login" do
-          expect(subject.provider).to eq(:govuk_one_login_guarded)
+          expect(subject.provider).to eq(:govuk_one_login)
         end
       end
     end
@@ -126,7 +126,7 @@ module Authentications
         end
 
         it "sets provider to :govuk_one_login" do
-          expect(subject.provider).to eq(:govuk_one_login_guarded)
+          expect(subject.provider).to eq(:govuk_one_login)
         end
       end
     end

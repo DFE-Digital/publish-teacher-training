@@ -52,7 +52,7 @@ module Authentications
 
     def set_provider
       if Settings.one_login.enabled
-        :govuk_one_login_guarded
+        :govuk_one_login
       elsif !Rails.env.production?
         :find_developer
       end
