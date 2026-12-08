@@ -111,6 +111,18 @@ module Support
           expect(provider.errors[:provider_code]).to eq(["Provider code cannot be changed because this provider is ratifying a course run by a training partner"])
         end
 
+        it "does not save a new provider code when accredited is cleared in the same change" do
+          training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
+          create(:provider_partnership, accredited_provider: provider, training_provider:)
+          course = create(:course, provider: training_provider, accredited_provider_code: provider.provider_code)
+          form = described_class.new(provider, attributes: { accredited: false, provider_code: "Z99" })
+
+          expect(form.save).to be_falsey
+          expect(provider.reload.provider_code).to eq("Q10")
+          expect(provider.accredited).to be true
+          expect(course.reload.accredited_provider_code).to eq("Q10")
+        end
+
         it "does not save a new provider code when a course they ratify for a training partner has been withdrawn" do
           training_provider = create(:provider, recruitment_cycle: provider.recruitment_cycle)
           create(:provider_partnership, accredited_provider: provider, training_provider:)

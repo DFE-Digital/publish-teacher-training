@@ -22,7 +22,7 @@ class ProviderDecorator < ApplicationDecorator
   end
 
   def name_was_and_code
-    "#{object.provider_name_was} (#{object.provider_code})"
+    "#{object.provider_name_was} (#{object.provider_code_in_database})"
   end
 
 private

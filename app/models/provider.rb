@@ -429,7 +429,7 @@ class Provider < ApplicationRecord
   end
 
   def ratifying_training_partner_course?
-    return false unless accredited?
+    return false unless accredited_in_database
 
     Course.where(
       provider_id: training_partners.select(:id),
