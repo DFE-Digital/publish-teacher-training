@@ -31,7 +31,9 @@ module Support
       redirect_to_year(warning: t(".already_exists", year:))
     end
 
-    def confirm_publish; end
+    def confirm_publish
+      @year_range = FinancialIncentive.year_range(year)
+    end
 
     def publish
       ::FinancialIncentives::PublishYearService.call(year:)
