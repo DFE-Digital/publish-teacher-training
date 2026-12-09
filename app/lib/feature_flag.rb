@@ -34,7 +34,17 @@ class FeatureFlag
       feature_state(feature_name)&.updated_at
     end
 
+    def preload_or_treat_all_as_off
+      preload
+    rescue ActiveRecord::ConnectionNotEstablished, ActiveRecord::ConnectionFailed
+      Current.feature_flags = {}
+    end
+
   private
+
+    def preload
+      Current.feature_flags ||= FeatureFlagState.all.index_by(&:name)
+    end
 
     def update_state(feature_name, active)
       # updated_at is set explicitly so it changes even when the state does not.
@@ -45,8 +55,7 @@ class FeatureFlag
 
     # Pages check many flags, so load them all in one query per request.
     def feature_state(feature_name)
-      Current.feature_flags ||= FeatureFlagState.all.index_by(&:name)
-      Current.feature_flags[feature_name.to_s]
+      preload[feature_name.to_s]
     end
   end
 

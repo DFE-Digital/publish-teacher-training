@@ -35,7 +35,7 @@ module Errorable
   def internal_server_error(error = nil)
     if error
       Sentry.capture_exception(error)
-      raise error if Rails.env.development? || Rails.env.test?
+      raise error if Rails.env.development? || Rails.env.test? || performed?
     end
 
     respond_to do |format|

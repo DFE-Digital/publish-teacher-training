@@ -46,6 +46,31 @@ RSpec.describe "Testing Errors render", service: :publish, type: :request do
         expect(response).to have_http_status(:internal_server_error)
         expect(response.parsed_body.text.squish).to include("Sorry, there’s a problem with the service Try again later.")
       end
+
+      it "renders the error page signed out when the database drops after the session loaded" do
+        allow(Sentry).to receive(:capture_exception)
+
+        with_database_unreachable(dropping_on: [RecruitmentCycle, :find_by!]) do
+          get "/publish/organisations/#{provider.provider_code}/#{recruitment_cycle_year}/courses/#{course.course_code}"
+        end
+
+        expect(response).to have_http_status(:internal_server_error)
+        expect(response.media_type).to eq("text/html")
+        expect(response.parsed_body.text.squish).to include("Sorry, there’s a problem with the service Try again later.")
+        expect(response.parsed_body.text).not_to include("Sign out")
+      end
     end
+  end
+
+  it "renders the Publish error page when the database is unreachable" do
+    enable_features(:send_request_data_to_bigquery)
+    allow(DfE::Analytics::SendEvents).to receive(:do).and_raise(ActiveRecord::ConnectionNotEstablished)
+    allow(Sentry).to receive(:capture_exception)
+
+    with_database_unreachable { get "/" }
+
+    expect(response).to have_http_status(:internal_server_error)
+    expect(response.media_type).to eq("text/html")
+    expect(response.parsed_body.text.squish).to include("Publish teacher training courses", "Sorry, there’s a problem with the service Try again later.")
   end
 end

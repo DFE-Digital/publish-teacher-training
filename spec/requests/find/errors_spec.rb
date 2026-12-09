@@ -25,6 +25,26 @@ RSpec.describe "Testing Errors render", service: :find, type: :request do
     end
   end
 
+  describe "analytics on error pages" do
+    it "loads no Clarity" do
+      allow(Rails.env).to receive(:production?).and_return(true)
+
+      with_production_error_pages { get "/no-such-page" }
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body.css("script[src*='clarity']")).to be_empty
+    end
+
+    it "shows no cookie banner" do
+      FeatureFlag.activate(:find_analytics_consent)
+
+      with_production_error_pages { get "/no-such-page" }
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body.css(".govuk-cookie-banner")).to be_empty
+    end
+  end
+
   describe "not_found - GET /course/:provider_code/:missing_course_code" do
     it "logs the rescued exception with its first backtrace line" do
       provider = create(:provider)
@@ -66,6 +86,31 @@ RSpec.describe "Testing Errors render", service: :find, type: :request do
       expect(Sentry).to have_received(:capture_exception).with(StandardError)
       expect(response).to have_http_status(:internal_server_error)
       expect(response.parsed_body.text.squish).to include("Sorry, there’s a problem with the service Try again later.")
+    end
+
+    it "renders the Find error page when the database is unreachable" do
+      enable_features(:send_request_data_to_bigquery)
+      allow(DfE::Analytics::SendEvents).to receive(:do).and_raise(ActiveRecord::ConnectionNotEstablished)
+      allow(Sentry).to receive(:capture_exception)
+
+      with_database_unreachable { get "/" }
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(response.media_type).to eq("text/html")
+      expect(response.parsed_body.text.squish).to include("Find teacher training courses", "Sorry, there’s a problem with the service Try again later.")
+    end
+
+    it "renders the error page when an after action fails after rendering" do
+      enable_features(:send_request_data_to_bigquery)
+      allow(DfE::Analytics::SendEvents).to receive(:do).and_raise(ActiveRecord::ConnectionNotEstablished)
+      allow(Sentry).to receive(:capture_exception)
+
+      with_production_error_pages { get "/accessibility" }
+
+      expect(response).to have_http_status(:internal_server_error)
+      expect(response.media_type).to eq("text/html")
+      expect(response.parsed_body.text.squish).to include("Find teacher training courses", "Sorry, there’s a problem with the service Try again later.")
+      expect(Sentry).to have_received(:capture_exception).with(ActiveRecord::ConnectionNotEstablished).at_least(:once)
     end
   end
 end

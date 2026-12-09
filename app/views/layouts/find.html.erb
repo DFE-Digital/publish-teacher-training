@@ -76,7 +76,7 @@
       <% end %>
       <%= yield :before_content %>
       <main class="govuk-main-wrapper" id="main-content" role="main">
-        <%= render ActiveBannersComponent.new(interface: :find) %>
+        <%= render ActiveBannersComponent.new(interface: :find) unless @hide_banners %>
 
         <%= render(FlashBanner.new(flash:)) %>
 

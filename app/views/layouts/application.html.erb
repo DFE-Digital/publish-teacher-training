@@ -81,7 +81,7 @@
     <div class="govuk-width-container">
       <%= yield :before_content %>
       <main class="govuk-main-wrapper " id="main-content" role="main">
-        <%= render ActiveBannersComponent.new(interface: :publish) %>
+        <%= render ActiveBannersComponent.new(interface: :publish) unless @hide_banners %>
         <%= render(FlashBanner.new(flash:)) %>
 
         <%= yield %>

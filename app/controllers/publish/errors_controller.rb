@@ -2,9 +2,9 @@
 
 module Publish
   class ErrorsController < ApplicationController
-    skip_before_action :authenticate
-    skip_after_action :verify_authorized
+    include Unauthenticated
+    include ErrorPage
 
-    include Errorable
+    skip_before_action :load_user_session, :clear_previous_cycle_year_in_session
   end
 end
