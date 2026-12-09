@@ -77,6 +77,9 @@ govuk_notify:
   user_added_as_organisation_to_training_partner_id: 47d3509f-eeac-49a5-a455-e4a911c93496
   email_alert_weekly_digest_template_id: cbd7302c-5a51-435b-a093-2ca684290077
   candidate_account_deleted_template_id: fb93cd93-b7d3-44cf-a612-ce26813b0714
+  # One template for the rollover, publish reminder and cycle open emails.
+  # Placeholder until the team adds the template to Notify.
+  recruitment_cycle_email_template_id: please_change_me
 
 log_level: info
 magic_link:
