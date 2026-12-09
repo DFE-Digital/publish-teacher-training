@@ -16,9 +16,6 @@ class Provider < ApplicationRecord
   after_save :update_courses_program_type, if: :provider_type_previously_changed?
   after_update :retarget_user_notifications, if: :saved_change_to_provider_code?
 
-  # Stored uppercase. Letters may be entered in either case; normalizes upcases them before validation.
-  PROVIDER_CODE_FORMAT = /\A(?=[A-Z0-9]{3}\z)(?=.*\d)[A-Z0-9]{3}\z/
-
   has_associated_audits
   audited except: :changed_at
 
@@ -68,6 +65,7 @@ class Provider < ApplicationRecord
   has_many :accredited_partnerships, foreign_key: :training_provider_id, class_name: "ProviderPartnership", inverse_of: :training_provider
   has_many :accredited_partners, through: :accredited_partnerships, class_name: "Provider", source: :accredited_provider
 
+  # Stored uppercase. Letters may be entered in either case; normalizes strips and upcases them before validation.
   normalizes :provider_code, with: ->(value) { value.strip.upcase }
   normalizes :provider_name, with: lambda { |value|
     value
@@ -183,10 +181,7 @@ class Provider < ApplicationRecord
   validates :provider_name, presence: true, length: { maximum: 100 }
 
   validates :provider_code, presence: true, uniqueness: { scope: :recruitment_cycle }
-  validates :provider_code, length: { is: 3 }, if: -> { persisted? && will_save_change_to_provider_code? }
-  validates :provider_code,
-            format: { with: PROVIDER_CODE_FORMAT },
-            if: -> { persisted? && will_save_change_to_provider_code? && provider_code.to_s.length == 3 }
+  validates :provider_code, provider_code: true, if: -> { persisted? && will_save_change_to_provider_code? }
 
   validates :provider_type, presence: true
 

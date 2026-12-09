@@ -279,7 +279,7 @@ module ProvidersOnboardingFormRequestsHelper
   def then_the_provider_and_first_user_are_created(onboarding_request)
     provider = provider_created_for(onboarding_request)
 
-    expect(provider.provider_code).to match(Provider::PROVIDER_CODE_FORMAT)
+    expect(provider.provider_code).to match(ProviderCodeValidator::FORMAT)
     expect(provider).to be_lead_school
     expect(provider.email).to eq(onboarding_request.contact_email_address)
     expect(provider.users.find_by(email: onboarding_request.email_address.downcase)).to have_attributes(

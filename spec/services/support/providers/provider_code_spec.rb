@@ -9,7 +9,7 @@ RSpec.describe Support::Providers::ProviderCode do
     it "returns a provider code that is valid and unused in the recruitment cycle" do
       code = described_class.call(recruitment_cycle:)
 
-      expect(code).to match(Provider::PROVIDER_CODE_FORMAT)
+      expect(code).to match(ProviderCodeValidator::FORMAT)
       expect(Provider.with_discarded.exists?(recruitment_cycle:, provider_code: code)).to be(false)
     end
 
