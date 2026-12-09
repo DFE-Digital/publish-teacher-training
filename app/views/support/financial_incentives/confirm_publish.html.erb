@@ -4,13 +4,11 @@
   <%= govuk_back_link_to(year_support_financial_incentives_path(@year)) %>
 <% end %>
 
-<% year_range = FinancialIncentive.year_range(@year) %>
-
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds-from-desktop">
     <h1 class="govuk-heading-l"><%= t(".heading") %></h1>
 
-    <%= govuk_inset_text(text: t(".cycle", year_range:)) %>
+    <%= govuk_inset_text(text: t(".cycle", year_range: @year_range)) %>
 
     <p class="govuk-body">
       <%= t(
@@ -22,7 +20,7 @@
     <p class="govuk-body"><%= t(".flag_inactive") %></p>
 
     <%= form_with url: publish_support_financial_incentives_path(year: @year), method: :post, local: true do |form| %>
-      <%= form.govuk_submit t(".submit", year_range:) %>
+      <%= form.govuk_submit t(".submit", year_range: @year_range) %>
     <% end %>
 
     <p class="govuk-body">
