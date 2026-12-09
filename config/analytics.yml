@@ -300,6 +300,14 @@ shared:
     - available_for_support_users_from
     - created_at
     - updated_at
+  recruitment_cycle_email:
+    - id
+    - user_id
+    - recruitment_cycle_id
+    - kind
+    - sent_at
+    - created_at
+    - updated_at
   site:
     - id
     - address2
