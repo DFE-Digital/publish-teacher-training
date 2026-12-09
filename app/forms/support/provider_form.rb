@@ -68,7 +68,7 @@ module Support
     end
 
     def normalise_provider_code
-      self.provider_code = provider_code.upcase if provider_code.present?
+      self.provider_code = provider_code.strip.upcase if provider_code.present?
     end
 
     def provider_code_taken

@@ -143,6 +143,13 @@ describe Provider do
 
         expect(provider.reload.provider_code).to eq("AB1")
       end
+
+      it "removes spaces from a code and stores it in upper case" do
+        provider = create(:provider)
+        provider.update!(provider_code: " ab1 ")
+
+        expect(provider.reload.provider_code).to eq("AB1")
+      end
     end
 
     describe "provider_type validations" do

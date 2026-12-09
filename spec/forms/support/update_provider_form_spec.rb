@@ -38,6 +38,13 @@ module Support
           expect(provider.reload.provider_code).to eq("Z99")
         end
 
+        it "removes spaces from a provider code" do
+          spaced_form = described_class.new(provider, attributes: { provider_code: "Z99 " })
+
+          expect(spaced_form.save).to be_truthy
+          expect(provider.reload.provider_code).to eq("Z99")
+        end
+
         it "moves user notifications onto the new provider code" do
           user = create(:user)
           provider.users << user
