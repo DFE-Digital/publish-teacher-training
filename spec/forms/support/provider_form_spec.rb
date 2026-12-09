@@ -102,9 +102,10 @@ module Support
       end
 
       it "shows the error messages for invalid provider code length" do
-        expect(subject).to validate_length_of(:provider_code)
-          .is_equal_to(3)
-          .with_message("Provider code should be 3 characters")
+        form = described_class.new(user, recruitment_cycle:, params: base_params.merge(provider_code: "Z9"))
+
+        expect(form).not_to be_valid
+        expect(form.errors[:provider_code]).to include("Provider code should be 3 characters")
       end
 
       it "shows the error message for invalid provider code format" do

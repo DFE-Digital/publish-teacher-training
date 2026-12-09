@@ -29,7 +29,7 @@ module Support
 
     before_validation :normalise_provider_code
 
-    validates :provider_code, presence: true, length: { is: 3 }, format: { with: Provider::PROVIDER_CODE_FORMAT }
+    validates :provider_code, presence: true, provider_code: true
 
     validate :provider_code_taken
 
