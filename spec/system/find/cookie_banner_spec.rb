@@ -35,6 +35,27 @@ RSpec.describe "Cookie banner on Find", service: :find do
     then_i_do_not_see_the_cookie_banner
   end
 
+  scenario "rejecting and hiding in the banner with JavaScript", :js do
+    given_the_cookie_banner_is_switched_on
+    when_i_visit_the_find_homepage
+    and_i_reject_analytics_cookies
+    then_i_see_i_have_rejected_analytics_cookies_in_place
+    and_clarity_is_not_loaded
+
+    when_i_hide_the_cookie_message
+    then_i_do_not_see_the_cookie_banner
+  end
+
+  scenario "accepting in the banner when the script cannot save my choice falls back to the form", :js do
+    given_the_cookie_banner_is_switched_on
+    and_clarity_cannot_reach_the_network
+    and_the_banner_script_cannot_reach_find
+    when_i_visit_the_find_homepage
+    and_i_accept_analytics_cookies
+    then_i_see_i_have_accepted_analytics_cookies
+    and_clarity_is_loaded_with_consent
+  end
+
   scenario "rejecting analytics cookies keeps Clarity off" do
     given_the_cookie_banner_is_switched_on
     when_i_visit_the_find_homepage
@@ -89,9 +110,20 @@ private
     execute_script("window.arrivedFromGetIntoTeaching = true")
   end
 
+  def and_the_banner_script_cannot_reach_find
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.route(/\/cookies/, ->(route, request) { request.resource_type == "fetch" ? route.abort : route.continue })
+    end
+  end
+
   def then_i_see_i_have_accepted_analytics_cookies_in_place
-    expect(page).to have_css("[role='alert']:focus", text: "You’ve accepted analytics cookies.")
     expect(page).to have_no_button("Accept analytics cookies")
+    expect(page.active_element).to have_text("You’ve accepted analytics cookies.")
+  end
+
+  def then_i_see_i_have_rejected_analytics_cookies_in_place
+    expect(page).to have_no_button("Reject analytics cookies")
+    expect(page.active_element).to have_text("You’ve rejected analytics cookies.")
   end
 
   def and_i_am_still_on_the_page_i_arrived_on_from_get_into_teaching

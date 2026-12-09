@@ -25,9 +25,7 @@ export default class extends Controller {
     }).catch(() => null)
 
     this.saving = false
-    if (!response) return
-
-    if (!response.ok) {
+    if (response?.status !== 204) {
       this.submitWithoutJavaScript(submitter)
       return
     }
