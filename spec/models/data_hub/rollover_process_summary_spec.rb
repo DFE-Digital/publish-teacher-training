@@ -5,6 +5,22 @@ require "rails_helper"
 RSpec.describe DataHub::RolloverProcessSummary, type: :model do
   let(:process_summary) { create(:rollover_process_summary) }
 
+  describe ".completed" do
+    it "includes a finished rollover and one whose monitoring timed out" do
+      finished = create(:rollover_process_summary, :finished)
+      timed_out = create(:rollover_process_summary, :with_timeout, status: "failed")
+
+      expect(described_class.completed).to contain_exactly(finished, timed_out)
+    end
+
+    it "excludes a rollover that is running or failed for another reason" do
+      create(:rollover_process_summary)
+      create(:rollover_process_summary, :failed)
+
+      expect(described_class.completed).to be_empty
+    end
+  end
+
   describe "#initialize_summary!" do
     it "initializes with correct structure" do
       process_summary.initialize_summary!
