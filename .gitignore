@@ -115,3 +115,7 @@ dump.rdb
 # This project uses yarn (see the packageManager field in package.json).
 # Ignore the npm lockfile so that a stray `npm install` is not committed.
 /package-lock.json
+
+# Lock files are ignored so provider upgrades only happen deliberately.
+# To change one, regenerate it and force-add it with `git add -f`.
+.terraform.lock.hcl
