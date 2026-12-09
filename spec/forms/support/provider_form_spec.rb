@@ -94,6 +94,13 @@ module Support
           .with_message("Enter a provider name that is 100 characters or fewer")
       }
 
+      it "removes spaces from the provider code before checking its length" do
+        form = described_class.new(user, recruitment_cycle:, params: base_params.merge(provider_code: "Z99 "))
+
+        expect(form).to be_valid
+        expect(form.provider_code).to eq("Z99")
+      end
+
       it "shows the error messages for invalid provider code length" do
         expect(subject).to validate_length_of(:provider_code)
           .is_equal_to(3)

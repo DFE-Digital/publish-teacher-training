@@ -68,7 +68,7 @@ class Provider < ApplicationRecord
   has_many :accredited_partnerships, foreign_key: :training_provider_id, class_name: "ProviderPartnership", inverse_of: :training_provider
   has_many :accredited_partners, through: :accredited_partnerships, class_name: "Provider", source: :accredited_provider
 
-  normalizes :provider_code, with: ->(value) { value.upcase }
+  normalizes :provider_code, with: ->(value) { value.strip.upcase }
   normalizes :provider_name, with: lambda { |value|
     value
       .gsub(/\s+/, " ")        # Normalize spaces
@@ -182,7 +182,7 @@ class Provider < ApplicationRecord
 
   validates :provider_name, presence: true, length: { maximum: 100 }
 
-  validates :provider_code, presence: true, uniqueness: { scope: :recruitment_cycle, conditions: -> { with_discarded } }
+  validates :provider_code, presence: true, uniqueness: { scope: :recruitment_cycle }
   validates :provider_code, length: { is: 3 }, if: -> { persisted? && will_save_change_to_provider_code? }
   validates :provider_code,
             format: { with: PROVIDER_CODE_FORMAT },
