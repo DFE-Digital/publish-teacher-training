@@ -23,7 +23,8 @@
           value: @urn_form.values&.join("\n").presence,
           label: {
             text: t(".title"),
-            hidden: true},
+            hidden: true,
+          },
         ) %>
         <%= f.govuk_submit %>
     <% end %>
