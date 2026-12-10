@@ -427,6 +427,7 @@ private
       study_sites_ids: [study_site.id.to_s],
       start_date: current_cycle_current_month_label(cycle_year: Find::CycleTimetable.current_year),
       can_sponsor_skilled_worker_visa: true,
+      visa_sponsorship_application_deadline_required: false,
     )
   end
 
