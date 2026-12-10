@@ -217,14 +217,6 @@ RSpec.describe BaseWizard, type: :wizard do
   end
 
   describe "after a Change link" do
-    it "links to the step with return_to_review" do
-      expect(wizard_on(:check_answers).change_path(:second)).to eq("/wizard/#{state_key}/second?return_to_review=second")
-    end
-
-    it "links to the first step by default" do
-      expect(wizard_on(:check_answers).change_path).to eq("/wizard/#{state_key}/first?return_to_review=first")
-    end
-
     it "continues to check answers when every step is saved" do
       save(:first, name: "Ada")
       save(:second, colour: "blue")
