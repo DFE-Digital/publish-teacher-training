@@ -11,6 +11,6 @@ spec:
       - pathType: ImplementationSpecific
         backend:
           service:
-            name: publish-production
+            name: publish-production-find
             port:
               number: 80
