@@ -1,8 +1,8 @@
-# 22. Course publication state and CourseEnrichment
+# 24. Course publication state and CourseEnrichment
 
 Date: 20 October 2026
 
-Last updated: 24 November 2026
+Last updated: 10 December 2026
 
 ## Status
 
@@ -17,8 +17,9 @@ migration removed the old drafts with unpublished changes. Some older courses
 can still have more than one enrichment.
 
 This ADR looks at where to store publication state and what to do with
-`CourseEnrichment`. Once the team picks a direction, a follow-up ADR can cover
-which fields to move, how to split the work and how to migrate existing data.
+`CourseEnrichment`. It recommends refactoring the lifecycle first and then
+moving publication state to `Course`. A follow-up ADR can cover how to migrate
+existing data.
 
 ## Problems raised by the development team
 
@@ -172,8 +173,19 @@ content record per course. This removes version selection and keeps long-form
 content off the main course row. Course pages and the API still need to load
 that content record.
 
-Options 2 and 3 describe possible first steps. Either could lead to option 4
-or 5.
+### Recommended sequence
+
+1. Refactor the lifecycle with the existing storage. Give publish, withdraw,
+   revert, rollover and copy one entry point each. Use a shared rule for
+   publication state across course methods, Publish and Find. Keep the cycle
+   and deletion checks explicit in the Find visibility rule. Add regression
+   tests for the transitions, Publish status and Find visibility.
+2. Move publication state to `Course` (option 2). Define how to map courses
+   with zero, one or several enrichments, including older courses, and verify
+   publication state and Find visibility against the existing behaviour.
+   Consider moving search-facing fields later (option 3) where that would
+   simplify Find filters, sorting or result cards. Either storage step could
+   lead to option 4 or 5.
 
 ### How publication could work on Course
 
@@ -195,11 +207,17 @@ or 5.
 
 ### Rollout preference
 
-If the team chooses to move data, the preference is to switch once and avoid
-dual writes. Merge the new code behind a feature flag, migrate the data, then
-enable the new reads, writes and validations together. Add comments to the
-legacy code so it's easy to find and remove after the switch. The follow-up
-ADR can cover field mapping, backfill, retention, verification and rollback.
+Prefer a single switch and avoid dual writes. Deploy the new code behind a
+feature flag and backfill the new representation. Before switching reads,
+require the new representation to include every committed legacy write.
+Either pause affected legacy writes and wait for in-flight writes to finish
+before the final backfill, keeping the pause in place through the switch, or
+run a final catch-up synchronised with the switch. Switch reads, writes and
+validations together, and direct all subsequent writes to the new representation.
+
+Mark the legacy code for removal after the switch. The follow-up ADR can
+cover field mapping, backfill, the synchronisation mechanism, retention,
+verification and rollback.
 
 ## Related decisions
 
