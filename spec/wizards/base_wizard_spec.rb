@@ -316,17 +316,18 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
-  describe "#answered?" do
+  # The gem method that tells a stale answer from a step never answered.
+  describe "#step_data_exists?" do
     it "is true when the step has a saved answer, even one that is no longer valid" do
       BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
 
-      expect(wizard_on(:check_answers).answered?(:second)).to be(true)
+      expect(wizard_on(:check_answers).step_data_exists?(:second)).to be(true)
     end
 
     it "is false when the step was never answered" do
       save(:first, name: "Ada")
 
-      expect(wizard_on(:check_answers).answered?(:second)).to be(false)
+      expect(wizard_on(:check_answers).step_data_exists?(:second)).to be(false)
     end
   end
 

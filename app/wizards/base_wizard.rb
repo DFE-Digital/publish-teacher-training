@@ -175,14 +175,6 @@ class BaseWizard
     resolve_step_path(step_id, return_to_review: step_id, show_errors: true)
   end
 
-  # True when the step has a saved answer, so the answer was given. False
-  # when the step was never answered.
-  def answered?(step_id)
-    saved_names = state_store.repository.read.to_h.keys.map(&:to_s)
-
-    form_steps.fetch(step_id).attribute_names.intersect?(saved_names)
-  end
-
   # After a failed check answers submit, the first step whose answer is not
   # valid. It is read from the check answers errors, which are keyed by step
   # id in step order, so the steps are not validated again. Nil when the
