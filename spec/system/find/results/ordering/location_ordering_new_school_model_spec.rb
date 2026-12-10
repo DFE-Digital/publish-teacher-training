@@ -58,14 +58,16 @@ RSpec.describe "Search results ordering with a location on the new school model"
     # Closer to London but more expensive
     teach_at(
       create(:course, :published, provider:, name: "Expensive Course", course_code: "EXP1",
-                                  enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9000)]),
+                                  fee_uk_eu: 9000,
+                                  enrichments: [build(:course_enrichment, :published)]),
       build(:location, :london),
     )
 
     # Further from London but cheaper
     teach_at(
       create(:course, :published, provider:, name: "Cheap Course", course_code: "CHP1",
-                                  enrichments: [build(:course_enrichment, :published, fee_uk_eu: 1000)]),
+                                  fee_uk_eu: 1000,
+                                  enrichments: [build(:course_enrichment, :published)]),
       build(:location, :romford),
     )
   end
@@ -75,13 +77,15 @@ RSpec.describe "Search results ordering with a location on the new school model"
 
     teach_at(
       create(:course, :published, provider:, name: "Expensive Course", course_code: "EXP1",
-                                  enrichments: [build(:course_enrichment, :published, fee_international: 18_000)]),
+                                  fee_international: 18_000,
+                                  enrichments: [build(:course_enrichment, :published)]),
       build(:location, :london),
     )
 
     teach_at(
       create(:course, :published, provider:, name: "Cheap Course", course_code: "CHP1",
-                                  enrichments: [build(:course_enrichment, :published, fee_international: 12_000)]),
+                                  fee_international: 12_000,
+                                  enrichments: [build(:course_enrichment, :published)]),
       build(:location, :romford),
     )
   end

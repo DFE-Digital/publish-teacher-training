@@ -64,11 +64,7 @@ module Publish
 
     def reset_enrichment_attributes
       {
-        skilled_worker: {
-          fee_international: nil,
-          fee_uk_eu: nil,
-          financial_support: nil,
-        },
+        skilled_worker: {},
         student: {
           salary_details: nil,
         },
@@ -79,6 +75,9 @@ module Publish
       {
         skilled_worker: {
           can_sponsor_student_visa: false,
+          fee_international: nil,
+          fee_uk_eu: nil,
+          financial_support: nil,
         },
         student: {
           can_sponsor_skilled_worker_visa: false,

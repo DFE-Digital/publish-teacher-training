@@ -380,6 +380,71 @@ describe Course do
       count_queries { Course.find(course.id).valid? }
     end
 
+    describe "fees" do
+      let(:course) { build(:course, funding: "fee", can_sponsor_student_visa: true, fee_uk_eu: 9535, fee_international: 17_000) }
+
+      it "requires the fees to publish a fee-paying course" do
+        course.assign_attributes(fee_uk_eu: nil, fee_international: nil)
+
+        course.valid?(:publish)
+
+        expect(course.errors.full_messages_for(:fee_uk_eu)).to include("Enter fee for UK citizens")
+        expect(course.errors.full_messages_for(:fee_international)).to include("Enter fee for non-UK citizens")
+      end
+
+      it "only requires the international fee when the course sponsors student visas" do
+        course.assign_attributes(can_sponsor_student_visa: false, fee_international: nil)
+
+        course.valid?(:publish)
+
+        expect(course.errors[:fee_international]).to be_empty
+      end
+
+      it "does not require fees for a salaried course" do
+        course.assign_attributes(funding: "salary", fee_uk_eu: nil, fee_international: nil)
+
+        course.valid?(:publish)
+
+        expect(course.errors[:fee_uk_eu]).to be_empty
+      end
+
+      it "only accepts whole fees between £0 and £100,000" do
+        course.assign_attributes(fee_uk_eu: 100_001, fee_international: -1)
+
+        course.valid?
+
+        expect(course.errors.details[:fee_uk_eu]).to include(a_hash_including(error: :less_than_or_equal_to))
+        expect(course.errors.details[:fee_international]).to include(a_hash_including(error: :greater_than_or_equal_to))
+      end
+
+      it "limits the fee schedule and additional fees to 50 words" do
+        course.assign_attributes(fee_schedule: "word " * 51, additional_fees: "word " * 51)
+
+        course.valid?
+
+        expect(course.errors[:fee_schedule]).to be_present
+        expect(course.errors[:additional_fees]).to be_present
+      end
+
+      it "limits financial support to 50 words when publishing" do
+        course.financial_support = "word " * 51
+
+        expect(course).to be_valid
+        expect(course).not_to be_valid(:publish)
+        expect(course.errors[:financial_support]).to be_present
+      end
+
+      it "allows 250 words of financial support on a v1 course" do
+        course.save!
+        create(:course_enrichment, :v1, course:)
+        course.financial_support = "word " * 250
+
+        course.valid?(:publish)
+
+        expect(course.errors[:financial_support]).to be_empty
+      end
+    end
+
     describe "modern languages" do
       let(:course) { build(:course, level: "secondary", subjects: []) }
 

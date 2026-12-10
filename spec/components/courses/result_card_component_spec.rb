@@ -18,7 +18,8 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
       qualification: "pgce_with_qts",
       study_mode: "full_time",
       subjects: [mathematics],
-      enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_535)],
+      fee_uk_eu: 9_535,
+      enrichments: [build(:course_enrichment, :published)],
     )
   end
   let(:salaried_course) do

@@ -130,14 +130,14 @@ private
         build(:site_status, :no_vacancies, :new_status),
         build(:site_status, :no_vacancies, :findable),
       ],
+      fee_uk_eu: "9250",
+      fee_international: "9250",
+      fee_details: "Optional fee details",
       enrichments: [
         build(
           :course_enrichment,
           :published,
           course_length: "OneYear",
-          fee_uk_eu: "9250",
-          fee_international: "9250",
-          fee_details: "Optional fee details",
           interview_process: "Some helpful guidance about the interview process",
           required_qualifications: "You need some qualifications for this course",
         ),
@@ -151,12 +151,12 @@ private
       :secondary,
       :with_scitt,
       funding: "fee",
+      fee_uk_eu: "9250",
+      fee_international: nil,
       enrichments: [
         build(
           :course_enrichment,
           :published,
-          fee_uk_eu: "9250",
-          fee_international: nil,
         ),
       ],
     )

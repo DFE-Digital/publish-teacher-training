@@ -34,7 +34,9 @@ module Exports
           age_range_in_years: "11_to_16",
           study_mode: :full_time,
           start_date: Time.zone.local(training_partner.recruitment_cycle_year.to_i, 9, 1),
-          enrichments: [build(:course_enrichment, :published, course_length: "OneYear", fee_uk_eu: 9_535, fee_international: 21_500)],
+          fee_uk_eu: 9_535,
+          fee_international: 21_500,
+          enrichments: [build(:course_enrichment, :published, course_length: "OneYear")],
         )
         create(:course_school, course:, site_code: "K")
 
@@ -58,14 +60,14 @@ module Exports
       end
 
       it "leads with the byte order mark so Excel reads the fee columns as UTF-8" do
-        create_partner_course(:fee, enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_535)])
+        create_partner_course(:fee, fee_uk_eu: 9_535, enrichments: [build(:course_enrichment, :published)])
 
         expect(export.data).to start_with(Exports::CourseColumns::BYTE_ORDER_MARK)
       end
 
       it "reports a rolled-over course's own status and fees, which the model counts as draft" do
-        create_partner_course(:fee, enrichments: [
-          build(:course_enrichment, :rolled_over, fee_uk_eu: 9_000, course_length: "OneYear"),
+        create_partner_course(:fee, fee_uk_eu: 9_000, enrichments: [
+          build(:course_enrichment, :rolled_over, course_length: "OneYear"),
         ])
 
         expect(rows.first.to_h).to include(
@@ -73,12 +75,12 @@ module Exports
         )
       end
 
-      it "leaves the fees empty for a course that charges none, whatever the enrichment holds" do
-        create_partner_course(:apprenticeship, name: "Apprenticeship course", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_790, fee_international: 15_000),
+      it "leaves the fees empty for a course that charges none, even with fees stored" do
+        create_partner_course(:apprenticeship, name: "Apprenticeship course", fee_uk_eu: 9_790, fee_international: 15_000, enrichments: [
+          build(:course_enrichment, :published),
         ])
-        create_partner_course(:salary, name: "Salaried course", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_790, fee_international: 15_000),
+        create_partner_course(:salary, name: "Salaried course", fee_uk_eu: 9_790, fee_international: 15_000, enrichments: [
+          build(:course_enrichment, :published),
         ])
 
         expect(rows.map { |row| row.values_at("Course name", "UK fee", "Non-UK fee") }).to contain_exactly(

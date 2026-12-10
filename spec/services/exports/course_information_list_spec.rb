@@ -25,7 +25,9 @@ module Exports
           age_range_in_years: "11_to_16",
           study_mode: :full_time_or_part_time,
           start_date: Time.zone.local(provider.recruitment_cycle_year.to_i, 9, 1),
-          enrichments: [build(:course_enrichment, :published, course_length: "OneYear", fee_uk_eu: 9_790, fee_international: 15_000)],
+          fee_uk_eu: 9_790,
+          fee_international: 15_000,
+          enrichments: [build(:course_enrichment, :published, course_length: "OneYear")],
         )
 
         expect(rows.first.to_h).to eq(
@@ -52,21 +54,12 @@ module Exports
         )
       end
 
-      it "reports the published fees, not an unpublished edit sitting over them" do
-        create(:course, :fee, provider:, name: "Chemistry", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_535, fee_international: 14_000),
-          build(:course_enrichment, :initial_draft, fee_uk_eu: 9_790, fee_international: 15_000),
+      it "leaves the fees empty for a course that charges none, even with fees stored" do
+        create(:course, :apprenticeship, provider:, name: "Apprenticeship course", fee_uk_eu: 9_790, fee_international: 15_000, enrichments: [
+          build(:course_enrichment, :published),
         ])
-
-        expect(rows.first.to_h).to include("UK fee" => "£9,535", "Non-UK fee" => "£14,000")
-      end
-
-      it "leaves the fees empty for a course that charges none, whatever the enrichment holds" do
-        create(:course, :apprenticeship, provider:, name: "Apprenticeship course", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_790, fee_international: 15_000),
-        ])
-        create(:course, :salary, provider:, name: "Salaried course", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_790, fee_international: 15_000),
+        create(:course, :salary, provider:, name: "Salaried course", fee_uk_eu: 9_790, fee_international: 15_000, enrichments: [
+          build(:course_enrichment, :published),
         ])
 
         expect(rows.map { |row| row.values_at("Course name", "UK fee", "Non-UK fee") }).to eq(
@@ -78,16 +71,16 @@ module Exports
       end
 
       it "reports a rolled-over course's values, which the model counts as draft" do
-        create(:course, :fee, provider:, name: "Geography", enrichments: [
-          build(:course_enrichment, :rolled_over, fee_uk_eu: 9_000, course_length: "OneYear"),
+        create(:course, :fee, provider:, name: "Geography", fee_uk_eu: 9_000, enrichments: [
+          build(:course_enrichment, :rolled_over, course_length: "OneYear"),
         ])
 
         expect(rows.first.to_h).to include("Status" => "Rolled over", "UK fee" => "£9,000", "Course length" => "1 year")
       end
 
       it "falls back to the draft when a course has never been published" do
-        create(:course, :fee, provider:, name: "Biology", enrichments: [
-          build(:course_enrichment, :initial_draft, fee_uk_eu: 9_790),
+        create(:course, :fee, provider:, name: "Biology", fee_uk_eu: 9_790, enrichments: [
+          build(:course_enrichment, :initial_draft),
         ])
 
         expect(rows.first.to_h).to include("Status" => "Draft", "UK fee" => "£9,790")
@@ -104,8 +97,8 @@ module Exports
       end
 
       it "keeps a withdrawn course's own values, since withdrawing leaves no published row" do
-        create(:course, :fee, provider:, name: "Physics", enrichments: [
-          build(:course_enrichment, :withdrawn, fee_uk_eu: 9_250),
+        create(:course, :fee, provider:, name: "Physics", fee_uk_eu: 9_250, enrichments: [
+          build(:course_enrichment, :withdrawn),
         ])
 
         expect(rows.first.to_h).to include("Status" => "Withdrawn", "UK fee" => "£9,250")

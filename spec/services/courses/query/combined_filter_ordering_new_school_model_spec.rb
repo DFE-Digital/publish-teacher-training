@@ -35,21 +35,24 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
     let!(:nearby_low_fee) do
       teach_at(
         create(:course, :published, :fee, name: "Low Fee Nearby", provider: alpha_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 5000)]),
+                                          fee_uk_eu: 5000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         london,
       )
     end
     let!(:nearby_high_fee) do
       teach_at(
         create(:course, :published, :fee, name: "High Fee Nearby", provider: beta_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9000)]),
+                                          fee_uk_eu: 9000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         canary_wharf,
       )
     end
     let!(:far_low_fee) do
       teach_at(
         create(:course, :published, :fee, name: "Low Fee Far", provider: alpha_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 1000)]),
+                                          fee_uk_eu: 1000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         cambridge,
       )
     end
@@ -65,21 +68,24 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
     let!(:nearby_low_fee) do
       teach_at(
         create(:course, :published, :fee, name: "Low Intl Fee Nearby", provider: alpha_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_international: 12_000)]),
+                                          fee_international: 12_000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         london,
       )
     end
     let!(:nearby_high_fee) do
       teach_at(
         create(:course, :published, :fee, name: "High Intl Fee Nearby", provider: beta_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_international: 18_000)]),
+                                          fee_international: 18_000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         canary_wharf,
       )
     end
     let!(:far_low_fee) do
       teach_at(
         create(:course, :published, :fee, name: "Low Intl Fee Far", provider: alpha_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_international: 5000)]),
+                                          fee_international: 5000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         cambridge,
       )
     end
@@ -164,7 +170,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
     let!(:multi_school_course) do
       teach_at(
         create(:course, :published, :fee, name: "Multi School", provider: alpha_provider,
-                                          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 5000)]),
+                                          fee_uk_eu: 5000,
+                                          enrichments: [build(:course_enrichment, :published)]),
         cambridge,
         canary_wharf,
         london,

@@ -472,13 +472,11 @@ module Courses
     # Returns the lateral join SQL for the latest published enrichment as a string.
     # This is used instead of Course.with_latest_published_enrichment (a model scope)
     # so that subclasses starting from a different model (e.g. SavedCourse) can
-    # reuse the fee ordering scopes - .joins(string) works on any relation where
-    # the course table is available, while model scopes are tied to one model.
-    #
-    # Pass join_type: "LEFT" to keep rows that have no published enrichment.
-    def latest_published_enrichment_join_sql(join_type: "INNER")
+    # reuse the scopes - .joins(string) works on any relation where the course
+    # table is available, while model scopes are tied to one model.
+    def latest_published_enrichment_join_sql
       <<~SQL.squish
-        #{join_type} JOIN LATERAL (
+        INNER JOIN LATERAL (
           SELECT *
           FROM course_enrichment
           WHERE course_enrichment.course_id = course.id
@@ -496,18 +494,13 @@ module Courses
       Arel.sql("#{FUNDING_SORT_SQL} fee_funding")
     end
 
-    def fee_sort_sql(fee_key)
-      "MAX((course_enrichment.json_data->>'#{fee_key}')::integer)"
-    end
-
     def fee_uk_ascending_order_scope
       @scope
-        .select("course.*, #{funding_sorting}, provider.provider_name, #{fee_sort_sql('FeeUkEu')} as uk_fee")
-        .joins(latest_published_enrichment_join_sql)
+        .select("course.*, #{funding_sorting}, provider.provider_name, course.fee_uk_eu as uk_fee")
         .group("course.id, provider.id, provider.provider_name")
         .order(
           Arel.sql(FUNDING_SORT_SQL).asc,
-          Arel.sql(fee_sort_sql("FeeUkEu")).asc,
+          courses_table[:fee_uk_eu].asc,
           {
             courses_table[:name] => :asc,
             providers_table[:provider_name] => :asc,
@@ -519,12 +512,11 @@ module Courses
 
     def fee_intl_ascending_order_scope
       @scope
-        .select("course.*, #{funding_sorting}, provider.provider_name, #{fee_sort_sql('FeeInternational')} as intl_fee")
-        .joins(latest_published_enrichment_join_sql)
+        .select("course.*, #{funding_sorting}, provider.provider_name, course.fee_international as intl_fee")
         .group("course.id, provider.id, provider.provider_name")
         .order(
           Arel.sql(FUNDING_SORT_SQL).asc,
-          Arel.sql(fee_sort_sql("FeeInternational")).asc,
+          courses_table[:fee_international].asc,
           {
             courses_table[:name] => :asc,
             providers_table[:provider_name] => :asc,

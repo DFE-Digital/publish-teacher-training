@@ -234,7 +234,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
           :fee,
           name: "Physics",
           provider: alpha_provider,
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 5000)],
+          fee_uk_eu: 5000,
+          enrichments: [build(:course_enrichment, :published)],
         )
       end
       let!(:course_low_fee_zeta) do
@@ -244,7 +245,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
           :fee,
           name: "Physics",
           provider: zeta_provider,
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 5000)],
+          fee_uk_eu: 5000,
+          enrichments: [build(:course_enrichment, :published)],
         )
       end
       let!(:course_high_fee) do
@@ -254,7 +256,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
           :fee,
           name: "Physics",
           provider: alpha_provider,
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9000)],
+          fee_uk_eu: 9000,
+          enrichments: [build(:course_enrichment, :published)],
         )
       end
 
@@ -285,7 +288,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
           :fee,
           name: "Chemistry Intl",
           provider: alpha_provider,
-          enrichments: [build(:course_enrichment, :published, fee_international: 12_000)],
+          fee_international: 12_000,
+          enrichments: [build(:course_enrichment, :published)],
         )
       end
       let!(:course_low_fee_zeta) do
@@ -295,7 +299,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
           :fee,
           name: "Chemistry Intl",
           provider: zeta_provider,
-          enrichments: [build(:course_enrichment, :published, fee_international: 12_000)],
+          fee_international: 12_000,
+          enrichments: [build(:course_enrichment, :published)],
         )
       end
       let!(:course_high_fee) do
@@ -305,7 +310,8 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
           :fee,
           name: "Chemistry Intl",
           provider: alpha_provider,
-          enrichments: [build(:course_enrichment, :published, fee_international: 18_000)],
+          fee_international: 18_000,
+          enrichments: [build(:course_enrichment, :published)],
         )
       end
 

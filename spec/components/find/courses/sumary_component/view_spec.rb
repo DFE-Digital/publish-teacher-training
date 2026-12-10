@@ -24,8 +24,8 @@ module Find
 
         context "when teacher degree apprenticeship course has incorrect fees" do
           it "does not render fees" do
-            enrichment = create(:course_enrichment, fee_uk_eu: 9250)
-            course = create(:course, :apprenticeship, :published_teacher_degree_apprenticeship, enrichments: [enrichment]).decorate
+            enrichment = create(:course_enrichment)
+            course = create(:course, :apprenticeship, :published_teacher_degree_apprenticeship, fee_uk_eu: 9250, enrichments: [enrichment]).decorate
 
             result = render_inline(described_class.new(course, enrichment))
             expect(result.text).not_to include("£9,250")
@@ -148,8 +148,8 @@ module Find
 
         context "when there are UK fees" do
           it "renders the uk fees" do
-            enrichment = create(:course_enrichment, fee_uk_eu: 9250)
-            course = create(:course, :fee, enrichments: [enrichment]).decorate
+            enrichment = create(:course_enrichment)
+            course = create(:course, :fee, fee_uk_eu: 9250, enrichments: [enrichment]).decorate
 
             result = render_inline(described_class.new(course, enrichment))
             expect(result.text).to include("Fee or salary")
@@ -159,8 +159,8 @@ module Find
 
         context "when there are international fees" do
           it "renders the international fees" do
-            enrichment = create(:course_enrichment, fee_international: 14_000)
-            course = create(:course, :fee, enrichments: [enrichment]).decorate
+            enrichment = create(:course_enrichment)
+            course = create(:course, :fee, fee_international: 14_000, enrichments: [enrichment]).decorate
 
             result = render_inline(described_class.new(course, enrichment))
             expect(result.text).to include("£14,000 fee for Non-UK citizens")
@@ -169,8 +169,8 @@ module Find
 
         context "when there are uk fees but no international fees" do
           it "renders the uk fees and not the international fee label" do
-            enrichment = create(:course_enrichment, fee_uk_eu: 9250, fee_international: nil)
-            course = create(:course, :fee, enrichments: [enrichment]).decorate
+            enrichment = create(:course_enrichment)
+            course = create(:course, :fee, fee_uk_eu: 9250, fee_international: nil, enrichments: [enrichment]).decorate
 
             result = render_inline(described_class.new(course, enrichment))
 
@@ -181,8 +181,8 @@ module Find
 
         context "when there are international fees but no uk fees" do
           it "renders the international fees but not the uk fee label" do
-            enrichment = create(:course_enrichment, fee_uk_eu: nil, fee_international: 14_000)
-            course = create(:course, :fee, enrichments: [enrichment]).decorate
+            enrichment = create(:course_enrichment)
+            course = create(:course, :fee, fee_uk_eu: nil, fee_international: 14_000, enrichments: [enrichment]).decorate
 
             result = render_inline(described_class.new(course, enrichment))
 
@@ -193,8 +193,8 @@ module Find
 
         context "when there are no fees" do
           it "does not render the row" do
-            enrichment = create(:course_enrichment, fee_uk_eu: nil, fee_international: nil)
-            course = create(:course, :salary, enrichments: [enrichment]).decorate
+            enrichment = create(:course_enrichment)
+            course = create(:course, :salary, fee_uk_eu: nil, fee_international: nil, enrichments: [enrichment]).decorate
 
             result = render_inline(described_class.new(course, enrichment))
 

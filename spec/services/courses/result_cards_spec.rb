@@ -132,9 +132,9 @@ RSpec.describe Courses::ResultCards do
     let(:params) { { order: "fee_uk_ascending" } }
 
     before do
-      create_course(provider: ashford, course_code: "A001", enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_000)])
-      create_course(provider: bexley, course_code: "B001", enrichments: [build(:course_enrichment, :published, fee_uk_eu: 10_000)])
-      create_course(provider: ashford, course_code: "A002", enrichments: [build(:course_enrichment, :published, fee_uk_eu: 12_000)])
+      create_course(provider: ashford, course_code: "A001", fee_uk_eu: 9_000, enrichments: [build(:course_enrichment, :published)])
+      create_course(provider: bexley, course_code: "B001", fee_uk_eu: 10_000, enrichments: [build(:course_enrichment, :published)])
+      create_course(provider: ashford, course_code: "A002", fee_uk_eu: 12_000, enrichments: [build(:course_enrichment, :published)])
     end
 
     it "splits the provider's courses into 2 cards" do
@@ -148,7 +148,7 @@ RSpec.describe Courses::ResultCards do
     let(:params) { { order: "fee_uk_ascending" } }
 
     def create_fee_course(provider:, course_code:, fee:, **attributes)
-      create_course(provider:, course_code:, enrichments: [build(:course_enrichment, :published, fee_uk_eu: fee, fee_international: fee)], **attributes)
+      create_course(provider:, course_code:, fee_uk_eu: fee, fee_international: fee, enrichments: [build(:course_enrichment, :published)], **attributes)
     end
 
     %w[salary apprenticeship].each do |funding|
@@ -246,7 +246,8 @@ RSpec.describe Courses::ResultCards do
           :course, :secondary, :with_full_time_sites, :published,
           provider: ashford, course_code: "A003", name: "Physics with mathematics",
           subjects: [physics, mathematics], master_subject_id: physics.id,
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 8_000)]
+          fee_uk_eu: 8_000,
+          enrichments: [build(:course_enrichment, :published)]
         )
       end
 

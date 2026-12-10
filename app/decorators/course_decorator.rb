@@ -305,30 +305,6 @@ class CourseDecorator < ApplicationDecorator
      theoretical_training_duration]
   end
 
-  def fee_uk_eu
-    object.enrichment_attribute(:fee_uk_eu)
-  end
-
-  def fee_international
-    object.enrichment_attribute(:fee_international)
-  end
-
-  def additional_fees
-    object.enrichment_attribute(:additional_fees)
-  end
-
-  def fee_schedule
-    object.enrichment_attribute(:fee_schedule)
-  end
-
-  def fee_details
-    object.enrichment_attribute(:fee_details)
-  end
-
-  def financial_support
-    object.enrichment_attribute(:financial_support)
-  end
-
   def published_placement_selection_criteria
     return unless current_published_enrichment
 
@@ -381,24 +357,6 @@ class CourseDecorator < ApplicationDecorator
     return unless current_published_enrichment
 
     current_published_enrichment[:how_school_placements_work]
-  end
-
-  def published_fee_uk_eu
-    return unless current_published_enrichment
-
-    current_published_enrichment[:fee_uk_eu]
-  end
-
-  def published_fee_international
-    return unless current_published_enrichment
-
-    current_published_enrichment[:fee_international]
-  end
-
-  def published_financial_support
-    return unless current_published_enrichment
-
-    current_published_enrichment[:financial_support]
   end
 
   def personal_qualities

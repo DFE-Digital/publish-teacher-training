@@ -19,6 +19,20 @@ module API
               end
             end
           end
+
+          # Fees live on the course but, like enrichment content, are only
+          # served once the course has been published.
+          def fee_attribute(name, course_attribute = name)
+            attribute name do
+              published_enrichment = @object.latest_published_enrichment
+
+              if published_enrichment.nil? || (NULLIFY_ENRICHMENT_ATTRIBUTES.include?(name) && published_enrichment.version == 2)
+                nil
+              else
+                @object.public_send(course_attribute)
+              end
+            end
+          end
         end
 
         type "courses"
@@ -176,16 +190,17 @@ module API
           CourseIncentive.new(@object)
         end
 
+        fee_attribute :additional_fees
+        fee_attribute :fee_details
+        fee_attribute :fee_international
+        fee_attribute :fee_domestic, :fee_uk_eu
+        fee_attribute :fee_schedule
+        fee_attribute :financial_support
+
         enrichment_attribute :about_course
-        enrichment_attribute :additional_fees
         enrichment_attribute :assessment_methods
         enrichment_attribute :course_length
         enrichment_attribute :duration_per_school
-        enrichment_attribute :fee_details
-        enrichment_attribute :fee_international
-        enrichment_attribute :fee_domestic, :fee_uk_eu
-        enrichment_attribute :fee_schedule
-        enrichment_attribute :financial_support
         enrichment_attribute :how_school_placements_work
         enrichment_attribute :interview_process
         enrichment_attribute :interview_location
