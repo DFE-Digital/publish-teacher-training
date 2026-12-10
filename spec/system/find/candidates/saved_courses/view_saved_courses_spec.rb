@@ -283,7 +283,9 @@ RSpec.describe "Viewing my saved courses", service: :find do
       provider: build(:provider),
       subjects: [physics],
       master_subject_id: physics.id,
-      enrichments: [create(:course_enrichment, :published, fee_uk_eu: 9535, fee_international: 17_500)],
+      fee_uk_eu: 9535,
+      fee_international: 17_500,
+      enrichments: [create(:course_enrichment, :published)],
     )
   end
 

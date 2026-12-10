@@ -104,11 +104,7 @@
   :course_enrichment:
   - about_course
   - course_length
-  - fee_details
   - salary_fee_details
-  - fee_international
-  - fee_uk_eu
-  - financial_support
   - how_school_placements_work
   - interview_process
   - other_requirements
@@ -124,8 +120,6 @@
   - theoretical_training_activities
   - assessment_methods
   - interview_location
-  - fee_schedule
-  - additional_fees
   :contact:
   - name
   - email
