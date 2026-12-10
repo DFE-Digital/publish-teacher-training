@@ -49,6 +49,15 @@ RSpec.describe BaseWizardController do
     expect(test_class.private_method_defined?(:current_step_name)).to be(true)
   end
 
+  it "authorizes first, on every action, before the wizard is built" do
+    expect(test_class.before_actions.first).to eq([:authorize_wizard])
+  end
+
+  it "raises when the controller does not define authorize_wizard" do
+    expect { controller.send(:authorize_wizard) }
+      .to raise_error(NotImplementedError, /must implement #authorize_wizard/)
+  end
+
   it "redirects to the first step that is not valid on show only, so a check answers submit shows its own errors" do
     expect(test_class.before_actions).to include([:redirect_to_first_invalid_step, { only: :show }])
   end

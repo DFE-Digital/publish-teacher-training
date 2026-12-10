@@ -3,6 +3,7 @@
 # Controller actions for a BaseWizard.
 #
 # Including controllers define:
+#   authorize_wizard       - the access check, run before the wizard is built
 #   wizard_class           - the BaseWizard subclass
 #   wizard_context         - a hash of route params that scope the journey
 #   wizard_success_message - the flash shown after the commit
@@ -17,6 +18,7 @@ module BaseWizardController
   extend ActiveSupport::Concern
 
   included do
+    before_action :authorize_wizard
     before_action :set_wizard, except: :new
     before_action :exit_expired_journey, except: :new
     before_action :redirect_to_first_invalid_step, only: :show
@@ -53,6 +55,14 @@ module BaseWizardController
 private
 
   attr_reader :wizard
+
+  # Runs before the wizard is built, on every action, so a user who fails
+  # the check never reads the answers or runs the step validations. Each
+  # controller must define it. A controller whose parent already checks
+  # access, such as Support, defines it with an empty body on purpose.
+  def authorize_wizard
+    raise NotImplementedError, "#{self.class} must implement #authorize_wizard"
+  end
 
   delegate :current_step, :current_step_name, to: :wizard, private: true
 

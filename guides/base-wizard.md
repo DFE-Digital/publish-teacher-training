@@ -58,7 +58,7 @@ flowchart TB
 
   subgraph control["Controller"]
     direction LR
-    controller["OnboardingsController<br/>wizard_class, wizard_context,<br/>wizard_success_message"] -- includes --> controller_concern["BaseWizardController<br/>new, show, update, complete"]
+    controller["OnboardingsController<br/>authorize_wizard, wizard_class,<br/>wizard_context, wizard_success_message"] -- includes --> controller_concern["BaseWizardController<br/>new, show, update, complete"]
   end
 
   subgraph views["Views"]
@@ -124,7 +124,7 @@ flowchart TB
 | Step classes | One for each form page. Attributes, validations and `permitted_params`. |
 | A commit operation | Reads the answers and saves the record. Puts errors on the step if the save fails. |
 | The wizard subclass | `step` for each page, `commit_with`, `build_step_path` and `build_exit_path`. |
-| The controller | Includes `BaseWizardController` and defines `wizard_class`, `wizard_context` and `wizard_success_message`. |
+| The controller | Includes `BaseWizardController` and defines `authorize_wizard`, `wizard_class`, `wizard_context` and `wizard_success_message`. |
 | One routes line | `concerns :base_wizard, controller: "..."` inside a `resource` or `resources` block. |
 | Step partials | One for each form step, and one for check answers. |
 | A check answers presenter | Gives the rows of the check answers page. Optional, but it saves building each row by hand. |
@@ -275,7 +275,7 @@ end
 
 ### 4. Write the controller
 
-Include the concern and define three methods. Override `wizard_completed_path` when the journey must end somewhere other than the exit path. Onboarding goes to the new provider. `wizard_completed_path` and `wizard_success_message` run before the answers are replaced with the completed marker, so they can read the answers.
+Include the concern and define four methods. `authorize_wizard` is the access check. The concern runs it before it builds the wizard, on every action, and raises `NotImplementedError` if you do not define it. In Support, the parent controller already checks that the user is an admin, so the method is empty on purpose. In Publish, call `authorize` there with the policy for the journey. The parent's `authorize_provider` only checks that the user can see the provider. Override `wizard_completed_path` when the journey must end somewhere other than the exit path. Onboarding goes to the new provider. `wizard_completed_path` and `wizard_success_message` run before the answers are replaced with the completed marker, so they can read the answers.
 
 ```ruby
 # app/controllers/support/providers/onboardings_controller.rb
@@ -287,6 +287,9 @@ module Support
       include BaseWizardController
 
     private
+
+      # Support::ApplicationController already checks that the user is an admin.
+      def authorize_wizard; end
 
       def wizard_class = AddProviderWizard
 
@@ -514,28 +517,4 @@ No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWiza
 
 ### Controller
 
-- **A `before_action` declared after the include runs after the wizard is built.** The concern adds its own `before_action` calls when it is included, and Rails runs them in the order they are declared. A check declared after `include BaseWizardController` runs after these steps:
-
-  - the wizard reads the answers from the cache
-  - the expired check sends the user to the exit page
-  - the step redirect validates the earlier steps, which can query the database
-
-  So a user who fails an authorisation check can get a redirect instead of a 403, and the step validations run before the check.
-
-  ```ruby
-  class OnboardingsController < ApplicationController
-    include BaseWizardController
-
-    before_action :authorize_provider  # runs after the wizard is built
-  end
-  ```
-
-  **Workaround:** declare your own `before_action` calls before the include, or use `prepend_before_action`:
-
-  ```ruby
-  class OnboardingsController < ApplicationController
-    before_action :authorize_provider
-
-    include BaseWizardController
-  end
-  ```
+- **Put the access check in `authorize_wizard`, not in a `before_action` of your own.** The concern runs `authorize_wizard` before it reads the answers, checks for expired answers or validates the steps. A `before_action` declared after `include BaseWizardController` runs after all of these, so a user who fails it can get a redirect instead of a 403.
