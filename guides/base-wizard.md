@@ -122,7 +122,7 @@ flowchart TB
 | Part | Notes |
 |---|---|
 | Step classes | One for each form page. Attributes, validations and `permitted_params`. |
-| A commit operation | Reads the answers and saves the record. Puts errors on the step if the save fails. |
+| A commit operation | Reads the answers and saves the record. Puts errors on `:base` of the check answers step if the save fails. |
 | The wizard subclass | `step` for each page, `commit_with`, `build_step_path` and `build_exit_path`. |
 | The controller | Includes `BaseWizardController` and defines `authorize_wizard`, `wizard_class`, `wizard_context` and `wizard_success_message`. |
 | One routes line | `concerns :base_wizard, controller: "..."` inside a `resource` or `resources` block. |
@@ -194,7 +194,7 @@ Keep form values as strings where the view compares them. For example, the radio
 
 ### 2. Write the commit operation
 
-The operation runs when check answers is submitted. `@wizard.step(:id)` gives a step filled from the saved answers. Return `{ success: true }` when it saves. Otherwise, copy the errors onto the step, so that check answers shows them.
+The operation runs when check answers is submitted. `@wizard.step(:id)` gives a step filled from the saved answers. Return `{ success: true }` when it saves. Otherwise, add the errors to `:base` of the step, so that check answers shows them. Do not use an attribute or step id as the key. A check answers error keyed by a step id sends the user to that step, and the step does not show a commit error.
 
 ```ruby
 # app/wizards/support/add_provider_wizard/operations/create_provider.rb

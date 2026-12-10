@@ -45,8 +45,8 @@ module BaseWizardController
       return complete if wizard.final_step?
 
       redirect_to wizard.next_step_path
-    elsif wizard.final_step? && wizard.invalid_steps.any?
-      redirect_to wizard.first_invalid_step_path(show_errors: true)
+    elsif (step_id = wizard.step_id_from_errors)
+      redirect_to wizard.invalid_step_path(step_id, show_errors: true)
     else
       render "base_wizards/show", status: :unprocessable_content
     end
@@ -117,11 +117,13 @@ private
   # that is not valid. On check answers, a step whose saved answer is no
   # longer valid opens with its errors shown, and Continue returns to
   # check answers. This runs on show only, because update on check answers
-  # sends the user to the step with its errors shown.
+  # sends the user to the step with its errors shown. The invalid steps are
+  # worked out once, because each one runs the step validations again.
   def redirect_to_first_invalid_step
     return if wizard.valid_path_to_current_step?
 
-    show_errors = wizard.final_step? && wizard.first_invalid_step_answered?
-    redirect_to wizard.first_invalid_step_path(show_errors:)
+    step_id = wizard.invalid_steps.first.step_id
+    show_errors = wizard.final_step? && wizard.answered?(step_id)
+    redirect_to wizard.invalid_step_path(step_id, show_errors:)
   end
 end

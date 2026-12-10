@@ -168,22 +168,32 @@ class BaseWizard
     form_steps.keys.filter_map { |step_id| step(step_id) unless valid?(step_id) }
   end
 
-  # With show_errors, the step shows its errors, and Continue and Back
-  # return to check answers.
-  def first_invalid_step_path(show_errors: false)
-    step_id = invalid_steps.first.step_id
+  # The path of a step that is not valid. With show_errors, the step shows
+  # its errors, and Continue and Back return to check answers.
+  def invalid_step_path(step_id, show_errors: false)
     return resolve_step_path(step_id) unless show_errors
 
     resolve_step_path(step_id, return_to_review: step_id, show_errors: true)
   end
 
-  # True when the first invalid step has a saved answer, so the answer
-  # was given and is no longer valid. False when the step was never
-  # answered.
-  def first_invalid_step_answered?
+  # True when the step has a saved answer, so the answer was given. False
+  # when the step was never answered.
+  def answered?(step_id)
     saved_names = state_store.repository.read.to_h.keys.map(&:to_s)
 
-    invalid_steps.first.class.attribute_names.intersect?(saved_names)
+    form_steps.fetch(step_id).attribute_names.intersect?(saved_names)
+  end
+
+  # After a failed check answers submit, the first step whose answer is not
+  # valid. It is read from the check answers errors, which are keyed by step
+  # id in step order, so the steps are not validated again. Nil when the
+  # commit failed instead, because commit operations put their errors on
+  # :base.
+  def step_id_from_errors
+    return unless final_step?
+
+    step_id = current_step.errors.attribute_names.first
+    step_id if form_steps.key?(step_id)
   end
 
   # Replaces the answers with a marker that the journey is finished. The
