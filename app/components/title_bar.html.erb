@@ -13,19 +13,21 @@
       </div>
 
       <% if change_items.any? %>
-        <div class="title-bar__actions">
-          <% if change_items.count == 1 %>
-            <%= change_items.first %>
-          <% else %>
-            <ul class="title-bar__actions-list">
-              <% reversed_change_items.each do |item| %>
-                <li class="title-bar__actions-list-item">
-                  <%= item %>
-                </li>
-              <% end %>
-            </ul>
-          <% end %>
-        </div>
+        <nav class="title-bar__actions" aria-label="Page actions">
+          <div class="title-bar__actions">
+            <% if change_items.count == 1 %>
+              <%= change_items.first %>
+            <% else %>
+              <ul class="title-bar__actions-list">
+                <% reversed_change_items.each do |item| %>
+                  <li class="title-bar__actions-list-item">
+                    <%= item %>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+          </div>
+        </nav>
       <% end %>
     </div>
   </div>
