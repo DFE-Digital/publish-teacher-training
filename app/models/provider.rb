@@ -436,21 +436,7 @@ private
 
   def retarget_user_notifications
     old_code, new_code = saved_change_to_provider_code
-    notifications = UserNotification.where(provider_code: old_code)
-    old_code_still_used = Provider.with_discarded.where(provider_code: old_code).where.not(id:).exists?
-    notifications = notifications.where(user_id: user_permissions.select(:user_id)) if old_code_still_used
-
-    notifications.find_each do |notification|
-      already_notified = UserNotification.exists?(user_id: notification.user_id, provider_code: new_code)
-
-      if already_notified
-        notification.destroy! unless old_code_still_used
-      elsif old_code_still_used
-        notification.dup.update!(provider_code: new_code)
-      else
-        notification.update!(provider_code: new_code)
-      end
-    end
+    RetargetUserNotifications.call(provider: self, old_code:, new_code:)
   end
 
   def update_courses_program_type
