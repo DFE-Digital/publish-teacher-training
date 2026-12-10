@@ -24,7 +24,7 @@ module Support
     def submitted_provider_code
       return unless provider_code_submitted?
 
-      attribute_value(:provider_code).to_s
+      attributes[:provider_code].to_s
     end
 
   private
@@ -44,10 +44,6 @@ module Support
 
     def provider_code_submitted?
       attributes.key?(:provider_code) || attributes.key?("provider_code")
-    end
-
-    def attribute_value(name)
-      attributes[name].nil? ? attributes[name.to_s] : attributes[name]
     end
   end
 end
