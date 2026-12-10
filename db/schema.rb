@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_161747) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_121528) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "btree_gist"
@@ -245,6 +245,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_161747) do
     t.boolean "school_experience_required"
     t.text "school_experience_required_content"
     t.boolean "publish_without_schools_allowed", default: false, null: false
+    t.integer "fee_uk_eu"
+    t.integer "fee_international"
+    t.text "fee_schedule"
+    t.text "additional_fees"
+    t.text "financial_support"
+    t.text "fee_details"
     t.index ["accredited_provider_code"], name: "index_course_on_accredited_provider_code"
     t.index ["application_status"], name: "index_course_on_application_status"
     t.index ["campaign_name"], name: "index_course_on_campaign_name"
