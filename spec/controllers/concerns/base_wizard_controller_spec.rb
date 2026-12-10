@@ -37,7 +37,7 @@ RSpec.describe BaseWizardController do
 
   let(:wizard) do
     Struct.new(:answer) {
-      def clear_state
+      def mark_completed
         self.answer = nil
       end
     }.new("ada")
@@ -61,7 +61,8 @@ RSpec.describe BaseWizardController do
   end
 
   describe "#exit_expired_journey" do
-    let(:wizard) { instance_double(BaseWizard, answers_expired?: expired, exit_path: "/exit") }
+    let(:wizard) { instance_double(BaseWizard, completed?: completed, answers_expired?: expired, exit_path: "/exit") }
+    let(:completed) { false }
 
     before do
       controller.wizard = wizard
@@ -74,6 +75,16 @@ RSpec.describe BaseWizardController do
       it "goes to the exit page with a message to start again" do
         expect(controller.redirected_to).to eq("/exit")
         expect(controller.flash[:warning]).to eq("translated base_wizard.answers_expired")
+      end
+    end
+
+    context "when the journey is finished" do
+      let(:completed) { true }
+      let(:expired) { false }
+
+      it "goes to the exit page with no message" do
+        expect(controller.redirected_to).to eq("/exit")
+        expect(controller.flash).to be_empty
       end
     end
 
@@ -210,11 +221,11 @@ RSpec.describe BaseWizardController do
       controller.send(:complete)
     end
 
-    it "builds the completed path before it clears the answers" do
+    it "builds the completed path before it replaces the answers" do
       expect(controller.redirected_to).to eq("/done/ada")
     end
 
-    it "clears the answers" do
+    it "replaces the answers with the completed marker" do
       expect(wizard.answer).to be_nil
     end
 

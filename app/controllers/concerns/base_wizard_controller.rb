@@ -54,11 +54,12 @@ private
   delegate :current_step, :current_step_name, to: :wizard, private: true
 
   # The completed path and the success message are built before the answers
-  # are cleared, so an override of either can read the answers.
+  # are replaced with the completed marker, so an override of either can
+  # read the answers.
   def complete
     completed_path = wizard_completed_path
     flash[:success] = wizard_success_message
-    wizard.clear_state
+    wizard.mark_completed
     redirect_to completed_path
   end
 
@@ -79,9 +80,12 @@ private
     )
   end
 
-  # A journey whose answers are gone, because they expired or the state_key
-  # is not known, goes to the exit page with a message to start again.
+  # A finished journey, opened again with Back, goes to the exit page with
+  # no message. A journey whose answers are gone, because they expired or
+  # the state_key is not known, goes to the exit page with a message to
+  # start again.
   def exit_expired_journey
+    return redirect_to wizard.exit_path if wizard.completed?
     return unless wizard.answers_expired?
 
     flash[:warning] = t("base_wizard.answers_expired")
