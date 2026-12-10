@@ -77,7 +77,7 @@ flowchart TB
 
   subgraph storage["Storage"]
     direction LR
-    store["BaseWizard::StateStore"] -- reads and writes --> cache[("Rails.cache<br/>key: wizard, context, state_key")]
+    store["BaseWizard::StateStore"] -- reads and writes --> cache[("Rails.cache<br/>key: wizard, context, owner, state_key")]
   end
 
   legend ~~~ routing
