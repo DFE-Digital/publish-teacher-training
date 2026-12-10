@@ -177,14 +177,15 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
-  describe "#mark_completed" do
+  describe "#finish_journey" do
     before do
       save(:first, name: "Ada")
-      wizard_on(:check_answers).mark_completed
+      wizard_on(:check_answers).finish_journey
     end
 
-    it "replaces the answers with the completed marker" do
-      expect(BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).read).to eq(_journey_completed: true)
+    it "replaces the answers with the gem's completed marker" do
+      expect(BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).read.keys)
+        .to contain_exactly(:completed, :completed_at)
     end
 
     it "makes the journey completed on every step" do

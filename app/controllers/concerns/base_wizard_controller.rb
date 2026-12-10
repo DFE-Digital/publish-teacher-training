@@ -66,13 +66,13 @@ private
 
   delegate :current_step, :current_step_name, to: :wizard, private: true
 
-  # The completed path and the success message are built before the answers
-  # are replaced with the completed marker, so an override of either can
-  # read the answers.
+  # The completed path and the success message are built before
+  # finish_journey replaces the answers, so an override of either can read
+  # the answers.
   def complete
     completed_path = wizard_completed_path
     flash[:success] = wizard_success_message
-    wizard.mark_completed
+    wizard.finish_journey
     redirect_to completed_path
   end
 
