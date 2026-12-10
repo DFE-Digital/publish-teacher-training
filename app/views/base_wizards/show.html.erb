@@ -1,8 +1,5 @@
 <% content_for(:breadcrumbs) do %>
-  <%= render GovukComponent::BackLinkComponent.new(
-    text: "Back",
-    href: wizard.previous_step_path(fallback: wizard.exit_path),
-  ) %>
+  <%= govuk_back_link_to(wizard.previous_step_path(fallback: wizard.exit_path)) %>
 <% end %>
 
 <div class="govuk-grid-row">
