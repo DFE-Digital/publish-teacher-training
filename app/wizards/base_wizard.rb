@@ -28,7 +28,6 @@ class BaseWizard
 
   CACHE_EXPIRY = 24.hours
   COMPLETED_EXPIRY = 1.hour
-  COMPLETED_KEY = :_journey_completed
   RESERVED_STEP_IDS = %i[check_answers exit].freeze
 
   class_attribute :form_steps, default: {}
@@ -196,15 +195,14 @@ class BaseWizard
     step_id if form_steps.key?(step_id)
   end
 
-  # Replaces the answers with a marker that the journey is finished. The
-  # marker expires after COMPLETED_EXPIRY, not CACHE_EXPIRY. Back and a
-  # second submit then find a finished journey, not expired answers.
-  def mark_completed
-    self.class.repository_for(state_key:, context:, owner:, expires_in: COMPLETED_EXPIRY).save(COMPLETED_KEY => true)
-  end
-
-  def completed?
-    state_store.repository.read[COMPLETED_KEY] == true
+  # Replaces the answers with the gem's completed marker, so the gem's
+  # completed? is true. The gem's mark_completed keeps the answers, and
+  # its repository has one fixed expiry, so this writes the marker through
+  # a repository that expires after COMPLETED_EXPIRY. Back and a second
+  # submit then find a finished journey, not expired answers.
+  def finish_journey
+    self.class.repository_for(state_key:, context:, owner:, expires_in: COMPLETED_EXPIRY)
+      .save(completed: true, completed_at: Time.current)
   end
 
   # True on any step after the first when nothing is saved for this

@@ -37,7 +37,7 @@ RSpec.describe BaseWizardController do
 
   let(:wizard) do
     Struct.new(:answer) {
-      def mark_completed
+      def finish_journey
         self.answer = nil
       end
     }.new("ada")
