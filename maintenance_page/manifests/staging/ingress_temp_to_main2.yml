@@ -11,6 +11,6 @@ spec:
       - pathType: ImplementationSpecific
         backend:
           service:
-            name: publish-staging
+            name: publish-staging-find
             port:
               number: 80
