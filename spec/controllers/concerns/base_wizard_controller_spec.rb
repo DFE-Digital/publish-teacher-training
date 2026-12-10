@@ -43,6 +43,8 @@ RSpec.describe BaseWizardController do
     }.new("ada")
   end
 
+  before { controller.wizard = wizard }
+
   it "keeps the wizard and its step readers private" do
     expect(test_class.private_method_defined?(:wizard)).to be(true)
     expect(test_class.private_method_defined?(:current_step)).to be(true)
@@ -81,10 +83,7 @@ RSpec.describe BaseWizardController do
     let(:wizard) { instance_double(BaseWizard, completed?: completed, answers_expired?: expired, exit_path: "/exit") }
     let(:completed) { false }
 
-    before do
-      controller.wizard = wizard
-      controller.send(:exit_expired_journey)
-    end
+    before { controller.send(:exit_expired_journey) }
 
     context "when the answers are gone" do
       let(:expired) { true }
@@ -130,10 +129,7 @@ RSpec.describe BaseWizardController do
     let(:final_step) { false }
     let(:answered) { false }
 
-    before do
-      controller.wizard = wizard
-      controller.send(:redirect_to_first_invalid_step)
-    end
+    before { controller.send(:redirect_to_first_invalid_step) }
 
     context "when every step before the current step is valid" do
       let(:valid_path) { true }
@@ -184,8 +180,6 @@ RSpec.describe BaseWizardController do
     let(:step) { instance_double(BaseWizard::CheckAnswers, valid?: true) }
     let(:wizard) { instance_double(BaseWizard, current_step: step) }
 
-    before { controller.wizard = wizard }
-
     it "shows the step errors with show_errors" do
       controller.params = ActionController::Parameters.new(show_errors: "true")
       controller.show
@@ -211,10 +205,7 @@ RSpec.describe BaseWizardController do
       )
     end
 
-    before do
-      controller.wizard = wizard
-      controller.update
-    end
+    before { controller.update }
 
     context "when an answer is no longer valid" do
       let(:step_id) { :second }
@@ -236,10 +227,7 @@ RSpec.describe BaseWizardController do
   end
 
   describe "#complete" do
-    before do
-      controller.wizard = wizard
-      controller.send(:complete)
-    end
+    before { controller.send(:complete) }
 
     it "builds the completed path before it replaces the answers" do
       expect(controller.redirected_to).to eq("/done/ada")
