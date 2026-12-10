@@ -120,7 +120,7 @@ RSpec.describe BaseWizardController do
       Struct.new(:valid_path_to_current_step?, :final_step?, :answered) {
         def invalid_steps = [Struct.new(:step_id).new(:first)]
 
-        def answered?(step_id) = answered && step_id == :first
+        def step_data_exists?(step_id) = answered && step_id == :first
 
         def invalid_step_path(step_id, show_errors: false)
           show_errors ? "/wizard/key/#{step_id}?show_errors=true" : "/wizard/key/#{step_id}"

@@ -123,7 +123,7 @@ private
     return if wizard.valid_path_to_current_step?
 
     step_id = wizard.invalid_steps.first.step_id
-    show_errors = wizard.final_step? && wizard.answered?(step_id)
+    show_errors = wizard.final_step? && wizard.step_data_exists?(step_id)
     redirect_to wizard.invalid_step_path(step_id, show_errors:)
   end
 end
