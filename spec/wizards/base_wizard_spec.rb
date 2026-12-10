@@ -304,32 +304,69 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
-  describe "#first_invalid_step_path" do
-    it "is the path of the first step that is not answered" do
-      save(:first, name: "Ada")
-
-      expect(wizard_on(:check_answers).first_invalid_step_path).to eq("/wizard/#{state_key}/second")
+  describe "#invalid_step_path" do
+    it "is the path of the step" do
+      expect(wizard_on(:check_answers).invalid_step_path(:second)).to eq("/wizard/#{state_key}/second")
     end
 
     it "returns to check answers and shows the errors, with show_errors" do
-      save(:first, name: "Ada")
-
-      expect(wizard_on(:check_answers).first_invalid_step_path(show_errors: true))
+      expect(wizard_on(:check_answers).invalid_step_path(:second, show_errors: true))
         .to eq("/wizard/#{state_key}/second?return_to_review=second&show_errors=true")
     end
   end
 
-  describe "#first_invalid_step_answered?" do
-    it "is true when the first invalid step has a saved answer that is no longer valid" do
+  describe "#answered?" do
+    it "is true when the step has a saved answer, even one that is no longer valid" do
       BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
 
-      expect(wizard_on(:check_answers).first_invalid_step_answered?).to be(true)
+      expect(wizard_on(:check_answers).answered?(:second)).to be(true)
     end
 
-    it "is false when the first invalid step was never answered" do
+    it "is false when the step was never answered" do
       save(:first, name: "Ada")
 
-      expect(wizard_on(:check_answers).first_invalid_step_answered?).to be(false)
+      expect(wizard_on(:check_answers).answered?(:second)).to be(false)
+    end
+  end
+
+  describe "#step_id_from_errors" do
+    it "is the first step that is not valid after a failed check answers submit, without validating again" do
+      save(:first, name: "Ada")
+      wizard = wizard_on(:check_answers)
+      expect(wizard.save_current_step).to be(false)
+
+      allow(wizard).to receive(:invalid_steps).and_call_original
+
+      expect(wizard.step_id_from_errors).to eq(:second)
+      expect(wizard).not_to have_received(:invalid_steps)
+    end
+
+    it "is nil when the commit fails, because commit errors are on :base" do
+      stub_const("BaseWizardSpecFailingCommit", Class.new do
+        def initialize(repository:, step:) # rubocop:disable Lint/UnusedMethodArgument
+          @step = step
+        end
+
+        def execute
+          @step.errors.add(:base, "Could not save")
+          { success: false }
+        end
+      end)
+      stub_const("BaseWizardSpecFailingWizard", Class.new(BaseWizardSpecWizard) { commit_with BaseWizardSpecFailingCommit })
+      BaseWizardSpecFailingWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "blue")
+
+      wizard = BaseWizardSpecFailingWizard.new(state_key:, context:, owner:, current_step: :check_answers,
+                                               current_step_params: ActionController::Parameters.new)
+
+      expect(wizard.save_current_step).to be(false)
+      expect(wizard.step_id_from_errors).to be_nil
+    end
+
+    it "is nil on a form step" do
+      wizard = wizard_on(:first, first: { name: "" })
+      expect(wizard.save_current_step).to be(false)
+
+      expect(wizard.step_id_from_errors).to be_nil
     end
   end
 

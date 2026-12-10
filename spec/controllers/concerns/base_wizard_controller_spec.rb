@@ -117,9 +117,13 @@ RSpec.describe BaseWizardController do
 
   describe "#redirect_to_first_invalid_step" do
     let(:wizard) do
-      Struct.new(:valid_path_to_current_step?, :final_step?, :first_invalid_step_answered?) {
-        def first_invalid_step_path(show_errors:)
-          show_errors ? "/wizard/key/first?show_errors=true" : "/wizard/key/first"
+      Struct.new(:valid_path_to_current_step?, :final_step?, :answered) {
+        def invalid_steps = [Struct.new(:step_id).new(:first)]
+
+        def answered?(step_id) = answered && step_id == :first
+
+        def invalid_step_path(step_id, show_errors: false)
+          show_errors ? "/wizard/key/#{step_id}?show_errors=true" : "/wizard/key/#{step_id}"
         end
       }.new(valid_path, final_step, answered)
     end
@@ -202,9 +206,8 @@ RSpec.describe BaseWizardController do
       instance_double(
         BaseWizard,
         save_current_step: false,
-        final_step?: true,
-        invalid_steps: invalid_steps,
-        first_invalid_step_path: "/wizard/key/second?show_errors=true",
+        step_id_from_errors: step_id,
+        invalid_step_path: "/wizard/key/second?show_errors=true",
       )
     end
 
@@ -214,16 +217,16 @@ RSpec.describe BaseWizardController do
     end
 
     context "when an answer is no longer valid" do
-      let(:invalid_steps) { [instance_double(BaseWizard::CheckAnswers)] }
+      let(:step_id) { :second }
 
       it "goes to the step of that answer, with its errors shown" do
-        expect(wizard).to have_received(:first_invalid_step_path).with(show_errors: true)
+        expect(wizard).to have_received(:invalid_step_path).with(:second, show_errors: true)
         expect(controller.redirected_to).to eq("/wizard/key/second?show_errors=true")
       end
     end
 
     context "when every answer is valid but the commit fails" do
-      let(:invalid_steps) { [] }
+      let(:step_id) { nil }
 
       it "shows check answers again with its errors" do
         expect(controller.redirected_to).to be_nil
