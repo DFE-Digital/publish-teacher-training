@@ -55,17 +55,30 @@ RSpec.describe BaseWizard, type: :wizard do
   after { Rails.cache.clear }
 
   def wizard_on(step, params = {})
-    BaseWizardSpecWizard.new(
+    build_wizard(step, current_step_params: ActionController::Parameters.new(params))
+  end
+
+  # A wizard with no request params, for a different class, owner or
+  # state key. wizard_on takes no keywords, so its params hash is not read
+  # as keywords.
+  def build_wizard(step, wizard_class: BaseWizardSpecWizard, **overrides)
+    wizard_class.new(
       state_key:,
       context:,
       owner:,
       current_step: step,
-      current_step_params: ActionController::Parameters.new(params),
+      current_step_params: ActionController::Parameters.new,
+      **overrides,
     )
   end
 
   def save(step, attributes)
     expect(wizard_on(step, step => attributes).save_current_step).to be(true)
+  end
+
+  def save_every_step
+    save(:first, name: "Ada")
+    save(:second, colour: "blue")
   end
 
   describe ".start" do
@@ -105,7 +118,7 @@ RSpec.describe BaseWizard, type: :wizard do
       stub_const("BaseWizardSpecNoCommit", Class.new(described_class) { step :first, BaseWizardSpecFirst })
 
       expect {
-        BaseWizardSpecNoCommit.new(state_key:, context:, owner:)
+        build_wizard(:first, wizard_class: BaseWizardSpecNoCommit)
       }.to raise_error(NotImplementedError, "BaseWizardSpecNoCommit must call commit_with")
     end
   end
@@ -146,8 +159,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "has every step valid on check answers once every step is saved" do
-      save(:first, name: "Ada")
-      save(:second, colour: "blue")
+      save_every_step
 
       expect(wizard_on(:check_answers)).to have_flow_path(%i[first second check_answers])
       expect(wizard_on(:check_answers)).to have_valid_path(%i[first second check_answers])
@@ -218,8 +230,7 @@ RSpec.describe BaseWizard, type: :wizard do
 
   describe "after a Change link" do
     it "continues to check answers when every step is saved" do
-      save(:first, name: "Ada")
-      save(:second, colour: "blue")
+      save_every_step
 
       expect(wizard_on(:first, return_to_review: "first")).to have_next_step(:check_answers)
     end
@@ -231,8 +242,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "goes back to check answers when every step is valid" do
-      save(:first, name: "Ada")
-      save(:second, colour: "blue")
+      save_every_step
 
       expect(wizard_on(:second, return_to_review: "second")).to have_previous_step(:check_answers)
     end
@@ -244,8 +254,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "goes back to check answers when the edit on this step is not valid" do
-      save(:first, name: "Ada")
-      save(:second, colour: "blue")
+      save_every_step
 
       wizard = wizard_on(:first, return_to_review: "first", first: { name: "" })
 
@@ -266,8 +275,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "runs the commit operation on check answers, which posts no step params" do
-      save(:first, name: "Ada")
-      save(:second, colour: "blue")
+      save_every_step
       wizard = wizard_on(:check_answers)
 
       expect(wizard.save_current_step).to be(true)
@@ -290,8 +298,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "is empty when every step is answered" do
-      save(:first, name: "Ada")
-      save(:second, colour: "blue")
+      save_every_step
 
       expect(wizard_on(:check_answers).invalid_steps).to be_empty
     end
@@ -349,8 +356,7 @@ RSpec.describe BaseWizard, type: :wizard do
       stub_const("BaseWizardSpecFailingWizard", Class.new(BaseWizardSpecWizard) { commit_with BaseWizardSpecFailingCommit })
       BaseWizardSpecFailingWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "blue")
 
-      wizard = BaseWizardSpecFailingWizard.new(state_key:, context:, owner:, current_step: :check_answers,
-                                               current_step_params: ActionController::Parameters.new)
+      wizard = build_wizard(:check_answers, wizard_class: BaseWizardSpecFailingWizard)
 
       expect(wizard.save_current_step).to be(false)
       expect(wizard.step_id_from_errors).to be_nil
@@ -417,7 +423,7 @@ RSpec.describe BaseWizard, type: :wizard do
     it "keeps journeys with different owners apart" do
       save(:first, name: "Ada")
 
-      other = BaseWizardSpecWizard.new(state_key:, context:, owner: "user-2", current_step: :second)
+      other = build_wizard(:second, owner: "user-2")
 
       expect(other.step(:first).name).to be_nil
       expect(other).to be_answers_expired
@@ -426,7 +432,7 @@ RSpec.describe BaseWizard, type: :wizard do
     it "keeps journeys with different state keys apart" do
       save(:first, name: "Ada")
 
-      other = BaseWizardSpecWizard.new(state_key: "other", context:, owner:, current_step: :second)
+      other = build_wizard(:second, state_key: "other")
 
       expect(other.step(:first).name).to be_nil
     end
