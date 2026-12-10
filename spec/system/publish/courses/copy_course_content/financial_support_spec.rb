@@ -79,15 +79,15 @@ RSpec.describe "Copy course content - financial support and fees", service: :pub
     @source_course = create(
       :course,
       provider: @provider,
+      fee_uk_eu: 5,
+      fee_international: 8,
+      fee_schedule: "Apple",
+      additional_fees: "Orange",
+      financial_support: "Pear",
       enrichments: [
         build(
           :course_enrichment,
           :initial_draft,
-          fee_uk_eu: 5,
-          fee_international: 8,
-          fee_schedule: "Apple",
-          additional_fees: "Orange",
-          financial_support: "Pear",
         ),
       ],
     )

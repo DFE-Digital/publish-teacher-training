@@ -4,10 +4,10 @@ require "rails_helper"
 require Rails.root.join("db/data/20261210121709_backfill_course_fees")
 
 describe BackfillCourseFees do
-  let(:fee_columns) { CourseEnrichment::FEE_ATTRIBUTES.map(&:to_s) }
+  let(:fee_columns) { Course::FEE_ATTRIBUTES.map(&:to_s) }
 
   def run_backfill
-    Course.update_all(CourseEnrichment::FEE_ATTRIBUTES.index_with(nil))
+    Course.update_all(Course::FEE_ATTRIBUTES.index_with(nil))
     described_class.new.up
   end
 

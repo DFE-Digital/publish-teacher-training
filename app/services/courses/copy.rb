@@ -69,6 +69,14 @@ module Courses
 
     def self.get_present_fields_in_source_course(fields, source_course, course)
       fields.filter_map do |name, field|
+        if course_field?(field)
+          source_value = source_course[field]
+          next if source_value.blank?
+
+          course.assign_attributes(field => source_value)
+          next [name, field, course]
+        end
+
         source_value = source_course.enrichment_attribute(field)
         next if source_value.blank?
 
@@ -77,6 +85,10 @@ module Courses
 
         [name, field, enrichment_to_update]
       end
+    end
+
+    def self.course_field?(field)
+      Course::FEE_ATTRIBUTES.include?(field.to_sym)
     end
 
     def self.get_boolean_fields(fields, source_course, course)

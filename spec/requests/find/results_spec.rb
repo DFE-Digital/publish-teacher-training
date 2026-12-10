@@ -123,7 +123,7 @@ describe "/results" do
     let(:bexley) { create(:provider, provider_name: "Bexley SCITT") }
 
     def create_course(provider:, course_code:, funding: "fee", fee: nil)
-      create(:course, :secondary, :with_full_time_sites, :published, provider:, course_code:, funding:, name: "Mathematics", subjects: [mathematics], master_subject_id: mathematics.id, enrichments: [build(:course_enrichment, :published, fee_uk_eu: fee)])
+      create(:course, :secondary, :with_full_time_sites, :published, provider:, course_code:, funding:, name: "Mathematics", subjects: [mathematics], master_subject_id: mathematics.id, fee_uk_eu: fee, enrichments: [build(:course_enrichment, :published)])
     end
 
     def cards

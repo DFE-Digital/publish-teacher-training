@@ -30,13 +30,6 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
     then_courses_without_fees_appear_at_the_bottom
   end
 
-  scenario "uses latest published enrichment for fee ordering" do
-    given_there_is_a_course_with_multiple_enrichments
-    when_i_visit_the_find_results_page
-    and_i_sort_by_lowest_international_fee
-    then_the_latest_enrichment_fee_is_used_for_ordering
-  end
-
   scenario "ordering courses by lowest international fee when location is present" do
     given_there_are_fee_courses_at_different_locations_with_different_international_fees
     when_i_visit_the_find_results_page_with_london_location
@@ -51,19 +44,22 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
            provider:,
            name: "Expensive Course",
            course_code: "EXP1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 15_000)])
+           fee_international: 15_000,
+           enrichments: [build(:course_enrichment, :published)])
 
     create(:course, :published, :with_full_time_sites,
            provider:,
            name: "Cheap Course",
            course_code: "CHP1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 5000)])
+           fee_international: 5000,
+           enrichments: [build(:course_enrichment, :published)])
 
     create(:course, :published, :with_full_time_sites,
            provider:,
            name: "Mid Course",
            course_code: "MID1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 10_000)])
+           fee_international: 10_000,
+           enrichments: [build(:course_enrichment, :published)])
   end
 
   def given_there_are_fee_and_salary_courses
@@ -73,13 +69,15 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
            provider:,
            name: "Fee Course",
            course_code: "FEE1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 15_000)])
+           fee_international: 15_000,
+           enrichments: [build(:course_enrichment, :published)])
 
     create(:course, :published, :with_full_time_sites, :salary,
            provider:,
            name: "Salary Course",
            course_code: "SAL1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 100)])
+           fee_international: 100,
+           enrichments: [build(:course_enrichment, :published)])
   end
 
   def given_there_are_courses_with_and_without_international_fees
@@ -89,38 +87,15 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
            provider:,
            name: "Course With Fee",
            course_code: "FEE1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 10_000)])
+           fee_international: 10_000,
+           enrichments: [build(:course_enrichment, :published)])
 
     create(:course, :published, :with_full_time_sites,
            provider:,
            name: "Course Without Fee",
            course_code: "NUL1",
-           enrichments: [build(:course_enrichment, :published, fee_international: nil)])
-  end
-
-  def given_there_is_a_course_with_multiple_enrichments
-    provider = create(:provider, provider_name: "Test Provider")
-
-    course_with_multiple_enrichments = create(:course, :with_full_time_sites,
-                                              provider:,
-                                              name: "Updated Fee Course",
-                                              course_code: "UPD1")
-
-    create(:course_enrichment, :published,
-           course: course_with_multiple_enrichments,
-           fee_international: 20_000,
-           last_published_timestamp_utc: 10.days.ago)
-
-    create(:course_enrichment, :published,
-           course: course_with_multiple_enrichments,
-           fee_international: 5000,
-           last_published_timestamp_utc: 1.day.ago)
-
-    create(:course, :published, :with_full_time_sites,
-           provider:,
-           name: "Standard Course",
-           course_code: "STD1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 10_000)])
+           fee_international: nil,
+           enrichments: [build(:course_enrichment, :published)])
   end
 
   def when_i_visit_the_find_results_page
@@ -155,13 +130,6 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
     ])
   end
 
-  def then_the_latest_enrichment_fee_is_used_for_ordering
-    expect(result_titles).to eq([
-      "Test Provider Updated Fee Course (UPD1)",
-      "Test Provider Standard Course (STD1)",
-    ])
-  end
-
   def given_there_are_fee_courses_at_different_locations_with_different_international_fees
     london = build(:location, :london)
     romford = build(:location, :romford)
@@ -172,7 +140,8 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
            provider:,
            name: "Expensive Course",
            course_code: "EXP1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 15_000)]).tap do |course|
+           fee_international: 15_000,
+           enrichments: [build(:course_enrichment, :published)]).tap do |course|
              create(:course_school, course:, gias_school: create(:gias_school, latitude: london.latitude, longitude: london.longitude))
            end
 
@@ -180,7 +149,8 @@ RSpec.describe "Search results ordering by international fee", :js, service: :fi
            provider:,
            name: "Cheap Course",
            course_code: "CHP1",
-           enrichments: [build(:course_enrichment, :published, fee_international: 5000)]).tap do |course|
+           fee_international: 5000,
+           enrichments: [build(:course_enrichment, :published)]).tap do |course|
              create(:course_school, course:, gias_school: create(:gias_school, latitude: romford.latitude, longitude: romford.longitude))
            end
   end

@@ -659,6 +659,8 @@ en:
     attributes:
       course:
         name: "Title"
+        fee_uk_eu: "Course fee for UK and EU students"
+        fee_international: "Course fee for international students"
       course/funding:
         salary: Salary
         apprenticeship: Salary (apprenticeship)
@@ -736,6 +738,16 @@ en:
               blank: "^Select an age range"
             program_type:
               blank: "^Select a funding type"
+            fee_uk_eu:
+              blank: "^Enter fee for UK citizens"
+              greater_than_or_equal_to: "must be greater than or equal to £0"
+              less_than_or_equal_to: "must be less than or equal to £100,000"
+              not_an_integer: "must not include pence, like 1000 or 1500"
+            fee_international:
+              blank: "^Enter fee for non-UK citizens"
+              greater_than_or_equal_to: "must be greater than or equal to £0"
+              less_than_or_equal_to: "must be less than or equal to £100,000"
+              not_an_integer: "must not include pence, like 1000 or 1500"
             subjects:
               blank: "^There is a problem with this course. Contact support to fix it (Error: S)"
               course_creation: "^Select a subject"

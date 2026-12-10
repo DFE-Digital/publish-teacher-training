@@ -67,10 +67,11 @@ private
     expect(page).to have_content "additional fees"
     expect(page).to have_content "financial support"
 
-    enrichment = course.reload.enrichments.find_or_initialize_draft
-    expect(enrichment.fee_schedule).to eq("fee schedule")
-    expect(enrichment.additional_fees).to eq("additional fees")
-    expect(enrichment.financial_support).to eq("financial support")
+    expect(course.reload).to have_attributes(
+      fee_schedule: "fee schedule",
+      additional_fees: "additional fees",
+      financial_support: "financial support",
+    )
   end
 
   def then_i_see_an_error_message

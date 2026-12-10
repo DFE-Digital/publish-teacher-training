@@ -105,9 +105,7 @@ RSpec.describe "Editing funding type", travel: mid_cycle(2026) do
   end
 
   def and_the_course_fee_is_updated
-    enrichment = course.reload.enrichments.find_or_initialize_draft
-
-    expect(enrichment.fee_uk_eu).to eq(@new_uk_fee)
+    expect(course.reload.fee_uk_eu).to eq(@new_uk_fee)
   end
 
   def and_the_course_salary_is_updated

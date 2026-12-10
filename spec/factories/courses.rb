@@ -31,6 +31,17 @@ FactoryBot.define do
     degree_subject_requirements { "Completed at least one programming module." }
     is_send { false }
     first_published_at { nil }
+    fee_uk_eu { Faker::Number.within(range: 0..100_000).to_i }
+    fee_international { Faker::Number.within(range: 0..100_000).to_i }
+    fee_schedule { Faker::Lorem.sentence }
+    additional_fees { Faker::Lorem.sentence }
+    financial_support do
+      [
+        "Please get in contact with the school for any further details.",
+        "Bursaries and scholarships are available to trainees",
+        "DfE bursaries are available for select trainees",
+      ].sample
+    end
 
     # Same unique-index collision issue as providers — see spec/support/changed_at_collision_fix.rb
     sequence(:changed_at) { |n| Time.zone.at(n).utc }
@@ -207,6 +218,15 @@ FactoryBot.define do
       funding { :salary }
     end
 
+    trait :without_fees do
+      fee_uk_eu { nil }
+      fee_international { nil }
+      fee_schedule { nil }
+      additional_fees { nil }
+      financial_support { nil }
+      fee_details { nil }
+    end
+
     trait :fee_type_based do
       program_type do
         %i[higher_education_programme
@@ -378,12 +398,12 @@ FactoryBot.define do
             :course_enrichment,
             :published,
             course_length: "4 years",
-            fee_uk_eu: nil,
-            fee_international: nil,
             required_qualifications: nil,
           ),
         ]
       end
+      fee_uk_eu { nil }
+      fee_international { nil }
       open
       undergraduate
       with_full_time_sites

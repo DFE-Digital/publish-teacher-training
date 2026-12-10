@@ -25,14 +25,12 @@ RSpec.describe "Viewing long form course content for fees and financial support"
   end
 
   def then_i_see_the_long_form_content
-    enrichment = @course.enrichments.first
-
     expect(page).to have_content("The course fees for #{@course.cycle_range} are as follows:")
     expect(page).to have_content("£2,500")
     expect(page).to have_content("£3,500")
-    expect(page).to have_content(enrichment.fee_schedule)
-    expect(page).to have_content(enrichment.additional_fees)
-    expect(page).to have_content(enrichment.financial_support)
+    expect(page).to have_content(@course.fee_schedule)
+    expect(page).to have_content(@course.additional_fees)
+    expect(page).to have_content(@course.financial_support)
   end
 
   def given_a_published_course_exists
@@ -43,15 +41,15 @@ RSpec.describe "Viewing long form course content for fees and financial support"
       :with_special_education_needs,
       :published,
       :open,
+      fee_uk_eu: 2500,
+      fee_international: 3500,
+      fee_schedule: "Fee schedule",
+      additional_fees: "Additional fees",
+      financial_support: "Support of finances",
       enrichments: [
         build(
           :course_enrichment,
           :published,
-          fee_uk_eu: 2500,
-          fee_international: 3500,
-          fee_schedule: "Fee schedule",
-          additional_fees: "Additional fees",
-          financial_support: "Support of finances",
         ),
       ],
       name: "Art and design (SEND)",

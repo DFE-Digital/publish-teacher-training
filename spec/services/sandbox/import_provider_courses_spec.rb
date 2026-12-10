@@ -92,11 +92,8 @@ RSpec.describe Sandbox::ImportProviderCourses do
 
     expect(imported_course).to be_is_published
     expect(imported_course.first_published_at).to be_present
-    expect(imported_course.enrichments.sole).to have_attributes(
-      status: "published",
-      fee_uk_eu: 10_050,
-      course_length: "OneYear",
-    )
+    expect(imported_course.fee_uk_eu).to eq(10_050)
+    expect(imported_course.enrichments.sole).to have_attributes(status: "published", course_length: "OneYear")
   end
 
   context "when the course is published here with version 1 content" do

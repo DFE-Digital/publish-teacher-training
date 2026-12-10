@@ -110,26 +110,6 @@ RSpec.describe CourseEnrichment do
   end
 
   #
-  # Conditional fee fields (fee-based only)
-  #
-  # fee_conditional = ->(rec) { rec.course.funding_type == "fee" } removed this functionality, can be added below to the shared example if needed
-  # Conditional logic is implemented on the shared example, however I have not added it here as the fields.
-  it_behaves_like "versioned_presence_field",
-                  field: :fee_schedule,
-                  required_in: { 1 => false, 2 => false },
-                  word_limit: 50
-
-  it_behaves_like "versioned_presence_field",
-                  field: :additional_fees,
-                  required_in: { 1 => false, 2 => false },
-                  word_limit: 50
-
-  it_behaves_like "versioned_presence_field",
-                  field: :financial_support,
-                  required_in: { 1 => false, 2 => false },
-                  word_limit: [250, 50]
-
-  #
   # Salary fee details (jsonb accessor, no validation yet)
   #
   describe "salary_fee_details" do
@@ -286,56 +266,6 @@ RSpec.describe CourseEnrichment do
       enrichment = create(:course_enrichment, :published)
       enrichment.withdraw
       expect(enrichment.status).to eq("withdrawn")
-    end
-  end
-
-  describe "syncing fees to the course" do
-    let(:course) { create(:course) }
-    let(:fees) do
-      {
-        "fee_uk_eu" => 9535,
-        "fee_international" => 17_000,
-        "fee_schedule" => "Termly",
-        "additional_fees" => "Uniform",
-        "financial_support" => "Bursaries",
-        "fee_details" => "Legacy details",
-      }
-    end
-
-    def course_fees
-      course.reload.attributes.slice(*CourseEnrichment::FEE_ATTRIBUTES.map(&:to_s))
-    end
-
-    it "copies the fees to the course when the enrichment is created" do
-      create(:course_enrichment, course:, **fees)
-
-      expect(course_fees).to eq(fees)
-    end
-
-    it "copies changed fees to the course from the latest enrichment" do
-      enrichment = create(:course_enrichment, :published, course:)
-
-      enrichment.update!(fee_uk_eu: 1000, fee_schedule: nil)
-
-      expect(course_fees).to include("fee_uk_eu" => 1000, "fee_schedule" => nil)
-    end
-
-    it "ignores changes to an older enrichment" do
-      older = create(:course_enrichment, :published, course:, created_at: 1.day.ago)
-      create(:course_enrichment, course:, **fees)
-
-      older.update!(fee_uk_eu: 1)
-
-      expect(course_fees).to eq(fees)
-    end
-
-    it "copies the fees to the new course when an enrichment is rolled over" do
-      enrichment = create(:course_enrichment, :published, course:, **fees)
-      new_course = create(:course)
-
-      Enrichments::CopyToCourseService.new.execute(enrichment:, new_course:)
-
-      expect(new_course.reload.attributes.slice(*fees.keys)).to eq(fees)
     end
   end
 end

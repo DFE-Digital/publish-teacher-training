@@ -34,25 +34,18 @@ RSpec.describe Publish::Courses::AssignTdaAttributesService do
 
     context "when course is postgraduate and contain fees" do
       let(:degree_type) { "postgraduate" }
-      let!(:enrichment) do
-        build(
-          :course_enrichment,
-          :initial_draft,
-          fee_uk_eu: 9200,
-          fee_international: 9000,
-          fee_details: "Some details",
-        ).tap do |course_enrichment|
-          course.enrichments << course_enrichment
-        end
+
+      before do
+        course.update!(fee_uk_eu: 9200, fee_international: 9000, fee_details: "Some details")
+        course.enrichments << build(:course_enrichment, :initial_draft)
       end
 
       it "updates fee details to nil" do
-        expect(service.call).to be_truthy
+        service.call
         expect(course.degree_type).to eq("undergraduate")
-        enrichment.reload
-        expect(enrichment.fee_uk_eu).to be_nil
-        expect(enrichment.fee_details).to be_nil
-        expect(enrichment.fee_international).to be_nil
+        expect(course.fee_uk_eu).to be_nil
+        expect(course.fee_details).to be_nil
+        expect(course.fee_international).to be_nil
       end
     end
   end

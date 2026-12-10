@@ -75,11 +75,11 @@ module Find
 
       private
 
-        def uk_fees(fee_uk = enrichment&.fee_uk_eu)
+        def uk_fees(fee_uk = course.fee_uk_eu)
           t(".fee_value.fee.uk_fees_html", value: content_tag(:b, number_to_currency(fee_uk.to_f))) if fee_uk.present?
         end
 
-        def international_fees(fee_international = enrichment&.fee_international)
+        def international_fees(fee_international = course.fee_international)
           t(".fee_value.fee.international_fees_html", value: content_tag(:b, number_to_currency(fee_international.to_f))) if fee_international.present?
         end
 

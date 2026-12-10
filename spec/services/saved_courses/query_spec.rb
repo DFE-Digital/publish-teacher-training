@@ -146,7 +146,8 @@ RSpec.describe SavedCourses::Query do
           :fee,
           name: "Cheap Course",
           provider: create(:provider, provider_name: "Alpha University"),
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 5000)],
+          fee_uk_eu: 5000,
+          enrichments: [build(:course_enrichment, :published)],
         ),
       )
     end
@@ -161,7 +162,8 @@ RSpec.describe SavedCourses::Query do
           :fee,
           name: "Expensive Course",
           provider: create(:provider, provider_name: "Zeta University"),
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9000)],
+          fee_uk_eu: 9000,
+          enrichments: [build(:course_enrichment, :published)],
         ),
       )
     end
@@ -201,7 +203,8 @@ RSpec.describe SavedCourses::Query do
             provider_name: "Mid University",
             recruitment_cycle: find_or_create(:recruitment_cycle, :previous),
           ),
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 7000)],
+          fee_uk_eu: 7000,
+          enrichments: [build(:course_enrichment, :published)],
         ),
       )
 
@@ -222,7 +225,8 @@ RSpec.describe SavedCourses::Query do
           :fee,
           name: "Cheap Course",
           provider: create(:provider, provider_name: "Alpha University"),
-          enrichments: [build(:course_enrichment, :published, fee_international: 10_000)],
+          fee_international: 10_000,
+          enrichments: [build(:course_enrichment, :published)],
         ),
       )
     end
@@ -237,7 +241,8 @@ RSpec.describe SavedCourses::Query do
           :fee,
           name: "Expensive Course",
           provider: create(:provider, provider_name: "Zeta University"),
-          enrichments: [build(:course_enrichment, :published, fee_international: 18_000)],
+          fee_international: 18_000,
+          enrichments: [build(:course_enrichment, :published)],
         ),
       )
     end

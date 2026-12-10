@@ -84,9 +84,9 @@ private
   end
 
   def then_i_see_the_copied_course_data
-    expect(find_field("When are the fees due? Is there a payment schedule? (optional)").value).to eq @copied_course.enrichment_attribute("fee_schedule")
-    expect(find_field("Are there any additional fees or costs? (optional)").value).to eq @copied_course.enrichment_attribute("additional_fees")
-    expect(find_field("Does your organisation offer any financial support? (optional)").value).to eq @copied_course.enrichment_attribute("financial_support")
+    expect(find_field("When are the fees due? Is there a payment schedule? (optional)").value).to eq @copied_course.fee_schedule
+    expect(find_field("Are there any additional fees or costs? (optional)").value).to eq @copied_course.additional_fees
+    expect(find_field("Does your organisation offer any financial support? (optional)").value).to eq @copied_course.financial_support
   end
 
   def when_i_visit_the_fees_and_financial_support_edit_page

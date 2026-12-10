@@ -313,7 +313,9 @@ RSpec.describe Courses::SummaryCardComponent, type: :component do
         :fee_type_based,
         name: "Physics with Drama",
         subjects:,
-        enrichments: [create(:course_enrichment, :published, fee_uk_eu:, fee_international:)],
+        fee_uk_eu:,
+        fee_international:,
+        enrichments: [create(:course_enrichment, :published)],
       )
     end
 

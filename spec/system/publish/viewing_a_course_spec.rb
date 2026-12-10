@@ -332,8 +332,6 @@ private
       :course_enrichment,
       :published,
       course_length: :TwoYears,
-      fee_uk_eu: 9250,
-      fee_international: 14_000,
     )
   end
 
@@ -346,8 +344,6 @@ private
       :course_enrichment,
       :subsequent_draft,
       course_length: :TwoYears,
-      fee_uk_eu: 9250,
-      fee_international: 14_000,
     )
   end
 
@@ -514,6 +510,8 @@ private
       :secondary,
       enrichments: [course_enrichment],
       funding: "fee",
+      fee_uk_eu: 9250,
+      fee_international: 14_000,
       subjects: [build(:secondary_subject, :spanish)],
     )
   end
