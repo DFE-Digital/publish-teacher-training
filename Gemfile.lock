@@ -50,7 +50,7 @@ GIT
 
 GIT
   remote: https://github.com/DFE-Digital/omniauth-govuk-one-login.git
-  revision: 612b3725487853def86fbc8b40a3b7c34b9b13ad
+  revision: 1b9ecffa6ea26debccf89222f3c4bfc25581a16c
   tag: v1.5.2
   specs:
     omniauth_govuk_one_login (1.5.2)
