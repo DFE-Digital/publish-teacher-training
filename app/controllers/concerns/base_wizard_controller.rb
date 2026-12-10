@@ -90,11 +90,14 @@ private
 
   # A step opens only when every step before it is valid. A journey that
   # skips a step, or whose answers expired, goes back to the first step
-  # that is not answered. This runs on show only, because update on check
-  # answers sends the user to the step with its errors shown.
+  # that is not valid. On check answers, a step whose saved answer is no
+  # longer valid opens with its errors shown, and Continue returns to
+  # check answers. This runs on show only, because update on check answers
+  # sends the user to the step with its errors shown.
   def redirect_to_first_invalid_step
     return if wizard.valid_path_to_current_step?
 
-    redirect_to wizard.first_invalid_step_path
+    show_errors = wizard.final_step? && wizard.first_invalid_step_answered?
+    redirect_to wizard.first_invalid_step_path(show_errors:)
   end
 end

@@ -170,6 +170,15 @@ class BaseWizard
     resolve_step_path(step_id, return_to_review: step_id, show_errors: true)
   end
 
+  # True when the first invalid step has a saved answer, so the answer
+  # was given and is no longer valid. False when the step was never
+  # answered.
+  def first_invalid_step_answered?
+    saved_names = state_store.repository.read.to_h.keys.map(&:to_s)
+
+    invalid_steps.first.class.attribute_names.intersect?(saved_names)
+  end
+
   # True on any step after the first when nothing is saved for this
   # journey. The first step with nothing saved is a new journey.
   def answers_expired?
