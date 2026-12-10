@@ -17,9 +17,13 @@
     <div class="govuk-grid-column-two-thirds">
       <fieldset class="govuk-fieldset">
         <span class="govuk-caption-l"><%= t(".caption") %></span>
+        <h1 class="govuk-heading-l">
+          <%= t(".title") %>
+        </h1>
+
         <%= f.govuk_text_field :query,
             value: params[:query],
-            label: { text: t(".title"), size: "l" },
+            label: { text: t(".title"), hidden: true },
             hint: { text: t(".hint") }, link_errors: true,
             form_group: {
               id: "school-autocomplete",
