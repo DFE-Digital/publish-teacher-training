@@ -5,7 +5,7 @@
 # See guides/base-wizard.md.
 #
 # Answers are kept in Rails.cache under a key built from the wizard class,
-# the context values and a per-journey state_key. Attribute names must be
+# the context values, the owner and a per-journey state_key. Attribute names must be
 # unique across steps, because the gem stores all answers in one hash.
 # step raises if they are not.
 #
@@ -74,14 +74,14 @@ class BaseWizard
     end
 
     # A new journey, positioned on the first step.
-    def start(context:)
-      new(state_key: SecureRandom.uuid, context:)
+    def start(context:, owner:)
+      new(state_key: SecureRandom.uuid, context:, owner:)
     end
 
-    def repository_for(state_key:, context:, expires_in: CACHE_EXPIRY)
+    def repository_for(state_key:, context:, owner:, expires_in: CACHE_EXPIRY)
       DfE::Wizard::Repository::Cache.new(
         cache: Rails.cache,
-        key: cache_key_for(state_key:, context:),
+        key: cache_key_for(state_key:, context:, owner:),
         expires_in:,
       )
     end
@@ -89,22 +89,27 @@ class BaseWizard
     # The class name is used as it is, so two classes cannot share a key.
     # Each context value is named and escaped, so two different contexts
     # cannot give the same key. The context is sorted by key, so the order
-    # it is built in does not matter.
-    def cache_key_for(state_key:, context:)
+    # it is built in does not matter. The owner, usually the current user,
+    # is always in the key, so a copied URL finds no answers for another
+    # user. A blank owner raises, because every user would share the key.
+    def cache_key_for(state_key:, context:, owner:)
+      raise ArgumentError, "#{name} needs an owner for the cache key" if owner.blank?
+
       parts = context.sort_by { |key, _| key.to_s }.map { |key, value| "#{key}=#{CGI.escape(value.to_s)}" }
 
-      [name, *parts, "state_key=#{CGI.escape(state_key.to_s)}"].join(":")
+      [name, *parts, "owner=#{CGI.escape(owner.to_s)}", "state_key=#{CGI.escape(state_key.to_s)}"].join(":")
     end
   end
 
-  attr_reader :state_key, :context
+  attr_reader :state_key, :context, :owner
 
-  def initialize(state_key:, context: {}, **)
-    super(state_store: StateStore.new(repository: self.class.repository_for(state_key:, context:)), **)
+  def initialize(state_key:, owner:, context: {}, **)
+    super(state_store: StateStore.new(repository: self.class.repository_for(state_key:, context:, owner:)), **)
     raise NotImplementedError, "#{self.class} must call commit_with" if commit_operation.nil?
 
     @state_key = state_key
     @context = context
+    @owner = owner
   end
 
   def steps_processor
@@ -185,7 +190,7 @@ class BaseWizard
   # marker expires after COMPLETED_EXPIRY, not CACHE_EXPIRY. Back and a
   # second submit then find a finished journey, not expired answers.
   def mark_completed
-    self.class.repository_for(state_key:, context:, expires_in: COMPLETED_EXPIRY).save(COMPLETED_KEY => true)
+    self.class.repository_for(state_key:, context:, owner:, expires_in: COMPLETED_EXPIRY).save(COMPLETED_KEY => true)
   end
 
   def completed?
