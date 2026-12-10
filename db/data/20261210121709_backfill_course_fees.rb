@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class BackfillCourseFees < ActiveRecord::Migration[8.1]
+  disable_ddl_transaction!
+
   BATCH_SIZE = 5_000
 
   # The latest enrichment is the one Publish edits, so it wins over an older
