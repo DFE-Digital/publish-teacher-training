@@ -84,6 +84,7 @@ The largest multi-step flow in the app.
 - **Controllers:** `app/controllers/publish/course_wizards_controller.rb`
 - **Views:** `app/views/publish/course_wizards/`
 - **Routes:** `config/routes/publish.rb` (under `/course_wizard/`)
+- **Differs from `BaseWizard`:** a step opens even when a step before it is not valid, for example from a bookmark or a skipped step. `BaseWizard` sends the user to the first step that is not valid.
 
 ### BaseWizard journeys
 
