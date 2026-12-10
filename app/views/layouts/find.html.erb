@@ -74,7 +74,10 @@
       <% if FeatureFlag.candidate_authentication_active? %>
         <%= render GovukComponent::PhaseBannerComponent.new(tag: { text: Settings.environment.label, colour: phase_colour }, text: t(".feedback", link_to: govuk_link_to(t(".feedback_text"), new_find_feedback_path)).html_safe) %>
       <% end %>
-      <%= yield :before_content %>
+      <nav aria-label="Back navigation">
+        <%= yield :before_content %>
+      </nav>
+
       <main class="govuk-main-wrapper" id="main-content" role="main">
         <%= render ActiveBannersComponent.new(interface: :find) %>
 
