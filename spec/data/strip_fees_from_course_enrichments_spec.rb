@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "rails_helper"
-require Rails.root.join("db/data/20261210131806_strip_fees_from_course_enrichments")
+require Rails.root.join("db/data/20261210155056_strip_fees_from_course_enrichments")
 
 describe StripFeesFromCourseEnrichments do
   def add_json(enrichment, json)
