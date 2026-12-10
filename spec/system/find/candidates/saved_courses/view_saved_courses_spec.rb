@@ -399,7 +399,9 @@ RSpec.describe "Viewing my saved courses", service: :find do
       name: "Cheap Course",
       course_code: "CHP1",
       provider: create(:provider, provider_name: "Cheap Provider"),
-      enrichments: [build(:course_enrichment, :published, fee_uk_eu: 5000, fee_international: 10_000)],
+      fee_uk_eu: 5000,
+      fee_international: 10_000,
+      enrichments: [build(:course_enrichment, :published)],
     )
 
     @expensive_course = create(
@@ -411,7 +413,9 @@ RSpec.describe "Viewing my saved courses", service: :find do
       name: "Expensive Course",
       course_code: "EXP1",
       provider: create(:provider, provider_name: "Expensive Provider"),
-      enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9000, fee_international: 18_000)],
+      fee_uk_eu: 9000,
+      fee_international: 18_000,
+      enrichments: [build(:course_enrichment, :published)],
     )
 
     create(:saved_course, course: @expensive_course, candidate: candidate, created_at: 1.hour.ago)

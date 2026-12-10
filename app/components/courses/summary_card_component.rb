@@ -108,10 +108,10 @@ module Courses
       return t(".funding.#{course.funding}") if course.salary? || course.apprenticeship?
 
       uk_fee_line = safe_join([
-        (t(".funding.fee.uk", value: number_to_currency(enrichment.fee_uk_eu.to_f)) if enrichment.fee_uk_eu.present?),
+        (t(".funding.fee.uk", value: number_to_currency(course.fee_uk_eu.to_f)) if course.fee_uk_eu.present?),
         bursary_hint,
       ].compact, " ")
-      international_fee_line = t(".funding.fee.international", value: number_to_currency(enrichment.fee_international.to_f)) if enrichment.fee_international.present?
+      international_fee_line = t(".funding.fee.international", value: number_to_currency(course.fee_international.to_f)) if course.fee_international.present?
 
       safe_join([uk_fee_line, international_fee_line].compact_blank, tag.br)
     end
@@ -153,12 +153,6 @@ module Courses
 
     def incentive_view
       @incentive_view ||= CourseIncentive::View.new(CourseIncentive.new(course))
-    end
-
-    NullEnrichment = Struct.new(:course_length, :fee_uk_eu, :fee_international, keyword_init: true)
-
-    def enrichment
-      @enrichment ||= course.latest_published_enrichment || NullEnrichment.new
     end
   end
 end

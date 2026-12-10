@@ -147,11 +147,11 @@ module Exports
         course.study_mode_description.capitalize,
         start_date(course),
         course_length(enrichment&.course_length),
-        fee(course, enrichment&.fee_uk_eu),
-        fee(course, enrichment&.fee_international),
-        enrichment&.fee_schedule,
-        enrichment&.additional_fees,
-        enrichment&.financial_support,
+        fee(course, course.fee_uk_eu),
+        fee(course, course.fee_international),
+        course.fee_schedule,
+        course.additional_fees,
+        course.financial_support,
       ]
     end
 

@@ -277,7 +277,7 @@ private
     site_statuses = [site_status1, site_status2, site_status3, site_status4, site_status5]
 
     course_enrichment = create(
-      :course_enrichment, :initial_draft, course_length: :TwoYears, fee_uk_eu: 9250, fee_international: 14_000
+      :course_enrichment, :initial_draft, course_length: :TwoYears
     )
 
     accrediting_provider = build(:accredited_provider)
@@ -289,6 +289,8 @@ private
       :open,
       :secondary,
       funding: "fee",
+      fee_uk_eu: 9250,
+      fee_international: 14_000,
       applications_open_from: RecruitmentCycle.current.application_end_date - 1.minute,
       accrediting_provider:,
       site_statuses:, enrichments: [course_enrichment],
@@ -316,8 +318,8 @@ private
     )
 
     course = create(
-      :course, :secondary, :with_accrediting_provider, provider:, degree_grade: nil, funding: "fee", additional_degree_subject_requirements: nil,
-                                                       enrichments: [create(:course_enrichment, :initial_draft, :without_content)]
+      :course, :secondary, :with_accrediting_provider, :without_fees, provider:, degree_grade: nil, funding: "fee", additional_degree_subject_requirements: nil,
+                                                                      enrichments: [create(:course_enrichment, :initial_draft, :without_content)]
     )
 
     provider.accredited_partnerships.create(accredited_provider: course.accrediting_provider)

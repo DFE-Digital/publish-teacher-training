@@ -101,18 +101,16 @@ module SavedCourses
     # Override: select saved_course.* instead of course.* and adjust GROUP BY
     # so SavedCourse attributes (like course_id) are available on the result.
     #
-    # LEFT JOIN keeps previous-cycle courses that have no published enrichment.
-    # Current-cycle courses still need one. When a previous-cycle course does
-    # have a published enrichment, the lateral join still uses it for sorting.
+    # Previous-cycle courses are kept whether or not they were published.
+    # Current-cycle courses still need a published enrichment.
     def fee_uk_ascending_order_scope
       return @scope unless params[:order] == "fee_uk_ascending"
 
       @applied_scopes[:order] = params[:order]
 
       @scope
-        .select("saved_course.*, #{funding_sorting}, provider.provider_name, MAX((course_enrichment.json_data->>'FeeUkEu')::integer) as uk_fee")
-        .joins(latest_published_enrichment_join_sql(join_type: "LEFT"))
-        .where("course_enrichment.id IS NOT NULL OR provider.recruitment_cycle_id <> ?", current_recruitment_cycle_id)
+        .select("saved_course.*, #{funding_sorting}, provider.provider_name, course.fee_uk_eu as uk_fee")
+        .where(published_or_previous_cycle_sql)
         .group("saved_course.id, course.id, provider.id, provider.provider_name")
         .order(
           {
@@ -132,9 +130,8 @@ module SavedCourses
       @applied_scopes[:order] = params[:order]
 
       @scope
-        .select("saved_course.*, #{funding_sorting}, provider.provider_name, MAX((course_enrichment.json_data->>'FeeInternational')::integer) as intl_fee")
-        .joins(latest_published_enrichment_join_sql(join_type: "LEFT"))
-        .where("course_enrichment.id IS NOT NULL OR provider.recruitment_cycle_id <> ?", current_recruitment_cycle_id)
+        .select("saved_course.*, #{funding_sorting}, provider.provider_name, course.fee_international as intl_fee")
+        .where(published_or_previous_cycle_sql)
         .group("saved_course.id, course.id, provider.id, provider.provider_name")
         .order(
           {
@@ -154,6 +151,23 @@ module SavedCourses
           :latest_published_enrichment,
           { provider: :recruitment_cycle },
           { subjects: [:financial_incentive] },
+        ],
+      )
+    end
+
+    def published_or_previous_cycle_sql
+      Course.sanitize_sql_array(
+        [
+          <<~SQL.squish,
+            EXISTS (
+              SELECT 1 FROM course_enrichment
+              WHERE course_enrichment.course_id = course.id
+                AND course_enrichment.status = ?
+            )
+            OR provider.recruitment_cycle_id <> ?
+          SQL
+          CourseEnrichment.statuses[:published],
+          current_recruitment_cycle_id,
         ],
       )
     end

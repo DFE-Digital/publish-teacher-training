@@ -229,7 +229,9 @@ RSpec.describe Courses::Query do # rubocop:disable RSpec/SpecFilePathFormat
             accredited_provider_code: accredited_provider.provider_code,
             subjects: [biology],
             master_subject_id: biology.id,
-            enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9000, fee_international: 18_000)]
+            fee_uk_eu: 9000,
+            fee_international: 18_000,
+            enrichments: [build(:course_enrichment, :published)]
           )
           create(:site_status, :findable, course:)
           create(:course_school, course:, gias_school: create(:gias_school, latitude: london.latitude, longitude: london.longitude))

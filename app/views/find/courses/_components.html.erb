@@ -49,7 +49,7 @@
   <%= render partial: "find/courses/interview_process/interview_process", locals: { course: course, enrichment: @enrichment } %>
 <% end %>
 <%# Financial support %>
-<%= render Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::View.new(course, @enrichment) %>
+<%= render Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::View.new(course) %>
 <%# Training with disabilities %>
 <% if @provider.train_with_disability.present? || preview?(params) %>
   <h2 class="govuk-heading-m" id="section-train-with-disabilities">

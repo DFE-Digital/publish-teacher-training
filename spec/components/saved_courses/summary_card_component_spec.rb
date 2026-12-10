@@ -36,7 +36,9 @@ RSpec.describe SavedCourses::SummaryCardComponent, type: :component do
       provider: build(:provider, provider_name: "Best Practice Network", provider_code: "RO1"),
       subjects: [subject_with_incentives],
       master_subject_id: subject_with_incentives.id,
-      enrichments: [create(:course_enrichment, :published, fee_uk_eu: 9535, fee_international: 17_500)],
+      fee_uk_eu: 9535,
+      fee_international: 17_500,
+      enrichments: [create(:course_enrichment, :published)],
     )
   end
 

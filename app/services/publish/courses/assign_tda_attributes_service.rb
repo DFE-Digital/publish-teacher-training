@@ -17,16 +17,12 @@ module Publish
           degree_grade: "not_required",
           additional_degree_subject_requirements: false,
           degree_subject_requirements: nil,
+          fee_details: nil,
+          fee_international: nil,
+          fee_uk_eu: nil,
         )
 
-        if @course.enrichments.blank?
-          @course.enrichments.find_or_initialize_draft
-        else
-          @course
-            .enrichments
-            .max_by(&:created_at)
-            .update(fee_details: nil, fee_international: nil, fee_uk_eu: nil)
-        end
+        @course.enrichments.find_or_initialize_draft if @course.enrichments.blank?
       end
     end
   end

@@ -3,13 +3,12 @@
 require "rails_helper"
 
 RSpec.describe Publish::Fields::FeesAndFinancialSupportForm, type: :model do
-  subject(:form) { described_class.new(enrichment, params:) }
+  subject(:form) { described_class.new(course, params:) }
 
   let(:params) { {} }
 
   context "when course is fee based and can sponsor student visas" do
-    let(:course) { create(:course, :fee_type_based, funding: "fee", can_sponsor_student_visa: true) }
-    let(:enrichment) { create(:course_enrichment, :initial_draft, :without_content, course:) }
+    let(:course) { create(:course, :fee_type_based, funding: "fee", can_sponsor_student_visa: true, fee_uk_eu: nil, fee_international: nil) }
 
     it "requires fee_uk_eu to be present" do
       form.validate
@@ -38,7 +37,6 @@ RSpec.describe Publish::Fields::FeesAndFinancialSupportForm, type: :model do
 
   context "when course is salary based" do
     let(:course) { create(:course, :with_salary, funding: "salary") }
-    let(:enrichment) { create(:course_enrichment, :initial_draft, course:) }
 
     it "does not require fee fields" do
       form.validate

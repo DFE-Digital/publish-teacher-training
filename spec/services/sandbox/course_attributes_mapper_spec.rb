@@ -112,15 +112,18 @@ RSpec.describe Sandbox::CourseAttributesMapper do
   describe "#enrichment_attributes" do
     subject(:enrichment_attributes) { mapper.enrichment_attributes }
 
-    it "maps the production enrichment, with the domestic fee as fee_uk_eu" do
+    it "maps the production enrichment" do
       expect(enrichment_attributes).to include(
         "course_length" => "OneYear",
-        "fee_uk_eu" => 10_050,
-        "fee_international" => 15_450,
         "interview_location" => "both",
       )
       expect(enrichment_attributes["placement_selection_criteria"]).to start_with("Our dedicated placements team")
-      expect(enrichment_attributes).not_to have_key("fee_domestic")
+      expect(enrichment_attributes.keys).not_to include("fee_domestic", "fee_uk_eu", "fee_international")
+    end
+
+    it "puts the fees on the course, with the domestic fee as fee_uk_eu" do
+      expect(mapper.course_attributes).to include("fee_uk_eu" => 10_050, "fee_international" => 15_450)
+      expect(mapper.course_attributes).not_to have_key("fee_domestic")
     end
 
     it "copies the salary and fee details" do
@@ -132,7 +135,7 @@ RSpec.describe Sandbox::CourseAttributesMapper do
     it "builds an enrichment the model accepts" do
       enrichment = CourseEnrichment.new(enrichment_attributes)
 
-      expect(enrichment).to have_attributes(fee_uk_eu: 10_050, course_length: "OneYear")
+      expect(enrichment).to have_attributes(course_length: "OneYear")
     end
   end
 

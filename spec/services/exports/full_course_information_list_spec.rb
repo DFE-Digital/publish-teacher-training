@@ -35,15 +35,15 @@ module Exports
           accept_maths_gcse_equivalency: true,
           accept_science_gcse_equivalency: false,
           additional_gcse_equivalencies: "We accept Equivalency Testing tests.",
+          fee_uk_eu: 9_790,
+          fee_international: 15_000,
+          fee_schedule: "Paid in three instalments.",
+          additional_fees: "A £50 DBS check.",
+          financial_support: "Bursaries are available.",
           enrichments: [build(
             :course_enrichment,
             :published,
             course_length: "OneYear",
-            fee_uk_eu: 9_790,
-            fee_international: 15_000,
-            fee_schedule: "Paid in three instalments.",
-            additional_fees: "A £50 DBS check.",
-            financial_support: "Bursaries are available.",
             salary_details: "Paid as an unqualified teacher.",
             placement_selection_criteria: "We match on travel time.",
             duration_per_school: "Two terms in each school.",
@@ -97,19 +97,16 @@ module Exports
 
       it "reports the published text, not an unpublished edit sitting over it" do
         create(:course, :fee, provider:, name: "Chemistry", enrichments: [
-          build(:course_enrichment, :published, interview_process: "The published interview process.", fee_uk_eu: 9_535),
-          build(:course_enrichment, :subsequent_draft, interview_process: "The edited interview process.", fee_uk_eu: 9_790),
+          build(:course_enrichment, :published, interview_process: "The published interview process."),
+          build(:course_enrichment, :subsequent_draft, interview_process: "The edited interview process."),
         ])
 
-        expect(rows.first.to_h).to include(
-          "What is the interview process? (optional)" => "The published interview process.",
-          "UK fee" => "£9,535",
-        )
+        expect(rows.first.to_h).to include("What is the interview process? (optional)" => "The published interview process.")
       end
 
       it "falls back to the draft when a course has never been published" do
-        create(:course, :fee, provider:, name: "Biology", enrichments: [
-          build(:course_enrichment, :initial_draft, interview_process: "The drafted interview process.", fee_uk_eu: 9_790),
+        create(:course, :fee, provider:, name: "Biology", fee_uk_eu: 9_790, enrichments: [
+          build(:course_enrichment, :initial_draft, interview_process: "The drafted interview process."),
         ])
 
         expect(rows.first.to_h).to include(
@@ -123,7 +120,6 @@ module Exports
 
         expect(rows.first.to_h).to include(
           "Status" => "Draft",
-          "When are the fees due? Is there a payment schedule? (optional)" => nil,
           "How do you decide which schools to place trainees in?" => nil,
           "What is the interview process? (optional)" => nil,
           "Where will the interviews take place? (optional)" => nil,
@@ -138,12 +134,12 @@ module Exports
         expect(rows.first["What will trainees do while in their placement schools?"]).to eq("You will:\n\n- teach\n- observe")
       end
 
-      it "leaves the fees empty for a course that charges none, whatever the enrichment holds" do
-        create(:course, :apprenticeship, provider:, name: "Apprenticeship course", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_790, fee_international: 15_000),
+      it "leaves the fees empty for a course that charges none, even with fees stored" do
+        create(:course, :apprenticeship, provider:, name: "Apprenticeship course", fee_uk_eu: 9_790, fee_international: 15_000, enrichments: [
+          build(:course_enrichment, :published),
         ])
-        create(:course, :salary, provider:, name: "Salaried course", enrichments: [
-          build(:course_enrichment, :published, fee_uk_eu: 9_790, fee_international: 15_000),
+        create(:course, :salary, provider:, name: "Salaried course", fee_uk_eu: 9_790, fee_international: 15_000, enrichments: [
+          build(:course_enrichment, :published),
         ])
 
         expect(rows.map { |row| row.values_at("Course name", "UK fee", "Non-UK fee") }).to eq(

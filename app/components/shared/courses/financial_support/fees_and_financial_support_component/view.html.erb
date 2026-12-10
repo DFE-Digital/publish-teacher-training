@@ -6,7 +6,7 @@
     <%= render partial: "find/courses/salary", locals: { course: @course } %>
   <% end %>
   <% if has_fees? %>
-    <%= render partial: "find/courses/financial_support/fees_and_financials", locals: { course: @course, enrichment: enrichment } %>
+    <%= render partial: "find/courses/financial_support/fees_and_financials", locals: { course: @course } %>
   <% end %>
   <% if salaried? %>
     <%= render partial: "shared/courses/financial_support/salaried", locals: { course: @course } %>

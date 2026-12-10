@@ -8,7 +8,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, funding: "salary", qualification: "pgce_with_qts", enrichments: [enrichment]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("How salaried courses work")
     end
@@ -17,7 +17,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], subjects: [build(:secondary_subject, bursary_amount: "3000")]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).not_to include("How salaried courses work")
     end
@@ -30,7 +30,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment, salary_fee_details: "Trainees may need to pay for a DBS check")
       course = create(:course, funding: "salary", qualification: "pgce_with_qts", provider:, enrichments: [enrichment]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("Trainees may need to pay for a DBS check")
     end
@@ -41,7 +41,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment, salary_details: "We pay the unqualified teacher salary", salary_fee_details: nil)
       course = create(:course, funding: "salary", qualification: "pgce_with_qts", provider:, enrichments: [enrichment]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("We pay the unqualified teacher salary")
     end
@@ -52,7 +52,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], name: "Drama", subjects: [build(:secondary_subject), build(:secondary_subject)]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("You may be eligible for student loans to cover the cost of your tuition fee or to help with living costs.")
     end
@@ -64,7 +64,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], name: "History", subjects: [build(:secondary_subject, bursary_amount: "2000"), build(:secondary_subject)]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("Bursaries")
       expect(result.text).to include("Bursaries of £2,000 are available to eligible trainees.")
@@ -77,7 +77,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], name: "History", subjects: [build(:secondary_subject, :history, bursary_amount: "2000", scholarship: "1000"), build(:secondary_subject, :drama)]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("Bursaries and scholarships")
       expect(result.text).to include("Bursaries of £2,000 and scholarships of £1,000 are available to eligible trainees.")
@@ -90,7 +90,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], name: "Drama", subjects: [create(:primary_subject), create(:secondary_subject)]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("You may be eligible for student loans to cover the cost of your tuition fee or to help with living costs.")
       expect(result.text).not_to include("Details of financial support for courses starting in the")
@@ -103,7 +103,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], name: "History", subjects: [build(:secondary_subject, bursary_amount: "2000"), build(:secondary_subject)]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("Bursaries")
       expect(result.text).to include("Details of financial support for courses starting in the")
@@ -118,7 +118,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", provider:, enrichments: [enrichment], name: "History", subjects: [build(:secondary_subject, bursary_amount: "2000")]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("courses starting in the #{recruitment_cycle.year} to #{recruitment_cycle.year.to_i + 1} academic year")
     end
@@ -132,7 +132,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       enrichment = create(:course_enrichment)
       course = create(:course, :secondary, funding: "fee", provider:, enrichments: [enrichment], name: "History", subjects: [build(:secondary_subject, bursary_amount: "2000")]).decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).not_to include("will be released soon")
       expect(result.text).to include("You may be eligible for student loans")
@@ -141,10 +141,10 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
 
   context "Fee paying courses" do
     it "renders the fees section" do
-      enrichment = create(:course_enrichment, fee_uk_eu: "5000", fee_details: "Some fee details")
-      course = create(:course, :secondary, funding: "fee", enrichments: [enrichment], name: "Music").decorate
+      enrichment = create(:course_enrichment)
+      course = create(:course, :secondary, funding: "fee", fee_uk_eu: 5000, fee_details: "Some fee details", enrichments: [enrichment], name: "Music").decorate
 
-      result = render_inline(described_class.new(course, enrichment))
+      result = render_inline(described_class.new(course))
 
       expect(result.text).to include("Enter details about fees and financial support")
     end

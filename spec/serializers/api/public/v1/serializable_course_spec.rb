@@ -99,12 +99,12 @@ RSpec.describe API::Public::V1::SerializableCourse do
   it { is_expected.to have_attribute(:course_length).with_value(course.latest_published_enrichment.course_length) }
   it { is_expected.to have_attribute(:created_at).with_value(course.created_at.iso8601) }
   it { is_expected.to have_attribute(:duration_per_school).with_value(course.latest_published_enrichment.duration_per_school) }
-  it { is_expected.to have_attribute(:additional_fees).with_value(course.latest_published_enrichment.additional_fees) }
+  it { is_expected.to have_attribute(:additional_fees).with_value(course.additional_fees) }
   it { is_expected.to have_attribute(:assessment_methods).with_value(course.latest_published_enrichment.assessment_methods) }
   it { is_expected.to have_attribute(:fee_details).with_value(nil) }
-  it { is_expected.to have_attribute(:fee_international).with_value(course.latest_published_enrichment.fee_international) }
-  it { is_expected.to have_attribute(:fee_domestic).with_value(course.latest_published_enrichment.fee_uk_eu) }
-  it { is_expected.to have_attribute(:fee_schedule).with_value(course.latest_published_enrichment.fee_schedule) }
+  it { is_expected.to have_attribute(:fee_international).with_value(course.fee_international) }
+  it { is_expected.to have_attribute(:fee_domestic).with_value(course.fee_uk_eu) }
+  it { is_expected.to have_attribute(:fee_schedule).with_value(course.fee_schedule) }
 
   context "when the course is in a historical recruitment cycle" do
     let(:provider) { create(:provider, recruitment_cycle: find_or_create(:recruitment_cycle, year: Settings.schools_remodel_cycle_year)) }
@@ -169,7 +169,7 @@ RSpec.describe API::Public::V1::SerializableCourse do
   it { is_expected.to have_attribute(:funding_type).with_value("apprenticeship") }
   it { is_expected.to have_attribute(:gcse_subjects_required).with_value(%w[maths english science]) }
   it { is_expected.to have_attribute(:has_early_career_payments).with_value(false) }
-  it { is_expected.to have_attribute(:financial_support).with_value(course.latest_published_enrichment.financial_support) }
+  it { is_expected.to have_attribute(:financial_support).with_value(course.financial_support) }
   it { is_expected.to have_attribute(:has_scholarship).with_value(CourseIncentive.new(course).has_scholarship?) }
   it { is_expected.to have_attribute(:has_vacancies).with_value(false) }
   it { is_expected.to have_attribute(:how_school_placements_work).with_value(course.latest_published_enrichment.how_school_placements_work) }
@@ -314,6 +314,16 @@ RSpec.describe API::Public::V1::SerializableCourse do
     it { is_expected.not_to have_attribute(:school_experience_required_content) }
   end
 
+  context "when the course has never been published" do
+    let(:enrichment) { build(:course_enrichment, :initial_draft) }
+
+    it { is_expected.to have_attribute(:fee_domestic).with_value(nil) }
+    it { is_expected.to have_attribute(:fee_international).with_value(nil) }
+    it { is_expected.to have_attribute(:fee_schedule).with_value(nil) }
+    it { is_expected.to have_attribute(:additional_fees).with_value(nil) }
+    it { is_expected.to have_attribute(:financial_support).with_value(nil) }
+  end
+
   context "when the latest published enrichment is version 1" do
     let(:enrichment) do
       build(
@@ -321,13 +331,15 @@ RSpec.describe API::Public::V1::SerializableCourse do
         :published,
         :v1,
         about_course: "Legacy about course",
-        fee_details: "Legacy fee details",
         how_school_placements_work: "Legacy how school placements work",
       )
     end
 
+    before { course.update_columns(fee_details: "Legacy fee details") }
+
     it { is_expected.to have_attribute(:about_course).with_value(enrichment.about_course) }
-    it { is_expected.to have_attribute(:fee_details).with_value(enrichment.fee_details) }
+
+    it { is_expected.to have_attribute(:fee_details).with_value("Legacy fee details") }
     it { is_expected.to have_attribute(:how_school_placements_work).with_value(enrichment.how_school_placements_work) }
   end
 end
