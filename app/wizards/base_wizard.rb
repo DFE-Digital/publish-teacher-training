@@ -29,17 +29,27 @@ class BaseWizard
   CACHE_EXPIRY = 24.hours
   COMPLETED_EXPIRY = 1.hour
   RESERVED_STEP_IDS = %i[check_answers exit].freeze
+  # The gem's completed marker keys. finish_journey saves them beside the
+  # answers, and the gem reads a key that matches a step attribute as an
+  # answer, so completed? would never be true.
+  RESERVED_ATTRIBUTE_NAMES = %w[completed completed_at].freeze
 
   class_attribute :form_steps, default: {}
   class_attribute :commit_operation
 
   class << self
-    # Raises if the step uses an id that BaseWizard adds itself, or reuses
-    # an attribute name from another step, because the gem stores all
-    # answers in one hash and one would overwrite the other.
+    # Raises if the step uses an id that BaseWizard adds itself, uses an
+    # attribute name of the completed marker, or reuses an attribute name
+    # from another step, because the gem stores all answers in one hash and
+    # one would overwrite the other.
     def step(step_id, step_class)
       if RESERVED_STEP_IDS.include?(step_id)
         raise ArgumentError, "Step :#{step_id} uses a step id that BaseWizard adds itself."
+      end
+
+      reserved = step_class.attribute_names & RESERVED_ATTRIBUTE_NAMES
+      if reserved.any?
+        raise ArgumentError, "Step :#{step_id} uses #{reserved.join(', ')}, which the completed marker uses."
       end
 
       form_steps.except(step_id).each do |other_step_id, other_step_class|
@@ -230,8 +240,11 @@ class BaseWizard
 
   # A GET, or the check answers form, posts no step params. The gem would
   # rescue the missing key and log it; this returns {} without the log.
+  # A step param that is not a hash, such as ?first=x in a URL, also gives
+  # {}, because the gem would call permit on a String and raise.
   def extract_step_params_from_request
-    return {} if @current_step_params[current_step_name].blank?
+    step_params = @current_step_params[current_step_name]
+    return {} unless step_params.present? && (step_params.is_a?(ActionController::Parameters) || step_params.is_a?(Hash))
 
     super
   end

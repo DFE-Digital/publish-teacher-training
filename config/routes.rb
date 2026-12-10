@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   get :reporting, controller: :reporting
 
   # Routes for a BaseWizard inside a resources or resource block:
-  #   resources :users do
+  #   resources :users, only: [] do
   #     concerns :base_wizard, controller: "add_user_wizards"
   #   end
   # gives new_<resource>, and GET/PATCH wizard_<resources> at
