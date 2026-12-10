@@ -89,10 +89,14 @@ RSpec.describe BaseWizardController do
 
   describe "#redirect_to_first_invalid_step" do
     let(:wizard) do
-      Struct.new(:valid_path_to_current_step?) {
-        def first_invalid_step_path = "/wizard/key/first"
-      }.new(valid_path)
+      Struct.new(:valid_path_to_current_step?, :final_step?, :first_invalid_step_answered?) {
+        def first_invalid_step_path(show_errors:)
+          show_errors ? "/wizard/key/first?show_errors=true" : "/wizard/key/first"
+        end
+      }.new(valid_path, final_step, answered)
     end
+    let(:final_step) { false }
+    let(:answered) { false }
 
     before do
       controller.wizard = wizard
@@ -111,6 +115,34 @@ RSpec.describe BaseWizardController do
       let(:valid_path) { false }
 
       it "redirects to the first step that is not valid" do
+        expect(controller.redirected_to).to eq("/wizard/key/first")
+      end
+    end
+
+    context "when check answers opens and a saved answer is no longer valid" do
+      let(:valid_path) { false }
+      let(:final_step) { true }
+      let(:answered) { true }
+
+      it "redirects to the step with its errors shown" do
+        expect(controller.redirected_to).to eq("/wizard/key/first?show_errors=true")
+      end
+    end
+
+    context "when check answers opens and a step was never answered" do
+      let(:valid_path) { false }
+      let(:final_step) { true }
+
+      it "redirects to the step without errors" do
+        expect(controller.redirected_to).to eq("/wizard/key/first")
+      end
+    end
+
+    context "when a form step opens and a saved answer is no longer valid" do
+      let(:valid_path) { false }
+      let(:answered) { true }
+
+      it "redirects to the step without errors" do
         expect(controller.redirected_to).to eq("/wizard/key/first")
       end
     end

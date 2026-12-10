@@ -286,6 +286,20 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
+  describe "#first_invalid_step_answered?" do
+    it "is true when the first invalid step has a saved answer that is no longer valid" do
+      BaseWizardSpecWizard.repository_for(state_key:, context:).write(name: "Ada", colour: "")
+
+      expect(wizard_on(:check_answers).first_invalid_step_answered?).to be(true)
+    end
+
+    it "is false when the first invalid step was never answered" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers).first_invalid_step_answered?).to be(false)
+    end
+  end
+
   describe "#exit_path" do
     it "is the path the subclass builds" do
       expect(wizard_on(:first).exit_path).to eq("/exit")
