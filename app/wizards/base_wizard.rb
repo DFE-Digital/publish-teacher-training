@@ -27,6 +27,8 @@ class BaseWizard
   include DfE::Wizard
 
   CACHE_EXPIRY = 24.hours
+  COMPLETED_EXPIRY = 1.hour
+  COMPLETED_KEY = :_journey_completed
   RESERVED_STEP_IDS = %i[check_answers exit].freeze
 
   class_attribute :form_steps, default: {}
@@ -76,11 +78,11 @@ class BaseWizard
       new(state_key: SecureRandom.uuid, context:)
     end
 
-    def repository_for(state_key:, context:)
+    def repository_for(state_key:, context:, expires_in: CACHE_EXPIRY)
       DfE::Wizard::Repository::Cache.new(
         cache: Rails.cache,
         key: cache_key_for(state_key:, context:),
-        expires_in: CACHE_EXPIRY,
+        expires_in:,
       )
     end
 
@@ -177,6 +179,17 @@ class BaseWizard
     saved_names = state_store.repository.read.to_h.keys.map(&:to_s)
 
     invalid_steps.first.class.attribute_names.intersect?(saved_names)
+  end
+
+  # Replaces the answers with a marker that the journey is finished. The
+  # marker expires after COMPLETED_EXPIRY, not CACHE_EXPIRY. Back and a
+  # second submit then find a finished journey, not expired answers.
+  def mark_completed
+    self.class.repository_for(state_key:, context:, expires_in: COMPLETED_EXPIRY).save(COMPLETED_KEY => true)
+  end
+
+  def completed?
+    state_store.repository.read[COMPLETED_KEY] == true
   end
 
   # True on any step after the first when nothing is saved for this

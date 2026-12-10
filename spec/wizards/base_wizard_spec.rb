@@ -175,6 +175,37 @@ RSpec.describe BaseWizard, type: :wizard do
     end
   end
 
+  describe "#mark_completed" do
+    before do
+      save(:first, name: "Ada")
+      wizard_on(:check_answers).mark_completed
+    end
+
+    it "replaces the answers with the completed marker" do
+      expect(BaseWizardSpecWizard.repository_for(state_key:, context:).read).to eq(_journey_completed: true)
+    end
+
+    it "makes the journey completed on every step" do
+      expect(wizard_on(:first)).to be_completed
+      expect(wizard_on(:check_answers)).to be_completed
+    end
+
+    it "expires the marker after an hour, not 24 hours" do
+      travel(1.hour + 1.second) do
+        expect(wizard_on(:check_answers)).not_to be_completed
+        expect(wizard_on(:check_answers)).to be_answers_expired
+      end
+    end
+  end
+
+  describe "#completed?" do
+    it "is false while the journey has answers" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:check_answers)).not_to be_completed
+    end
+  end
+
   describe "#final_step?" do
     it "is true only on check answers" do
       expect(wizard_on(:second)).not_to be_final_step

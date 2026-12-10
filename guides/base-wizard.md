@@ -137,7 +137,8 @@ flowchart TB
 - **`check_answers` and `exit` are not step ids you can use.** `BaseWizard` adds these steps itself. `step` raises an `ArgumentError` if you declare one.
 - **Every wizard must call `commit_with`.** A wizard without it raises `NotImplementedError` when it is created.
 - **Answers live in `Rails.cache`.** Production uses Solid Cache, which every pod shares. In development the cache is `:null_store` unless you run `bin/rails dev:cache`. With `:null_store`, every answer is lost between requests. Each step after the first then goes to the exit page with the expired message.
-- **Answers are not cleared on Cancel.** They expire after 24 hours. They are cleared after a successful commit.
+- **Answers are not cleared on Cancel.** They expire after 24 hours.
+- **A successful commit replaces the answers with a completed marker.** The marker expires after 1 hour. Until then, Back and a second submit go to the exit page with no message, not to the expired message.
 - **A journey with no saved answers goes to the exit page.** On any step after the first, the user goes to the exit page with the message "Your answers were deleted because you did not continue for 24 hours. Start again." This also happens for a `state_key` that is not known. The first step with nothing saved is a new journey, so it opens as normal.
 - **The context identifies the scope of the journey.** `wizard_context` must give the same hash on every request of a journey, usually from route params. Its values go into the cache key.
 - **The route params are `state_key` and `step`.** The routes concern gives these. If you write the routes by hand, use the same names.
@@ -273,7 +274,7 @@ end
 
 ### 4. Write the controller
 
-Include the concern and define three methods. Override `wizard_completed_path` when the journey must end somewhere other than the exit path. Onboarding goes to the new provider. `wizard_completed_path` and `wizard_success_message` run before the answers are cleared, so they can read the answers.
+Include the concern and define three methods. Override `wizard_completed_path` when the journey must end somewhere other than the exit path. Onboarding goes to the new provider. `wizard_completed_path` and `wizard_success_message` run before the answers are replaced with the completed marker, so they can read the answers.
 
 ```ruby
 # app/controllers/support/providers/onboardings_controller.rb
