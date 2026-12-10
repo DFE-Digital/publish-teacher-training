@@ -157,10 +157,6 @@ class BaseWizard
     resolve_step_path(:exit)
   end
 
-  def change_path(step_id = self.class.first_step_id)
-    resolve_step_path(step_id, return_to_review: step_id)
-  end
-
   # The form steps that are not answered, or whose answers are no longer
   # valid, in step order.
   def invalid_steps
