@@ -111,6 +111,18 @@ RSpec.describe BaseWizard, type: :wizard do
         }.to raise_error(ArgumentError, "Step :#{step_id} uses a step id that BaseWizard adds itself.")
       end
     end
+
+    it "raises when a step uses an attribute name of the completed marker" do
+      stub_const("BaseWizardSpecCompleted", Class.new do
+        include DfE::Wizard::Step
+
+        attribute :completed, :boolean
+      end)
+
+      expect {
+        Class.new(BaseWizardSpecWizard) { step :confirm, BaseWizardSpecCompleted }
+      }.to raise_error(ArgumentError, "Step :confirm uses completed, which the completed marker uses.")
+    end
   end
 
   describe ".commit_with" do
@@ -260,6 +272,15 @@ RSpec.describe BaseWizard, type: :wizard do
 
       expect(wizard.save_current_step).to be(false)
       expect(wizard).to have_previous_step(:check_answers)
+    end
+  end
+
+  describe "#extract_step_params_from_request" do
+    it "ignores a step param that is not a hash, such as ?first=x in a URL" do
+      wizard = wizard_on(:first, first: "x")
+
+      expect(wizard.current_step_params).to eq({})
+      expect(wizard.current_step.name).to be_nil
     end
   end
 

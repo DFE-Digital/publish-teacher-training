@@ -28,7 +28,7 @@ RSpec.describe BaseWizardController do
 
       def wizard_success_message = "Done"
 
-      def t(key) = "translated #{key}"
+      delegate :t, to: :I18n
 
       # An override that reads the wizard's answers.
       def wizard_completed_path = "/done/#{wizard.answer}"
@@ -90,7 +90,7 @@ RSpec.describe BaseWizardController do
 
       it "goes to the exit page with a message to start again" do
         expect(controller.redirected_to).to eq("/exit")
-        expect(controller.flash[:warning]).to eq("translated base_wizard.answers_expired")
+        expect(controller.flash[:warning]).to eq("Your answers are no longer available. Start again.")
       end
     end
 
