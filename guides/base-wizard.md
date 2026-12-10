@@ -109,7 +109,7 @@ flowchart TB
 | Check answers step | `BaseWizard::CheckAnswers` | A step with no fields. It is not valid while a form step is not answered, so the commit does not run. |
 | Commit | `BaseWizard#steps_operator` | When check answers is submitted, validates the check answers step, then runs your commit operation. Form steps use the gem defaults, validate then persist. |
 | State store | `BaseWizard::StateStore` | The gem state store, with an accessor for each step attribute. |
-| Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, each context key and value sorted by key, and the `state_key`, joined with `:`. Values are escaped, so two different contexts cannot give the same key. The class name is used as it is, so two classes cannot share a key. For example, `Support::AddProviderWizard:recruitment_cycle_year=2027:state_key=<uuid>`. Answers expire after 24 hours. |
+| Repository | `BaseWizard.repository_for` | A `Rails.cache` repository. The key is the wizard class, each context key and value sorted by key, the owner, and the `state_key`, joined with `:`. Values are escaped, so two different contexts cannot give the same key. The class name is used as it is, so two classes cannot share a key. A blank owner raises an `ArgumentError`. For example, `Support::AddProviderWizard:recruitment_cycle_year=2027:owner=42:state_key=<uuid>`. Answers expire after 24 hours. |
 | Routes for steps | `BaseWizard#route_strategy` | Calls your two path methods. |
 | Change links | `#change_path`, `#handle_return_to_review`, `#handle_back_to_review` | A Change link adds `return_to_review` to the URL. Continue then returns to check answers, if every step before check answers is valid. Back returns to check answers if every step before the current step is valid, also after the current step fails validation. |
 | Empty submits | `#extract_step_params_from_request` | A GET, or a check answers submit, has no step params. This returns no params without the gem's "Parameter extraction failed" log line. |
@@ -141,6 +141,7 @@ flowchart TB
 - **A successful commit replaces the answers with a completed marker.** The marker expires after 1 hour. Until then, Back and a second submit go to the exit page with no message, not to the expired message.
 - **A journey with no saved answers goes to the exit page.** On any step after the first, the user goes to the exit page with the message "Your answers were deleted because you did not continue for 24 hours. Start again." This also happens for a `state_key` that is not known. The first step with nothing saved is a new journey, so it opens as normal.
 - **The context identifies the scope of the journey.** `wizard_context` must give the same hash on every request of a journey, usually from route params. Its values go into the cache key.
+- **The answers belong to the current user.** `wizard_owner` in the controller gives `current_user.id` by default, and it goes into the cache key. A person who opens a copied wizard URL finds no answers. On any step after the first, that person goes to the exit page with the expired message. Override `wizard_owner` only for a controller with no `current_user`.
 - **The route params are `state_key` and `step`.** The routes concern gives these. If you write the routes by hand, use the same names.
 - **Step partials are at `<controller_path>/steps/_<step_id>.html.erb`.** The check answers partial is `_check_answers.html.erb`.
 - **The form scope is the step id.** Params arrive as `params[:provider_details]`, not as a model param key.
@@ -489,7 +490,7 @@ No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWiza
 
   ```ruby
   def new
-    wizard = wizard_class.start(context: wizard_context)
+    wizard = wizard_class.start(context: wizard_context, owner: wizard_owner)
     wizard.state_store.write(location_name: school.name, postcode: school.postcode)
     redirect_to wizard.current_step_path
   end
@@ -509,16 +510,6 @@ No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWiza
     end
   end
   # DELETE /schools/wizard/:state_key/schools/:urn  remove_school_wizard_schools
-  ```
-
-- **The `state_key` is the only key for the answers.** The key is not related to the user. A person who opens a copied wizard URL, and who passes the checks in the controller, sees the same answers.
-
-  **Workaround:** add the user to `wizard_context`. Context values go into the cache key, so a copied URL finds no answers for a different user. On any step after the first, that user goes to the exit page with the expired message.
-
-  ```ruby
-  def wizard_context
-    { recruitment_cycle_year: params[:recruitment_cycle_year], user_id: current_user.id }
-  end
   ```
 
 ### Controller

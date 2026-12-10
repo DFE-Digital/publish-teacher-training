@@ -7,7 +7,10 @@
 #   wizard_context         - a hash of route params that scope the journey
 #   wizard_success_message - the flash shown after the commit
 #
-# They can override wizard_completed_path, which defaults to the exit path.
+# They can override:
+#   wizard_completed_path  - defaults to the exit path
+#   wizard_owner           - who the answers belong to, part of the cache
+#                            key; defaults to the current user's id
 #
 # Step partials live in "<controller_path>/steps/_<step_id>.html.erb".
 module BaseWizardController
@@ -22,7 +25,7 @@ module BaseWizardController
   end
 
   def new
-    redirect_to wizard_class.start(context: wizard_context).current_step_path
+    redirect_to wizard_class.start(context: wizard_context, owner: wizard_owner).current_step_path
   end
 
   # After a failed check answers submit, the step opens with show_errors,
@@ -67,6 +70,12 @@ private
     wizard.exit_path
   end
 
+  # Kept out of wizard_context, because subclasses build paths from the
+  # context.
+  def wizard_owner
+    current_user.id
+  end
+
   # A step with no page, such as a mistyped step or :exit, is not found.
   def set_wizard
     step_id = wizard_class.page_step_id(params[:step])
@@ -75,6 +84,7 @@ private
     @wizard = wizard_class.new(
       state_key: params[:state_key],
       context: wizard_context,
+      owner: wizard_owner,
       current_step: step_id,
       current_step_params: params,
     )

@@ -13,7 +13,7 @@ RSpec.describe BaseWizardController do
 
       include BaseWizardController
 
-      attr_accessor :redirected_to, :rendered, :params
+      attr_accessor :redirected_to, :rendered, :params, :current_user
       attr_writer :wizard
 
       def flash = @flash ||= {}
@@ -58,6 +58,14 @@ RSpec.describe BaseWizardController do
 
     expect(test_class.before_actions).to include([:exit_expired_journey, { except: :new }])
     expect(names.index(:exit_expired_journey)).to be < names.index(:redirect_to_first_invalid_step)
+  end
+
+  describe "#wizard_owner" do
+    it "is the current user's id, so the answers belong to that user" do
+      controller.current_user = Struct.new(:id).new(42)
+
+      expect(controller.send(:wizard_owner)).to eq(42)
+    end
   end
 
   describe "#exit_expired_journey" do

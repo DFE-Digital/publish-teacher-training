@@ -5,6 +5,7 @@ require "rails_helper"
 RSpec.describe BaseWizard, type: :wizard do
   let(:state_key) { "spec-state-key" }
   let(:context) { { year: "2027" } }
+  let(:owner) { "user-1" }
 
   before do
     stub_const("BaseWizardSpecFirst", Class.new do
@@ -57,6 +58,7 @@ RSpec.describe BaseWizard, type: :wizard do
     BaseWizardSpecWizard.new(
       state_key:,
       context:,
+      owner:,
       current_step: step,
       current_step_params: ActionController::Parameters.new(params),
     )
@@ -68,7 +70,7 @@ RSpec.describe BaseWizard, type: :wizard do
 
   describe ".start" do
     it "starts a new journey on the first step" do
-      wizard = BaseWizardSpecWizard.start(context:)
+      wizard = BaseWizardSpecWizard.start(context:, owner:)
 
       expect(wizard.current_step_name).to eq(:first)
       expect(wizard.state_key).to be_present
@@ -103,7 +105,7 @@ RSpec.describe BaseWizard, type: :wizard do
       stub_const("BaseWizardSpecNoCommit", Class.new(described_class) { step :first, BaseWizardSpecFirst })
 
       expect {
-        BaseWizardSpecNoCommit.new(state_key:, context:)
+        BaseWizardSpecNoCommit.new(state_key:, context:, owner:)
       }.to raise_error(NotImplementedError, "BaseWizardSpecNoCommit must call commit_with")
     end
   end
@@ -182,7 +184,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "replaces the answers with the completed marker" do
-      expect(BaseWizardSpecWizard.repository_for(state_key:, context:).read).to eq(_journey_completed: true)
+      expect(BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).read).to eq(_journey_completed: true)
     end
 
     it "makes the journey completed on every step" do
@@ -319,7 +321,7 @@ RSpec.describe BaseWizard, type: :wizard do
 
   describe "#first_invalid_step_answered?" do
     it "is true when the first invalid step has a saved answer that is no longer valid" do
-      BaseWizardSpecWizard.repository_for(state_key:, context:).write(name: "Ada", colour: "")
+      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
 
       expect(wizard_on(:check_answers).first_invalid_step_answered?).to be(true)
     end
@@ -338,10 +340,10 @@ RSpec.describe BaseWizard, type: :wizard do
   end
 
   describe ".repository_for" do
-    it "keys answers by wizard class, context and state key" do
-      repository = BaseWizardSpecWizard.repository_for(state_key:, context:)
+    it "keys answers by wizard class, context, owner and state key" do
+      repository = BaseWizardSpecWizard.repository_for(state_key:, context:, owner:)
 
-      expect(repository.cache_key).to eq("BaseWizardSpecWizard:year=2027:state_key=spec-state-key")
+      expect(repository.cache_key).to eq("BaseWizardSpecWizard:year=2027:owner=user-1:state_key=spec-state-key")
     end
 
     it "gives different keys to classes whose names underscore to the same text" do
@@ -349,18 +351,18 @@ RSpec.describe BaseWizard, type: :wizard do
       stub_const("BaseWizardSpecAddWizard", Class.new(BaseWizardSpecWizard))
 
       keys = [BaseWizardSpec::AddWizard, BaseWizardSpecAddWizard].map do |wizard_class|
-        wizard_class.repository_for(state_key:, context:).cache_key
+        wizard_class.repository_for(state_key:, context:, owner:).cache_key
       end
 
       expect(keys.uniq.size).to eq(2)
     end
 
     it "gives the same key whatever order the context is in" do
-      one = BaseWizardSpecWizard.repository_for(state_key:, context: { year: "2027", code: "A1" })
-      other = BaseWizardSpecWizard.repository_for(state_key:, context: { code: "A1", year: "2027" })
+      one = BaseWizardSpecWizard.repository_for(state_key:, context: { year: "2027", code: "A1" }, owner:)
+      other = BaseWizardSpecWizard.repository_for(state_key:, context: { code: "A1", year: "2027" }, owner:)
 
       expect(one.cache_key).to eq(other.cache_key)
-      expect(one.cache_key).to eq("BaseWizardSpecWizard:code=A1:year=2027:state_key=spec-state-key")
+      expect(one.cache_key).to eq("BaseWizardSpecWizard:code=A1:year=2027:owner=user-1:state_key=spec-state-key")
     end
 
     it "gives different keys to contexts whose values join to the same text" do
@@ -368,15 +370,32 @@ RSpec.describe BaseWizard, type: :wizard do
         { code: "A1_2027" },
         { code: "A1", year: "2027" },
         { code: "A1:year=2027" },
-      ].map { |context| BaseWizardSpecWizard.repository_for(state_key:, context:).cache_key }
+      ].map { |context| BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).cache_key }
 
       expect(keys.uniq.size).to eq(3)
+    end
+
+    it "raises when the owner is blank, because every user would share the key" do
+      [nil, ""].each do |blank|
+        expect {
+          BaseWizardSpecWizard.repository_for(state_key:, context:, owner: blank)
+        }.to raise_error(ArgumentError, "BaseWizardSpecWizard needs an owner for the cache key")
+      end
+    end
+
+    it "keeps journeys with different owners apart" do
+      save(:first, name: "Ada")
+
+      other = BaseWizardSpecWizard.new(state_key:, context:, owner: "user-2", current_step: :second)
+
+      expect(other.step(:first).name).to be_nil
+      expect(other).to be_answers_expired
     end
 
     it "keeps journeys with different state keys apart" do
       save(:first, name: "Ada")
 
-      other = BaseWizardSpecWizard.new(state_key: "other", context:, current_step: :second)
+      other = BaseWizardSpecWizard.new(state_key: "other", context:, owner:, current_step: :second)
 
       expect(other.step(:first).name).to be_nil
     end
