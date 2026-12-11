@@ -252,4 +252,4 @@ group :test do
   gem "launchy"
 end
 
-gem "strong_migrations", "~> 2.8"
+gem "strong_migrations", "~> 3.0"
