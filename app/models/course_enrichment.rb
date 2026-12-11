@@ -15,10 +15,6 @@ class CourseEnrichment < ApplicationRecord
   jsonb_accessor :json_data,
                  about_course: [:string, { store_key: "AboutCourse" }],
                  course_length: [:string, { store_key: "CourseLength" }],
-                 fee_details: [:string, { store_key: "FeeDetails" }],
-                 fee_international: [:integer, { store_key: "FeeInternational" }],
-                 fee_uk_eu: [:integer, { store_key: "FeeUkEu" }],
-                 financial_support: [:string, { store_key: "FinancialSupport" }],
                  how_school_placements_work: [:string,
                                               { store_key: "HowSchoolPlacementsWork" }],
                  interview_process: [:string, { store_key: "InterviewProcess" }],
@@ -35,9 +31,7 @@ class CourseEnrichment < ApplicationRecord
                  support_and_mentorship: [:string, { store_key: "SupportAndMentorship" }],
                  theoretical_training_activities: [:string, { store_key: "TheoreticalTrainingActivities" }],
                  assessment_methods: [:string, { store_key: "AssessmentMethods" }],
-                 interview_location: [:string, { store_key: "InterviewLocation" }],
-                 fee_schedule: [:string, { store_key: "FeeSchedule" }],
-                 additional_fees: [:string, { store_key: "AdditionalFees" }]
+                 interview_location: [:string, { store_key: "InterviewLocation" }]
 
   delegate :train_with_disability, to: :provider, prefix: true, allow_nil: true
   delegate :train_with_disability=, to: :provider, prefix: true

@@ -15,10 +15,25 @@ describe BackfillCourseFees do
     course.reload.attributes.slice(*fee_columns)
   end
 
+  def create_enrichment(*traits, course:, fees: {}, **attributes)
+    enrichment = create(:course_enrichment, *traits, course:, **attributes)
+    store_keys = {
+      fee_uk_eu: "FeeUkEu",
+      fee_international: "FeeInternational",
+      fee_schedule: "FeeSchedule",
+      additional_fees: "AdditionalFees",
+      financial_support: "FinancialSupport",
+      fee_details: "FeeDetails",
+    }
+    json = fees.transform_keys { |key| store_keys.fetch(key) }
+    CourseEnrichment.where(id: enrichment.id).update_all(["json_data = json_data || ?::jsonb", json.to_json])
+    enrichment
+  end
+
   it "takes the fees from a newer draft over the published enrichment" do
     course = create(:course)
-    create(:course_enrichment, :published, course:, created_at: 2.days.ago, fee_uk_eu: 9000, fee_schedule: "Published")
-    create(:course_enrichment, :subsequent_draft, course:, fee_uk_eu: 9535, fee_schedule: "Draft")
+    create_enrichment(:published, course:, created_at: 2.days.ago, fees: { fee_uk_eu: 9000, fee_schedule: "Published" })
+    create_enrichment(:subsequent_draft, course:, fees: { fee_uk_eu: 9535, fee_schedule: "Draft" })
 
     run_backfill
 
@@ -27,17 +42,18 @@ describe BackfillCourseFees do
 
   it "copies every fee field from a published enrichment" do
     course = create(:course)
-    create(
-      :course_enrichment,
+    create_enrichment(
       :published,
       :v1,
       course:,
-      fee_uk_eu: 9250,
-      fee_international: 15_000,
-      fee_schedule: "Termly",
-      additional_fees: "Uniform",
-      financial_support: "Bursaries",
-      fee_details: "Legacy details",
+      fees: {
+        fee_uk_eu: 9250,
+        fee_international: 15_000,
+        fee_schedule: "Termly",
+        additional_fees: "Uniform",
+        financial_support: "Bursaries",
+        fee_details: "Legacy details",
+      },
     )
 
     run_backfill
@@ -54,9 +70,9 @@ describe BackfillCourseFees do
 
   it "takes the fees from the latest enrichment when it is rolled over or withdrawn" do
     rolled_over_course = create(:course)
-    create(:course_enrichment, :rolled_over, course: rolled_over_course, fee_uk_eu: 1000)
+    create_enrichment(:rolled_over, course: rolled_over_course, fees: { fee_uk_eu: 1000 })
     withdrawn_course = create(:course)
-    create(:course_enrichment, :withdrawn, course: withdrawn_course, fee_uk_eu: 2000)
+    create_enrichment(:withdrawn, course: withdrawn_course, fees: { fee_uk_eu: 2000 })
 
     run_backfill
 
@@ -66,7 +82,7 @@ describe BackfillCourseFees do
 
   it "backfills discarded courses" do
     course = create(:course)
-    create(:course_enrichment, course:, fee_uk_eu: 9535)
+    create_enrichment(course:, fees: { fee_uk_eu: 9535 })
     course.discard
 
     run_backfill
@@ -84,7 +100,7 @@ describe BackfillCourseFees do
 
   it "keeps the changed_at of every course" do
     course = create(:course)
-    create(:course_enrichment, :published, course:, fee_uk_eu: 9535)
+    create_enrichment(:published, course:, fees: { fee_uk_eu: 9535 })
     changed_at = course.reload.changed_at
 
     run_backfill
@@ -94,15 +110,9 @@ describe BackfillCourseFees do
 
   it "truncates decimal amounts and leaves unparseable amounts empty" do
     decimal_course = create(:course)
-    decimal_enrichment = create(:course_enrichment, :published, course: decimal_course)
+    create_enrichment(:published, course: decimal_course, fees: { fee_uk_eu: "9250.75", fee_international: 15_000 })
     junk_course = create(:course)
-    junk_enrichment = create(:course_enrichment, :published, course: junk_course)
-    CourseEnrichment.where(id: decimal_enrichment.id).update_all(
-      "json_data = json_data || '{\"FeeUkEu\": \"9250.75\", \"FeeInternational\": 15000}'::jsonb",
-    )
-    CourseEnrichment.where(id: junk_enrichment.id).update_all(
-      "json_data = json_data || '{\"FeeUkEu\": \"£9,250\", \"FeeInternational\": \"\"}'::jsonb",
-    )
+    create_enrichment(:published, course: junk_course, fees: { fee_uk_eu: "£9,250", fee_international: "" })
     allow(Rails.logger).to receive(:warn)
 
     run_backfill

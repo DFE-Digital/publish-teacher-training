@@ -1330,10 +1330,6 @@ describe Course do
       copyable_enrichment_attributes =
         %w[
           course_length
-          fee_details
-          fee_international
-          fee_uk_eu
-          financial_support
           how_school_placements_work
           interview_process
           other_requirements
