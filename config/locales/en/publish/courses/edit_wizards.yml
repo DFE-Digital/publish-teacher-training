@@ -12,3 +12,4 @@ en:
             funding_type: Funding type updated
             visa: Visa sponsorship updated
           failed: Your changes were not saved
+          unasked_steps: This change needs answers to other questions about the course. Check the course details and try again.
