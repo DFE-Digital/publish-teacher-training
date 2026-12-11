@@ -44,7 +44,7 @@ class AutomatedBanner
 
   def self.apply_closed(now)
     upcoming(now) do |year|
-      next unless Find::CycleTimetable::CYCLE_DATES.key?(year + 1)
+      next unless Find::CycleTimetable.dates_known?(year + 1)
 
       published_at, expired_at = Find::CycleTimetable.phase_range(:apply_closed, year)
 
@@ -77,7 +77,7 @@ class AutomatedBanner
     year = Find::CycleTimetable.year_for_option(Find::CycleTimetable.current_cycle_schedule, Find::CycleTimetable.cycle_year_for_time(now))
 
     [year, year + 1]
-      .select { |candidate| Find::CycleTimetable::CYCLE_DATES.key?(candidate) }
+      .select { |candidate| Find::CycleTimetable.dates_known?(candidate) }
       .lazy
       .filter_map(&block)
       .find { |banner| banner.expired_at >= now }
@@ -122,7 +122,7 @@ private
       apply_deadline: timetable.apply_deadline(year).to_fs(:govuk_date_and_time),
       find_opens: timetable.find_opens(year).to_fs(:day_and_month),
       apply_opens: timetable.apply_opens(year).to_fs(:day_and_month),
-      action_required_by: (timetable.find_opens(year) - 1.day).to_fs(:day_and_month),
+      action_required_by: timetable.schedule_courses_by(year).to_fs(:day_and_month),
       next_find_opens: proc { timetable.find_opens(year + 1).to_fs(:day_and_month) },
       next_apply_opens: proc { timetable.apply_opens(year + 1).to_fs(:day_and_month) },
       find_url: Settings.find_url,
