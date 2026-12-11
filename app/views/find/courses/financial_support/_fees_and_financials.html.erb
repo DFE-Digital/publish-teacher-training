@@ -1,10 +1,10 @@
-<% if enrichment.fee_uk_eu.present? && !enrichment.fee_international.present? %>
+<% if course.fee_uk_eu.present? && !course.fee_international.present? %>
   <p class="govuk-body"><%= t(".course_fees", cycle_range: course.cycle_range, fee: number_to_currency(course.fee_uk_eu)) %></p>
 <% else %>
   <%= render CoursePreview::MissingInformationComponent.new(course:, information_type: :fees_and_financials, is_preview: preview?(params)) %>
 <% end %>
 
-<% if enrichment.fee_international.present? %>
+<% if course.fee_international.present? %>
   <table class="govuk-table app-table--vertical-align-middle">
     <caption class="govuk-table__caption govuk-!-font-weight-regular govuk-!-margin-bottom-4">The course fees
       for <%= course.cycle_range %> are as follows:
@@ -19,24 +19,24 @@
     <tr class="govuk-table__row">
       <td class="govuk-table__cell"><%= t(".uk_citizens") %></td>
 
-      <td class="govuk-table__cell"><%= number_to_currency(enrichment.fee_uk_eu) %></td>
+      <td class="govuk-table__cell"><%= number_to_currency(course.fee_uk_eu) %></td>
     </tr>
     <tr class="govuk-table__row">
       <td class="govuk-table__cell"><%= t(".non_uk_citizens") %></td>
-      <td class="govuk-table__cell"><%= number_to_currency(enrichment.fee_international) %></td>
+      <td class="govuk-table__cell"><%= number_to_currency(course.fee_international) %></td>
     </tr>
     </tbody>
   </table>
 <% end %>
 
-<% if enrichment.fee_schedule.present? %>
-  <%= markdown(enrichment.fee_schedule) %>
+<% if course.fee_schedule.present? %>
+  <%= markdown(course.fee_schedule) %>
 <% end %>
 
-<% if enrichment.additional_fees.present? %>
-  <%= markdown(enrichment.additional_fees) %>
+<% if course.additional_fees.present? %>
+  <%= markdown(course.additional_fees) %>
 <% end %>
 
-<% if enrichment.financial_support.present? %>
-  <%= markdown(enrichment.financial_support) %>
+<% if course.financial_support.present? %>
+  <%= markdown(course.financial_support) %>
 <% end %>

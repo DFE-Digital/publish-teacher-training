@@ -9,7 +9,7 @@ module Publish
         before_action :set_render_fees
 
         def edit
-          @fees_and_financial_support_form = Publish::Fields::FeesAndFinancialSupportForm.new(course_enrichment)
+          @fees_and_financial_support_form = Publish::Fields::FeesAndFinancialSupportForm.new(course.object)
           @copied_fields = copy_content_check(::Courses::Copy::FEES_AND_FINANCIAL_SUPPORT_FIELDS)
           @v1_enrichment = course.enrichments.find_by(version: 1)
 
@@ -19,7 +19,7 @@ module Publish
 
         def update
           @fees_and_financial_support_form = Publish::Fields::FeesAndFinancialSupportForm.new(
-            course_enrichment,
+            course.object,
             params: fees_and_financial_support_params,
           )
           section_name = "Fees and financial support"

@@ -49,9 +49,10 @@ RSpec.describe "Incomplete fields on a course", service: :publish do
 
     @course = create(
       :course,
+      :without_fees,
       funding:,
       provider:,
-      enrichments: [build(:course_enrichment, :without_content, :initial_draft, financial_support: nil)],
+      enrichments: [build(:course_enrichment, :without_content, :initial_draft)],
       sites: [create(:site)],
       applications_open_from: recruitment_cycle.application_start_date + 1.day,
       start_date: Date.new(recruitment_cycle.year.to_i, 9, 1),

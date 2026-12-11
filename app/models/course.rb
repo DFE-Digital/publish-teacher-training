@@ -113,6 +113,8 @@ class Course < ApplicationRecord
 
   # System/metadata attributes that should not, on their own, refresh the
   # "Last updated" timestamp shown for published courses.
+  FEE_ATTRIBUTES = %i[fee_uk_eu fee_international fee_schedule additional_fees financial_support fee_details].freeze
+
   LIVE_EDIT_IGNORED_ATTRIBUTES = %w[
     updated_at
     changed_at
@@ -442,6 +444,18 @@ class Course < ApplicationRecord
   validates :level, presence: true, on: %i[new create publish]
   validates :is_send, inclusion: { in: [true, false] }, on: %i[new create publish]
   validates :school_experience_required_content, presence: true, if: :school_experience_required
+
+  validates :fee_uk_eu, presence: true, on: :publish, if: :fee_based?
+  validates :fee_international, presence: true, on: :publish, if: -> { fee_based? && can_sponsor_student_visa? }
+  validates :fee_uk_eu, :fee_international,
+            numericality: { allow_blank: true,
+                            only_integer: true,
+                            greater_than_or_equal_to: 0,
+                            less_than_or_equal_to: 100_000 },
+            if: :fee_based?
+  validates :financial_support, words_count: { maximum: 250 }, on: :publish, if: -> { fee_based? && v1_enrichment? }
+  validates :financial_support, words_count: { maximum: 50 }, on: :publish, if: -> { fee_based? && !v1_enrichment? }
+  validates :fee_schedule, :additional_fees, words_count: { maximum: 50 }, if: :fee_based?
   validates :school_experience_required_content, absence: true, unless: :school_experience_required
   # TODO: validates :master_subject_id ?
 
@@ -923,6 +937,12 @@ class Course < ApplicationRecord
   end
 
 private
+
+  # Queried rather than read through latest_enrichment, which would cache the
+  # draft and leave is_published? false after Courses::PublishService runs.
+  def v1_enrichment?
+    enrichments.most_recent.pick(:version) == 1
+  end
 
   def school_experience_allowed_for_course_funding
     return unless school_experience_required?

@@ -26,18 +26,18 @@ module Sandbox
       visa_sponsorship_application_deadline_at
       school_experience_required
       school_experience_required_content
+      fee_international
+      fee_schedule
+      additional_fees
+      financial_support
+      fee_details
     ].freeze
 
     ENRICHMENT_FIELDS = %w[
       about_course
-      additional_fees
       assessment_methods
       course_length
       duration_per_school
-      fee_details
-      fee_international
-      fee_schedule
-      financial_support
       how_school_placements_work
       interview_process
       interview_location
@@ -91,11 +91,12 @@ module Sandbox
         "english" => @attributes["required_qualifications_english"],
         "maths" => @attributes["required_qualifications_maths"],
         "science" => @attributes["required_qualifications_science"],
+        "fee_uk_eu" => @attributes["fee_domestic"],
       )
     end
 
     def enrichment_attributes
-      @attributes.slice(*ENRICHMENT_FIELDS).merge("fee_uk_eu" => @attributes["fee_domestic"])
+      @attributes.slice(*ENRICHMENT_FIELDS)
     end
 
     # The API sends these as nil for version 2 content (SerializableCourse).

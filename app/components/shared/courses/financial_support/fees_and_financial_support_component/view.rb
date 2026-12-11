@@ -7,7 +7,7 @@ module Shared
         class View < ViewComponent::Base
           include MarkdownHelper
 
-          attr_reader :course, :enrichment
+          attr_reader :course
 
           delegate :salaried?,
                    :has_fees?,
@@ -16,10 +16,9 @@ module Shared
           delegate :bursary_only?,
                    :has_scholarship_and_bursary?, to: :incentive_view
 
-          def initialize(course, enrichment)
+          def initialize(course)
             super()
             @course = course
-            @enrichment = enrichment
           end
 
           def incentive_view

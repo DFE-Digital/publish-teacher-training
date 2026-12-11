@@ -827,7 +827,9 @@ describe CourseDecorator do
       let(:course) do
         create(
           :course,
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 100, fee_international: nil)],
+          fee_uk_eu: 100,
+          fee_international: nil,
+          enrichments: [build(:course_enrichment, :published)],
           study_mode: "full_time",
         )
       end
@@ -843,7 +845,9 @@ describe CourseDecorator do
       let(:course) do
         create(
           :course,
-          enrichments: [build(:course_enrichment, :published, fee_uk_eu: 100, fee_international: 200)],
+          fee_uk_eu: 100,
+          fee_international: 200,
+          enrichments: [build(:course_enrichment, :published)],
           study_mode: "full_time",
         )
       end
