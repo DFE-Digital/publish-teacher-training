@@ -179,6 +179,17 @@ RSpec.describe "CourseWizard edit journey", type: :wizard do
         expect(edit_request.accessible?(:confirm_changes)).to be(false)
       end
 
+      it "does not open the confirm page while a question the change brought in, outside the edit, needs an answer" do
+        start_edit_of(:visa)
+        answer(:visa_sponsorship, can_sponsor_student_visa: "true")
+        answer(:visa_sponsorship_application_deadline_required, visa_sponsorship_application_deadline_required: "false")
+        wizard = edit_request
+        wizard.state_store.write(start_date: nil)
+        wizard.set_metadata(:review_added, %w[start_date])
+
+        expect(edit_request.accessible?(:confirm_changes)).to be(false)
+      end
+
       it "does not ask to confirm when nothing changed" do
         start_edit_of(:visa)
 

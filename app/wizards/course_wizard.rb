@@ -121,7 +121,15 @@ class CourseWizard
     return false unless question_steps.include?(return_to_review)
     return question_steps.include?(step_id) unless step_id == :confirm_changes
 
-    confirm_due? && question_steps.all? { |question| valid?(question) }
+    confirm_due? && question_steps.all? { |question| valid?(question) } && unasked_steps.empty?
+  end
+
+  # Steps the edit's change brought onto the path that the edit does not ask
+  # and that have no valid answer. No funding or visa change brings one in
+  # today; if one ever does, the edit is not saved, rather than saving the
+  # course with it unanswered.
+  def unasked_steps
+    (review_added - question_steps).reject { |step_id| valid?(step_id) }
   end
 
   def provider

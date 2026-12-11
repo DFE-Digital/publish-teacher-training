@@ -40,6 +40,38 @@ RSpec.describe CourseWizard::Operations::UpdateCourse, type: :wizard do
     end
   end
 
+  # No funding or visa change brings a question outside the edit onto the
+  # path today. The edit refuses to save if one ever does, rather than save
+  # a course with that question unanswered.
+  context "when the change brought in a question the edit does not ask" do
+    let(:course) { create(:course, :fee_type_based, provider:, can_sponsor_student_visa: false) }
+
+    def update_with_start_date(start_date, added:)
+      start_edit_of(:funding_type)
+      wizard = edit_request(:funding_type)
+      wizard.state_store.write(funding_type: "salary", can_sponsor_skilled_worker_visa: false, start_date:)
+      wizard.set_metadata(:review_added, added)
+      wizard.execute_operation(operation_class: described_class, step: wizard.current_step)
+    end
+
+    it "does not save the course while that question has no valid answer" do
+      result = update_with_start_date(nil, added: %w[start_date])
+
+      expect(result).to eq(success: false, errors: [I18n.t("publish.courses.edit_wizards.update.unasked_steps")])
+      expect(course.reload.funding).to eq("fee")
+    end
+
+    it "saves the course once that question has a valid answer" do
+      start_date = Courses::CycleStartMonths.labels_for(provider.recruitment_cycle_year.to_i).first
+
+      expect(update_with_start_date(start_date, added: %w[start_date])).to eq(success: true, changed: true)
+    end
+
+    it "saves the course when the answer that is not valid was there before the change" do
+      expect(update_with_start_date(nil, added: [])).to eq(success: true, changed: true)
+    end
+  end
+
   context "when a course starts asking for a visa sponsorship deadline" do
     let(:course) { create(:course, :fee_type_based, provider:, can_sponsor_student_visa: false) }
 

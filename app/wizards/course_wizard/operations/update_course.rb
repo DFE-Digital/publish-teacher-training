@@ -5,7 +5,8 @@ class CourseWizard
     # Saves an edit of a saved course (the edit journey of CourseWizard): its
     # answers mapped to the course, then the funding and visa rules. The
     # course and its draft enrichment are saved together. Nothing is saved
-    # when the answers do not change the course.
+    # when the answers do not change the course, or when the change brought
+    # in a question the edit does not ask (CourseWizard#unasked_steps).
     class UpdateCourse
       # repository and step are the DfE::Wizard operation interface. The
       # wizard builds one with wizard: to ask whether the edit changes the
@@ -24,6 +25,8 @@ class CourseWizard
       end
 
       def execute
+        return { success: false, errors: [I18n.t("publish.courses.edit_wizards.update.unasked_steps")] } if @wizard.unasked_steps.any?
+
         course.assign_attributes(Mapper.new.to_attributes(answers, course))
         return { success: true, changed: false } unless course.changed?
 
