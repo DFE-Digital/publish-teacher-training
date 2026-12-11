@@ -433,7 +433,7 @@ You do not need specs for the graph, routes, cache or controller actions. `spec/
 
 ## Implemented wizards
 
-No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWizard` in a later change.
+- `Support::AddUserWizard`: one step, `details`. Routes under `/support/:year/users`.
 
 ## Limitations and gotchas
 
