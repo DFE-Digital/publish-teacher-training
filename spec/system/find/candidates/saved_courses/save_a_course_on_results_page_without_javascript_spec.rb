@@ -17,6 +17,19 @@ RSpec.describe "Saving a course on the results page without JavaScript", service
     then_i_see_course_saved_banner
   end
 
+  scenario "Screen readers hear the save button once, with the course it saves" do
+    when_i_sign_in_as_a_candidate
+    when_i_visit_the_results_page
+
+    then_the_save_control_is_named("Save this course for later Art and design (SEND) (F314) at York university")
+  end
+
+  scenario "Screen readers hear the sign in to save link once, with its course" do
+    when_i_visit_a_course_without_signing_in
+
+    then_the_save_control_is_named("Sign in to save this course Art and design (SEND) (F314) at York university")
+  end
+
   scenario "An unauthenticated visitor is prompted to sign in when trying to save a course" do
     when_i_visit_a_course_without_signing_in
     when_i_visit_the_results_page
@@ -115,6 +128,15 @@ RSpec.describe "Saving a course on the results page without JavaScript", service
     within(".save-course-html") do
       expect(page).to have_content("Sign in to save this course")
       click_link_or_button("Sign in to save this course")
+    end
+  end
+
+  # The icon is decorative, so the control's name is its text plus the hidden
+  # course name.
+  def then_the_save_control_is_named(name)
+    within(".save-course-html") do
+      expect(page).to have_selector(:link_or_button, name, exact: true)
+      expect(page).to have_css(".save-course-button__button img[alt='']")
     end
   end
 

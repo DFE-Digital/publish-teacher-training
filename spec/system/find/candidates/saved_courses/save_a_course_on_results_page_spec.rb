@@ -17,6 +17,22 @@ RSpec.describe "Saving a course on the results page", :js, service: :find do
     and_screen_readers_are_told("Saved")
   end
 
+  scenario "Screen readers hear the save button once, with the course it saves" do
+    when_i_sign_in_as_a_candidate
+    when_i_visit_the_results_page
+    then_screen_readers_hear_a_button("Save Art and design (SEND) (F314) at York university")
+
+    when_i_save_the_course
+    then_the_course_is_saved
+    then_screen_readers_hear_a_button("Saved Art and design (SEND) (F314) at York university")
+  end
+
+  scenario "Screen readers hear the sign in to save button once, with its course" do
+    when_i_visit_a_course_without_signing_in
+
+    then_screen_readers_hear_a_button("Sign in to save this course Art and design (SEND) (F314) at York university")
+  end
+
   scenario "The save link sits at the bottom of the course card" do
     when_i_visit_a_course_without_signing_in
 
@@ -137,8 +153,7 @@ RSpec.describe "Saving a course on the results page", :js, service: :find do
   end
 
   def when_i_save_the_course
-    expect(page).to have_content("Save")
-    click_link_or_button("Save")
+    click_link_or_button("Save Art and design (SEND) (F314) at York university")
   end
 
   def then_i_am_told_to_try_again
@@ -162,6 +177,16 @@ RSpec.describe "Saving a course on the results page", :js, service: :find do
     within("[data-controller='save-course']") do
       expect(page).to have_css("[role='status'][aria-live='polite']", text: message, visible: :all)
     end
+  end
+
+  # The button's accessible name, as a screen reader announces it: the icon is
+  # decorative, and hidden text names the course.
+  def then_screen_readers_hear_a_button(name)
+    count = page.driver.with_playwright_page do |playwright_page|
+      playwright_page.get_by_role("button", name:, exact: true).count
+    end
+
+    expect(count).to eq(1)
   end
 
   def then_i_do_not_see_course_saved

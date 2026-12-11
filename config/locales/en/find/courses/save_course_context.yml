@@ -1,0 +1,5 @@
+en:
+  find:
+    courses:
+      save_course_context:
+        text: " %{course} at %{provider}"

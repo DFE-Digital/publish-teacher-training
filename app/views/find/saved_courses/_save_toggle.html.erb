@@ -36,6 +36,7 @@
                 t(".sign_in_to_save_this_course")
               end %>
         </span>
+        <%= render "find/courses/save_course_context", course: %>
       </div>
     </button>
 
@@ -43,14 +44,14 @@
   </div>
   <div class="save-course-html">
     <% if saved_course %>
-      <%= render partial: "find/courses/unsave_button", locals: { saved_course: } %>
+      <%= render partial: "find/courses/unsave_button", locals: { course:, saved_course: } %>
     <% else %>
       <%= render partial: "find/courses/save_button", locals: { course: } %>
     <% end %>
   </div>
 <% else %>
   <% if saved_course %>
-    <%= render partial: "find/courses/unsave_button", locals: { saved_course: } %>
+    <%= render partial: "find/courses/unsave_button", locals: { course:, saved_course: } %>
   <% else %>
     <%= render partial: "find/courses/save_button", locals: { course: } %>
   <% end %>
