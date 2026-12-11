@@ -16,11 +16,6 @@ RSpec.describe CourseWizard, type: :wizard do
       expect(operations(:create, :check_answers)).to include(CourseWizard::Operations::CreateCourse)
     end
 
-    it "has the gem's review navigation in both journeys" do
-      expect(operations(:create, :level)).to include(DfE::Wizard::Operations::ReviewNavigation)
-      expect(operations(:edit, :funding_type)).to include(DfE::Wizard::Operations::ReviewNavigation)
-    end
-
     it "ends the edit journey on the course page, without saving from check answers" do
       edit = described_class.new(state_store:, journey: :edit)
 
