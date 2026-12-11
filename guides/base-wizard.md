@@ -421,7 +421,7 @@ en:
 
   ```ruby
   let(:wizard) do
-    Support::AddProviderWizard.new(state_key: "spec", context: { recruitment_cycle_year: recruitment_cycle.year })
+    Support::AddProviderWizard.new(state_key: "spec", owner: "user-1", context: { recruitment_cycle_year: recruitment_cycle.year })
   end
 
   subject(:wizard_step) { described_class.new(**params, wizard:) }
