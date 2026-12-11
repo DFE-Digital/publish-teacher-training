@@ -1221,6 +1221,8 @@ en:
     visa_changes: "Visa sponsorship updated"
     user_added: "User added"
     enqueued_schools: "We are adding your schools to this course. After a minute, refresh your browser to see the schools that have been added."
+  base_wizard:
+    answers_expired: "Your answers are no longer available. Start again."
   warning:
     schools_not_added_title: "%{items_not_added} could not be added"
     schools_not_added_body: "The address we hold for %{urns} is incomplete. Ask the school to update its details on Get Information About Schools (GIAS)."
