@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_161747) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_130500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "btree_gist"
@@ -69,7 +69,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_161747) do
     t.bigint "authenticable_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "issuer"
     t.index ["authenticable_type", "authenticable_id"], name: "index_authentication_on_authenticable"
+    t.index ["issuer", "subject_key"], name: "index_authentication_on_issuer_and_subject_key", unique: true, where: "((authenticable_type)::text = 'User'::text)"
     t.index ["subject_key"], name: "index_authentication_on_subject_key"
   end
 
