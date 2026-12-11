@@ -15,4 +15,8 @@ describe ReconcileCourseFees do
 
     expect(course.reload).to have_attributes(fee_uk_eu: 9535, fee_schedule: "Termly")
   end
+
+  it "commits each batch on its own" do
+    expect(described_class.disable_ddl_transaction).to be(true)
+  end
 end
