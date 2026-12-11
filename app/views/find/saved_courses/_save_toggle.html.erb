@@ -19,13 +19,7 @@
       <div class="save-course-button__button govuk-!-margin-0 govuk-!-padding-top-2">
         <%= image_tag(
               saved_course ? "icon-saved.svg" : "icon-save.svg",
-              alt: if saved_course
-                     t(".course_saved")
-                   elsif authenticated?
-                     t(".save_this_course")
-                   else
-                     t(".sign_in_to_save_this_course")
-                   end,
+              alt: "",
               width: 24,
               height: 24,
               class: "govuk-!-margin-right-2 govuk-!-padding-top-0",
