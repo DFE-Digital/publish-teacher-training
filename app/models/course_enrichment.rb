@@ -11,6 +11,7 @@ class CourseEnrichment < ApplicationRecord
   attribute :version, :integer, default: 2
 
   INTERVIEW_LOCATION_VALUES = ["online", "in person", "both", nil].freeze
+  FEE_ATTRIBUTES = %i[fee_uk_eu fee_international fee_schedule additional_fees financial_support fee_details].freeze
 
   jsonb_accessor :json_data,
                  about_course: [:string, { store_key: "AboutCourse" }],
@@ -50,6 +51,9 @@ class CourseEnrichment < ApplicationRecord
 
   before_validation :apply_publish_changes, on: :publish
   before_update :bump_last_published_timestamp_on_live_edit, if: :bump_last_published_timestamp_on_live_edit?
+  # Course holds the fees while reads move over from the enrichment; only the
+  # latest enrichment, the one Publish edits, speaks for the course.
+  after_save :sync_fees_to_course, if: -> { previously_new_record? || saved_change_to_json_data? }
 
   belongs_to :course
   has_one :provider, through: :course
@@ -184,5 +188,11 @@ private
 
   def bump_last_published_timestamp_on_live_edit
     self.last_published_timestamp_utc = Time.zone.now
+  end
+
+  def sync_fees_to_course
+    return unless course.enrichments.most_recent.pick(:id) == id
+
+    course.update_columns(FEE_ATTRIBUTES.index_with { |attribute| public_send(attribute) })
   end
 end

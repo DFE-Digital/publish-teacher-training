@@ -93,6 +93,8 @@ shared:
     - school_experience_required
     - school_experience_required_content
     - publish_without_schools_allowed
+    - fee_uk_eu
+    - fee_international
   course_school:
     - id
     - course_id
