@@ -381,6 +381,13 @@ erDiagram
 		integer id PK
 		string year
 	}
+	RecruitmentCycleEmail {
+		integer id PK
+		string kind
+		integer recruitment_cycle_id FK
+		datetime sent_at
+		integer user_id FK
+	}
 	SavedCourse {
 		integer candidate_id FK
 		integer course_id FK
@@ -608,6 +615,7 @@ erDiagram
 	SiteStatus o|--}o "Audited::Audit" : ""
 	User o|--}o "Audited::Audit" : ""
 	User ||--}o APIKey : ""
+	Candidate ||--}o Authentication : ""
 	User ||--}o Authentication : ""
 	User o|--}o "Blazer::Audit" : ""
 	"Blazer::Query" o|--}o "Blazer::Audit" : ""
@@ -620,7 +628,6 @@ erDiagram
 	User o|--}o "Blazer::Query" : ""
 	Candidate ||--}o Session : ""
 	User ||--}o Session : ""
-	Candidate o|--}o Authentication : ""
 	Candidate ||--}o SavedCourse : ""
 	Candidate o|..}o Course : ""
 	Candidate ||--}o RecentSearch : ""
@@ -668,6 +675,8 @@ erDiagram
 	RecruitmentCycle o|..}o "Provider::School" : ""
 	RecruitmentCycle o|..}o "Course::School" : ""
 	RecruitmentCycle o|..}o GiasSchool : ""
+	User ||--}o RecruitmentCycleEmail : ""
+	RecruitmentCycle ||--}o RecruitmentCycleEmail : ""
 	Site ||--}o SiteStatus : ""
 	Site ||--}o StudySitePlacement : ""
 	"SolidQueue::Batch" o|--}o "SolidQueue::Job" : ""

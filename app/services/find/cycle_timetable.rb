@@ -201,6 +201,18 @@ module Find
       date(:find_opens, year)
     end
 
+    # Courses scheduled in Publish by this day appear when Find opens the
+    # next morning.
+    def self.schedule_courses_by(year = current_year)
+      find_opens(year) - 1.day
+    end
+
+    # A recruitment cycle row can exist before its year is added to
+    # CYCLE_DATES. Reading the dates of such a year raises.
+    def self.dates_known?(year)
+      CYCLE_DATES.key?(year.to_i)
+    end
+
     def self.find_reopens
       date(:find_opens, next_year)
     end
