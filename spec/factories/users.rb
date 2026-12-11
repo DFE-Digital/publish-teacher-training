@@ -12,7 +12,7 @@ FactoryBot.define do
 
     after(:create) do |user|
       if user.authentications.dfe_signin.empty?
-        create(:authentication, :dfe_signin, authenticable: user, subject_key: SecureRandom.uuid)
+        create(:authentication, :dfe_signin, authenticable: user, issuer: Authentications::DfESignInOmniAuth.new.issuer, subject_key: SecureRandom.uuid)
       end
     end
 

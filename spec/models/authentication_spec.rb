@@ -18,4 +18,12 @@ RSpec.describe Authentication, type: :model do
     authentication = candidate.authentications.first
     expect(authentication).to be_valid
   end
+
+  it "lets the database hold one user per issuer and subject, leaving candidates out" do
+    link = create(:user).authentications.sole
+    duplicate = described_class.new(authenticable: create(:user), provider: :dfe_signin, issuer: link.issuer, subject_key: link.subject_key)
+    create(:authentication, :dfe_signin, issuer: link.issuer, subject_key: link.subject_key)
+
+    expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+  end
 end
