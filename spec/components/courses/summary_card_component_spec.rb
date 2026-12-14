@@ -700,4 +700,25 @@ RSpec.describe Courses::SummaryCardComponent, type: :component do
       expect(summary_card).not_to have_css("h2")
     end
   end
+
+  describe "the start date" do
+    let(:course) do
+      create(:course, qualification: "qts", study_mode: "full_time").tap do |course|
+        course.update_columns(start_date: Date.new(2027, 9, 1))
+      end
+    end
+
+    it "is left out by default" do
+      expect(summary_card).to have_css("p.govuk-body", exact_text: "QTS, full time")
+      expect(summary_card).to have_no_text("starts")
+    end
+
+    context "when asked for" do
+      let(:summary_card) { render_inline(described_class.new(course:, show_start_date: true)) }
+
+      it "follows the study mode, as month and year" do
+        expect(summary_card).to have_css("p.govuk-body", exact_text: "QTS, full time, starts September 2027")
+      end
+    end
+  end
 end

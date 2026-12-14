@@ -8,8 +8,9 @@ module Courses
     # card shows it in place of the course's details. Together they let a
     # grouped result card list several courses under one provider heading.
     # With show_age_range: false, the hint under the course name leaves out the
-    # age range.
-    def initialize(course:, candidate: nil, location: nil, visa_sponsorship: nil, short_address: nil, centre_of_location: false, accredited_provider_names: {}, accredited_provider_conflicts: Set.new, card: true, show_age_range: true)
+    # age range. With show_start_date: true, the study mode line ends with the
+    # course's start month.
+    def initialize(course:, candidate: nil, location: nil, visa_sponsorship: nil, short_address: nil, centre_of_location: false, accredited_provider_names: {}, accredited_provider_conflicts: Set.new, card: true, show_age_range: true, show_start_date: false)
       @course = course
       @candidate = candidate
       @location = location
@@ -20,6 +21,7 @@ module Courses
       @accredited_provider_conflicts = accredited_provider_conflicts
       @card = card
       @show_age_range = show_age_range
+      @show_start_date = show_start_date
 
       super()
     end
@@ -126,7 +128,8 @@ module Courses
       safe_join([
         t(".qualification_value.#{course.qualification}_html"),
         t(".study_mode.#{course.study_mode}"),
-      ], ", ")
+        (t(".starts", date: l(course.start_date.to_date, format: :short)) if @show_start_date),
+      ].compact, ", ")
     end
 
     def search_by_location?
