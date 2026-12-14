@@ -116,15 +116,14 @@ RSpec.describe BaseWizardController do
 
   describe "#redirect_to_first_invalid_step" do
     let(:wizard) do
-      Struct.new(:valid_path_to_current_step?, :final_step?, :answered) {
-        def invalid_steps = [Struct.new(:step_id).new(:first)]
-
-        def step_data_exists?(step_id) = answered && step_id == :first
-
-        def invalid_step_path(step_id, show_errors: false)
-          show_errors ? "/wizard/key/#{step_id}?show_errors=true" : "/wizard/key/#{step_id}"
-        end
-      }.new(valid_path, final_step, answered)
+      instance_double(
+        BaseWizard,
+        valid_path_to_current_step?: valid_path,
+        final_step?: final_step,
+        invalid_steps: [instance_double(BaseWizard::CheckAnswers, step_id: :first)],
+        step_data_exists?: answered,
+        invalid_step_path: "/wizard/key/first",
+      )
     end
     let(:final_step) { false }
     let(:answered) { false }
@@ -143,6 +142,7 @@ RSpec.describe BaseWizardController do
       let(:valid_path) { false }
 
       it "redirects to the first step that is not valid" do
+        expect(wizard).to have_received(:invalid_step_path).with(:first, show_errors: false)
         expect(controller.redirected_to).to eq("/wizard/key/first")
       end
     end
@@ -153,7 +153,8 @@ RSpec.describe BaseWizardController do
       let(:answered) { true }
 
       it "redirects to the step with its errors shown" do
-        expect(controller.redirected_to).to eq("/wizard/key/first?show_errors=true")
+        expect(wizard).to have_received(:step_data_exists?).with(:first)
+        expect(wizard).to have_received(:invalid_step_path).with(:first, show_errors: true)
       end
     end
 
@@ -162,7 +163,7 @@ RSpec.describe BaseWizardController do
       let(:final_step) { true }
 
       it "redirects to the step without errors" do
-        expect(controller.redirected_to).to eq("/wizard/key/first")
+        expect(wizard).to have_received(:invalid_step_path).with(:first, show_errors: false)
       end
     end
 
@@ -171,7 +172,7 @@ RSpec.describe BaseWizardController do
       let(:answered) { true }
 
       it "redirects to the step without errors" do
-        expect(controller.redirected_to).to eq("/wizard/key/first")
+        expect(wizard).to have_received(:invalid_step_path).with(:first, show_errors: false)
       end
     end
   end
