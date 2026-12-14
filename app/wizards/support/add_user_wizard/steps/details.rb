@@ -6,8 +6,6 @@ class Support::AddUserWizard
       include DfE::Wizard::Step
       include ActiveModel::Validations::Callbacks
 
-      DEPARTMENT_EMAIL = /\A.*@(digital\.)?education\.gov\.uk\z/
-
       attribute :first_name, :string
       attribute :last_name, :string
       attribute :email, :string
@@ -19,7 +17,7 @@ class Support::AddUserWizard
       validates :last_name, presence: true
       validates :email, presence: true
       validates :email, email_address: true, allow_blank: true
-      validates :email, format: { with: DEPARTMENT_EMAIL, message: :not_department }, if: :admin, allow_blank: true
+      validates :email, department_email: true, if: :admin, allow_blank: true
       validate :email_taken
 
       def self.permitted_params
