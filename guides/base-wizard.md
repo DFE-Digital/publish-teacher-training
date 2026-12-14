@@ -504,13 +504,14 @@ No wizard uses `BaseWizard` yet. `Support::AddUserWizard` will move to `BaseWiza
 
 - **Other actions need routes outside the concern.** An action on check answers, such as removing a school from a list, needs a route of its own.
 
-  **Workaround:** draw the route beside the concern, under the same `wizard/:state_key` path, and add the action to your controller. The action reads and writes `wizard.state_store`, and its path helper must include `state_key`.
+  **Workaround:** draw the route beside the concern, under the same `wizard/:state_key` path, and add the action to your controller. Give the route `defaults: { step: "check_answers" }`, because the concern builds the wizard from the step in the URL, and without a step it returns a 404. The action reads and writes `wizard.state_store`, and its path helper must include `state_key`.
 
   ```ruby
   resources :schools, only: [] do
     concerns :base_wizard, controller: "add_school_wizards"
     collection do
-      delete "wizard/:state_key/schools/:urn", to: "add_school_wizards#remove_school", as: :remove_school_wizard
+      delete "wizard/:state_key/schools/:urn", to: "add_school_wizards#remove_school",
+                                               as: :remove_school_wizard, defaults: { step: "check_answers" }
     end
   end
   # DELETE /schools/wizard/:state_key/schools/:urn  remove_school_wizard_schools
