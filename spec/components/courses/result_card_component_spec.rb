@@ -294,4 +294,142 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
       end
     end
   end
+
+  # Courses that are the same in everything the card shows can only be told
+  # apart by their start date, so it follows their study mode.
+  describe "the start date" do
+    def apprenticeship(course_code, start_date, **attributes)
+      create(
+        :course,
+        :secondary,
+        :open,
+        :with_apprenticeship,
+        provider:,
+        name: "Mathematics",
+        course_code:,
+        qualification: "qts",
+        study_mode: "full_time",
+        subjects: [mathematics],
+        **attributes,
+      ).tap { |course| course.update_columns(start_date:) }
+    end
+
+    def study_mode_line(course_code)
+      course_details(course_code).css("p.govuk-body").map { |line| line.text.squish }.find { |text| text.start_with?("QTS") }
+    end
+
+    let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1)) }
+    let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1)) }
+    let(:courses) { [january_course, september_course] }
+
+    context "with grouped results" do
+      before { FeatureFlag.activate(:group_search_results) }
+
+      context "when the courses are the same apart from their start date" do
+        it "shows each course's own start month after its study mode" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
+      context "when the courses also start in the same month" do
+        let(:september_course) { apprenticeship("M002", Date.new(2027, 1, 15)) }
+
+        it "doesn't show it, as the month wouldn't tell them apart" do
+          expect(result_card).to have_no_text("starts")
+        end
+      end
+
+      context "when something else the card shows tells the courses apart" do
+        {
+          "funding" => { funding: "salary", program_type: :school_direct_salaried_training_programme },
+          "study mode" => { study_mode: "part_time" },
+          "qualification" => { qualification: "pgce_with_qts" },
+          "age range" => { age_range_in_years: "11_to_16" },
+          "application status" => { application_status: :closed },
+        }.each do |difference, attributes|
+          context "when it's the #{difference}" do
+            let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), **attributes) }
+
+            it "doesn't show it" do
+              expect(result_card).to have_no_text("starts")
+            end
+          end
+        end
+
+        context "when it's the fee" do
+          let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1), funding: "fee", program_type: :higher_education_programme, enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_535)]) }
+          let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), funding: "fee", program_type: :higher_education_programme, enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_250)]) }
+
+          it "doesn't show it" do
+            expect(result_card).to have_no_text("starts")
+          end
+        end
+
+        context "when it's the distance to the nearest school" do
+          let(:options) { { location: "Manchester" } }
+
+          before do
+            january_course.define_singleton_method(:minimum_distance_to_search_location) { 0.4 }
+            september_course.define_singleton_method(:minimum_distance_to_search_location) { 2.6 }
+          end
+
+          it "doesn't show it" do
+            expect(result_card).to have_no_text("starts")
+          end
+        end
+      end
+
+      context "when only some of the card's courses differ by start date alone" do
+        let(:salaried) { apprenticeship("M003", Date.new(2027, 9, 1), funding: "salary", program_type: :school_direct_salaried_training_programme) }
+        let(:courses) { [january_course, september_course, salaried] }
+
+        it "shows it only on those courses" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+          expect(study_mode_line("M003")).to eq("QTS, full time")
+        end
+      end
+
+      context "when a course is on its own card" do
+        let(:courses) { [january_course] }
+
+        it "doesn't show it" do
+          expect(result_card).to have_no_text("starts")
+        end
+      end
+
+      # The rule compares what the page has already loaded, so it adds no
+      # queries to the results page. Feature flag lookups aren't counted: a
+      # request serves them from its query cache.
+      it "makes no more course queries than ungrouped results" do
+        preloaded = Course.where(id: courses.map(&:id)).order(:course_code).preload(
+          :schools, :latest_published_enrichment, provider: :recruitment_cycle, subjects: [:financial_incentive]
+        ).to_a
+
+        grouped_queries = count_queries { render_inline(described_class.new(courses: preloaded)) }
+        FeatureFlag.deactivate(:group_search_results)
+        ungrouped_queries = count_queries { render_inline(described_class.new(courses: preloaded)) }
+
+        expect(grouped_queries).to eq(ungrouped_queries)
+      end
+
+      def count_queries(&)
+        queries = 0
+        counter = lambda do |*, payload|
+          next if payload[:name].in?(%w[SCHEMA TRANSACTION]) || payload[:cached] || payload[:sql].include?("feature_flag_state")
+
+          queries += 1
+        end
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+        queries
+      end
+    end
+
+    context "without grouped results" do
+      it "doesn't show it" do
+        expect(result_card).to have_no_text("starts")
+      end
+    end
+  end
 end
