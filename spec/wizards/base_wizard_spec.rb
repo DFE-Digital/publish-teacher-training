@@ -76,6 +76,10 @@ RSpec.describe BaseWizard, type: :wizard do
     expect(wizard_on(step, step => attributes).save_current_step).to be(true)
   end
 
+  def write_answers(wizard_class: BaseWizardSpecWizard, **answers)
+    wizard_class.repository_for(state_key:, context:, owner:).write(answers)
+  end
+
   def save_every_step
     save(:first, name: "Ada")
     save(:second, colour: "blue")
@@ -278,7 +282,7 @@ RSpec.describe BaseWizard, type: :wizard do
     # A saved answer that is no longer valid, such as an email another user
     # took. Check answers would send the user straight back to this step.
     it "goes back to the previous step when the saved answer on this step is no longer valid" do
-      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
+      write_answers(name: "Ada", colour: "")
 
       wizard = wizard_on(:second, return_to_review: "second", show_errors: "true")
 
@@ -287,7 +291,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "still goes back to the previous step after another edit on that step fails validation" do
-      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
+      write_answers(name: "Ada", colour: "")
 
       wizard = wizard_on(:second, return_to_review: "second", second: { colour: "" })
 
@@ -296,7 +300,7 @@ RSpec.describe BaseWizard, type: :wizard do
     end
 
     it "shows no Back link when the saved answer on the first step is no longer valid" do
-      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "", colour: "blue")
+      write_answers(name: "", colour: "blue")
 
       expect(wizard_on(:first, return_to_review: "first", show_errors: "true").back_link_path).to be_nil
     end
@@ -378,7 +382,7 @@ RSpec.describe BaseWizard, type: :wizard do
   # The gem method that tells a stale answer from a step never answered.
   describe "#step_data_exists?" do
     it "is true when the step has a saved answer, even one that is no longer valid" do
-      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
+      write_answers(name: "Ada", colour: "")
 
       expect(wizard_on(:check_answers).step_data_exists?(:second)).to be(true)
     end
@@ -414,7 +418,7 @@ RSpec.describe BaseWizard, type: :wizard do
         end
       end)
       stub_const("BaseWizardSpecFailingWizard", Class.new(BaseWizardSpecWizard) { commit_with BaseWizardSpecFailingCommit })
-      BaseWizardSpecFailingWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "blue")
+      write_answers(wizard_class: BaseWizardSpecFailingWizard, name: "Ada", colour: "blue")
 
       wizard = build_wizard(:check_answers, wizard_class: BaseWizardSpecFailingWizard)
 
