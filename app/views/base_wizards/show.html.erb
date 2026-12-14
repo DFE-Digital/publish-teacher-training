@@ -1,5 +1,7 @@
-<% content_for(:breadcrumbs) do %>
-  <%= govuk_back_link_to(wizard.previous_step_path(fallback: wizard.exit_path)) %>
+<% if (back_link_path = wizard.back_link_path) %>
+  <% content_for(:breadcrumbs) do %>
+    <%= govuk_back_link_to(back_link_path) %>
+  <% end %>
 <% end %>
 
 <div class="govuk-grid-row">

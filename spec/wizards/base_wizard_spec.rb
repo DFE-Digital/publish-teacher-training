@@ -272,6 +272,45 @@ RSpec.describe BaseWizard, type: :wizard do
 
       expect(wizard.save_current_step).to be(false)
       expect(wizard).to have_previous_step(:check_answers)
+      expect(wizard.back_link_path).to eq("/wizard/#{state_key}/check_answers")
+    end
+
+    # A saved answer that is no longer valid, such as an email another user
+    # took. Check answers would send the user straight back to this step.
+    it "goes back to the previous step when the saved answer on this step is no longer valid" do
+      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
+
+      wizard = wizard_on(:second, return_to_review: "second", show_errors: "true")
+
+      expect(wizard).to have_previous_step(:first)
+      expect(wizard.back_link_path).to eq("/wizard/#{state_key}/first")
+    end
+
+    it "still goes back to the previous step after another edit on that step fails validation" do
+      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "Ada", colour: "")
+
+      wizard = wizard_on(:second, return_to_review: "second", second: { colour: "" })
+
+      expect(wizard.save_current_step).to be(false)
+      expect(wizard).to have_previous_step(:first)
+    end
+
+    it "shows no Back link when the saved answer on the first step is no longer valid" do
+      BaseWizardSpecWizard.repository_for(state_key:, context:, owner:).write(name: "", colour: "blue")
+
+      expect(wizard_on(:first, return_to_review: "first", show_errors: "true").back_link_path).to be_nil
+    end
+  end
+
+  describe "#back_link_path" do
+    it "goes back from the first step to the exit" do
+      expect(wizard_on(:first).back_link_path).to eq("/exit")
+    end
+
+    it "goes back from a later step to the previous step" do
+      save(:first, name: "Ada")
+
+      expect(wizard_on(:second).back_link_path).to eq("/wizard/#{state_key}/first")
     end
   end
 
