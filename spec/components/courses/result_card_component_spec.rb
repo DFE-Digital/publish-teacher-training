@@ -333,6 +333,36 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
         end
       end
 
+      # Salaried and apprenticeship courses don't show a fee, so one left over
+      # from their enrichment doesn't tell them apart.
+      context "when the courses only differ by a fee their funding doesn't show" do
+        let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1), enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_535, fee_international: 17_000)]) }
+        let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_250, fee_international: 15_000)]) }
+
+        it "shows each course's own start month" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
+      # Without employing schools the card says so instead of the distance.
+      context "when the courses only differ by a distance the card doesn't show" do
+        let(:options) { { location: "Manchester" } }
+        let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1), publish_without_schools_allowed: true) }
+        let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), publish_without_schools_allowed: true) }
+
+        before do
+          january_course.define_singleton_method(:minimum_distance_to_search_location) { 0.4 }
+          september_course.define_singleton_method(:minimum_distance_to_search_location) { 2.6 }
+        end
+
+        it "shows each course's own start month" do
+          expect(result_card).to have_text("No employing schools listed", count: 2)
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
       context "when the courses also start in the same month" do
         let(:september_course) { apprenticeship("M002", Date.new(2027, 1, 15)) }
 

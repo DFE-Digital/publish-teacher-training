@@ -107,7 +107,7 @@ module Courses
     end
 
     def funding_text
-      return t(".funding.#{course.funding}") if course.salary? || course.apprenticeship?
+      return t(".funding.#{course.funding}") unless shows_fee?
 
       uk_fee_line = safe_join([
         (t(".funding.fee.uk", value: number_to_currency(course.fee_uk_eu.to_f)) if course.fee_uk_eu.present?),
@@ -147,11 +147,9 @@ module Courses
         (course.age_range_in_years if @show_age_range),
         (accredited_provider_name if accredited_provider_under_course?),
         no_employing_schools?,
-        (course.minimum_distance_to_search_location.ceil if search_by_location?),
+        (course.minimum_distance_to_search_location.ceil if search_by_location? && !no_employing_schools?),
         course.funding,
-        enrichment.fee_uk_eu,
-        enrichment.fee_international,
-        incentive_view.has_bursary?,
+        *([enrichment.fee_uk_eu, enrichment.fee_international, incentive_view.has_bursary?] if shows_fee?),
         course.qualification,
         course.study_mode,
         course.show_school_experience?,
@@ -166,6 +164,11 @@ module Courses
       return t(".accredited_by", provider: accredited_provider_name) if age_range.blank?
 
       t(".age_range_and_accredited_by", range: course.age_range_in_years.humanize, provider: accredited_provider_name)
+    end
+
+    # Salaried and apprenticeship courses show their funding type, not a fee.
+    def shows_fee?
+      !(course.salary? || course.apprenticeship?)
     end
 
     def school_term
