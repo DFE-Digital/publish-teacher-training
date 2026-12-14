@@ -24,7 +24,7 @@
         <% @users.each do |user| %>
           <tr class="govuk-table__row">
             <td class="govuk-table__cell">
-              <%= user.full_name %>
+              <span class="govuk-!-font-weight-bold"><%= user.full_name %></span>
             </td>
             <td class="govuk-table__cell">
               <%= user.email %>

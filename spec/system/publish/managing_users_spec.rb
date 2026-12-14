@@ -209,7 +209,7 @@ RSpec.describe "Adding user to organisation as a provider user", travel: Find::C
   end
 
   def and_the_users_name_should_not_be_a_link
-    expect(page).to have_css("td", exact_text: "Mr User")
+    expect(page).to have_css("td span.govuk-\\!-font-weight-bold", exact_text: "Mr User")
     expect(page).to have_no_css("td a", exact_text: "Mr User")
   end
 
