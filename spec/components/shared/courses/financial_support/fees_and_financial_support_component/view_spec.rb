@@ -149,4 +149,28 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
       expect(result.text).to include("Enter details about fees and financial support")
     end
   end
+
+  context "Part-time course fees" do
+    it "tells candidates the fee may change and links to the provider on part-time courses" do
+      %w[part_time full_time_or_part_time].each do |study_mode|
+        course = create(:course, funding: "fee", study_mode:, fee_uk_eu: 10_050, enrichments: [create(:course_enrichment)]).decorate
+
+        result = render_inline(described_class.new(course))
+
+        expect(result).to have_css("h3", text: "Total part time course fee")
+        expect(result).to have_link(
+          "Contact #{course.provider_name}",
+          href: Rails.application.routes.url_helpers.provider_publish_provider_recruitment_cycle_course_path(course.provider_code, course.recruitment_cycle_year, course.course_code),
+        )
+      end
+    end
+
+    it "does not show on full time courses" do
+      course = create(:course, funding: "fee", study_mode: "full_time", fee_uk_eu: 10_050, enrichments: [create(:course_enrichment)]).decorate
+
+      result = render_inline(described_class.new(course))
+
+      expect(result).to have_no_css("h3", text: "Total part time course fee")
+    end
+  end
 end

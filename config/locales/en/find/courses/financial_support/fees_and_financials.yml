@@ -7,4 +7,8 @@ en:
           international_course_fees: The course fees for non-UK citizens in %{cycle_range} are %{fee}.
           uk_citizens: UK citizens
           non_uk_citizens: Non-UK citizens
-
+          part_time_course_fee:
+            heading: Total part time course fee
+            fees_may_change: Fees may change in future academic years, which could affect the total cost of part-time courses.
+            contact_provider: Contact %{provider_name}
+            for_more_information: for more information.
