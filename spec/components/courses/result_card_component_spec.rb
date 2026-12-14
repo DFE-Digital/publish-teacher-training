@@ -411,6 +411,19 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
         end
       end
 
+      # Once any course's start month differs, every course that looks the same
+      # shows its own, not only the one that's different.
+      context "when only one of several identical courses starts in a different month" do
+        let(:courses) do
+          [january_course] + %w[M002 M003 M004 M005 M006].map { |course_code| apprenticeship(course_code, Date.new(2027, 9, 1)) }
+        end
+
+        it "shows the start month on every course" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          %w[M002 M003 M004 M005 M006].each { |course_code| expect(study_mode_line(course_code)).to eq("QTS, full time, starts September 2027") }
+        end
+      end
+
       context "when only some of the card's courses differ by start date alone" do
         let(:salaried) { apprenticeship("M003", Date.new(2027, 9, 1), funding: "salary", program_type: :school_direct_salaried_training_programme) }
         let(:courses) { [january_course, september_course, salaried] }
