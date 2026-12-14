@@ -63,10 +63,6 @@ class BaseWizard
       self.form_steps = form_steps.merge(step_id => step_class)
     end
 
-    def first_step_id
-      form_steps.keys.first
-    end
-
     # The steps that have a page: the form steps and check answers.
     def page_step_ids
       [*form_steps.keys, :check_answers]
@@ -123,7 +119,7 @@ class BaseWizard
 
   def steps_processor
     @steps_processor ||= DfE::Wizard::StepsProcessor::Graph.draw(self, predicate_caller: state_store) do |graph|
-      graph.root self.class.first_step_id
+      graph.root form_steps.keys.first
 
       form_steps.each { |step_id, step_class| graph.add_node step_id, step_class }
       graph.add_node :check_answers, CheckAnswers
@@ -175,7 +171,7 @@ class BaseWizard
   # handle_back_to_review gives no step only in that case, because no step
   # comes before it.
   def back_link_path
-    previous_step_path || (exit_path if return_to_review_param.blank?)
+    previous_step_path(fallback: (exit_path if return_to_review_param.blank?))
   end
 
   # The form steps that are not answered, or whose answers are no longer
@@ -217,7 +213,7 @@ class BaseWizard
   # True on any step after the first when nothing is saved for this
   # journey. The first step with nothing saved is a new journey.
   def answers_expired?
-    current_step_name != self.class.first_step_id && state_store.repository.read.blank?
+    current_step_name != root_step && state_store.read.blank?
   end
 
   def final_step?
