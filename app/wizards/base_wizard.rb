@@ -167,6 +167,17 @@ class BaseWizard
     resolve_step_path(:exit)
   end
 
+  # The Back link, or nil when the page shows none. Back from the first
+  # step goes to the exit, except after a Change link when the saved answer
+  # on the first step is no longer valid. Back cannot return to check
+  # answers then, and the user did not ask to leave the journey, so the
+  # page shows no Back link and Cancel is the way out. On the first step,
+  # handle_back_to_review gives no step only in that case, because no step
+  # comes before it.
+  def back_link_path
+    previous_step_path || (exit_path if return_to_review_param.blank?)
+  end
+
   # The form steps that are not answered, or whose answers are no longer
   # valid, in step order.
   def invalid_steps
@@ -222,14 +233,27 @@ class BaseWizard
   end
 
   # After a Change link, Back returns to check answers, once every step
-  # before this one is valid. Otherwise Back goes to the previous step.
-  # This step is not checked, so Back still returns to check answers after
-  # an edit on this step fails validation.
+  # before this one is valid and the saved answer on this step is valid.
+  # Otherwise Back goes to the previous step. The saved answer is checked,
+  # not the answer just posted, so Back still returns to check answers
+  # after an edit on this step fails validation. A saved answer that is no
+  # longer valid, such as an email another user took, would make check
+  # answers send the user straight back here.
   def handle_back_to_review
     return if return_to_review_param.blank?
     return unless valid_path_to?(current_step_name)
+    return unless saved_answer_valid?(current_step_name)
 
     handle_back_in_check_your_answers(:check_answers, return_to_review_param)
+  end
+
+  # The gem's valid? adds the posted params to the current step, so this
+  # builds the step from the saved answers only.
+  def saved_answer_valid?(step_id)
+    step_class = form_steps[step_id]
+    return true if step_class.nil?
+
+    step_class.new(**raw_step_data(step_id).symbolize_keys, wizard: self, step_id:).valid?
   end
 
   # Change links put return_to_review on the query string. The wizard's filtered
