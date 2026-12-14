@@ -19,6 +19,9 @@ RSpec.describe "Publish provider users", type: :request do
 
       table = response.body[/<tbody.*?<\/tbody>/m]
       expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Add a user")
+      expect(response.body).to include("Ada Aardvark")
+      expect(response.parsed_body.at_css("a[href='#{publish_provider_user_path(provider.provider_code, user.id)}']")).to be_nil
       expect(response.body).to include("<strong>Name A to Z</strong>")
       expect(response.body).to include("Most recently signed in")
       expect(response.body).to include("Managing users")
@@ -45,6 +48,14 @@ RSpec.describe "Publish provider users", type: :request do
       get publish_provider_users_path(provider.provider_code)
 
       expect(response.body.scan('class="govuk-table__row"').size).to eq(21)
+    end
+  end
+
+  describe "GET /publish/organisations/:code/users/:id" do
+    it "is not available" do
+      get publish_provider_user_path(provider.provider_code, user.id)
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 
@@ -468,7 +479,7 @@ RSpec.describe "Publish provider users", type: :request do
       )
 
       expect(response.parsed_body.at_css(".govuk-back-link")["href"]).to eq(
-        publish_provider_user_path(provider_code: provider.provider_code, id: provider_user.id),
+        publish_provider_users_path(provider.provider_code),
       )
       expect(response.body).not_to include("return_to=support")
     end

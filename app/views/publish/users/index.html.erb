@@ -5,7 +5,7 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
     <h1 class="govuk-heading-l"><%= t("page_titles.users.index") %></h1>
-      <%= govuk_button_link_to "Add user", new_publish_provider_user_path(provider_code: @provider.provider_code) %>
+      <%= govuk_button_link_to t(".add_user"), new_publish_provider_user_path(provider_code: @provider.provider_code) %>
       <%= render Users::SortLinksComponent.new(
         sort: @sort,
         name_path: publish_provider_users_path(@provider.provider_code),
@@ -24,7 +24,7 @@
         <% @users.each do |user| %>
           <tr class="govuk-table__row">
             <td class="govuk-table__cell">
-              <%= govuk_link_to("#{user.first_name} #{user.last_name}", publish_provider_user_path(id: user.id)) %>
+              <%= user.full_name %>
             </td>
             <td class="govuk-table__cell">
               <%= user.email %>

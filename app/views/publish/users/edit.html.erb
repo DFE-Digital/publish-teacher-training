@@ -2,7 +2,7 @@
 <%= content_for :page_title, title_with_error_prefix(page_title, @user_form.errors.any?) %>
 
 <% content_for :before_content do %>
-  <%= govuk_back_link_to(publish_provider_user_path) %>
+  <%= govuk_back_link_to(publish_provider_users_path(params[:provider_code])) %>
 <% end %>
 
 <%= form_with(model: @user_form, url: publish_provider_user_path, method: :put, local: true) do |f| %>
@@ -29,7 +29,7 @@
       </fieldset>
 
       <p class="govuk-body">
-        <%= govuk_link_to(t("cancel"), publish_provider_user_path) %>
+        <%= govuk_link_to(t("cancel"), publish_provider_users_path(params[:provider_code])) %>
       </p>
     </div>
   </div>
