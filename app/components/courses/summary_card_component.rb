@@ -136,6 +136,28 @@ module Courses
       @location.present? && course.respond_to?(:minimum_distance_to_search_location)
     end
 
+    # What the course's details show, apart from its code and start date: two
+    # courses with the same values look the same on a card. Anything added to
+    # the details needs adding here. Raw values rather than the rendered text,
+    # as the card asks before it renders.
+    def shown_details
+      [
+        course.name,
+        course.decorate.saved_status_text_and_colour,
+        (course.age_range_in_years if @show_age_range),
+        (accredited_provider_name if accredited_provider_under_course?),
+        no_employing_schools?,
+        (course.minimum_distance_to_search_location.ceil if search_by_location?),
+        course.funding,
+        enrichment.fee_uk_eu,
+        enrichment.fee_international,
+        incentive_view.has_bursary?,
+        course.qualification,
+        course.study_mode,
+        course.show_school_experience?,
+      ]
+    end
+
   private
 
     def build_course_hint
