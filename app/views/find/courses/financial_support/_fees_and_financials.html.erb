@@ -29,7 +29,7 @@
   </table>
 <% end %>
 
-<% if course.fee_uk_eu.present? && (course.part_time? || course.full_time_or_part_time?) %>
+<% if course.part_time? || course.full_time_or_part_time? %>
   <h3 class="govuk-heading-s"><%= t(".part_time_course_fee.heading") %></h3>
   <p class="govuk-body"><%= t(".part_time_course_fee.fees_may_change") %></p>
   <p class="govuk-body">
