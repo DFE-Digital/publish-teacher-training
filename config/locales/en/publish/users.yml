@@ -2,6 +2,7 @@ en:
   publish:
     users:
       index:
+        add_user: "Add a user"
         name: "Name"
         email: "Email"
         last_signed_in: "Last signed in"

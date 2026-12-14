@@ -35,7 +35,7 @@ RSpec.describe "Publish users edit check", type: :request do
 
     put publish_provider_user_edit_check_path(provider.provider_code, colleague.id)
 
-    expect(response).to redirect_to(publish_provider_user_path(provider.provider_code, colleague.id))
+    expect(response).to redirect_to(publish_provider_users_path(provider.provider_code))
     expect(colleague.reload.email).to eq("changed@example.com")
   end
 end
