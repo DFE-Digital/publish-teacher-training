@@ -1186,15 +1186,22 @@ private
   end
 
   def sync_fees_to_latest_enrichment
-    enrichment = enrichments.most_recent.first
-    return if enrichment.blank?
-
     fee_attributes = FEE_ATTRIBUTES.index_with { |attribute| public_send(attribute) }
-    return if fee_attributes.all? { |attribute, value| enrichment.public_send(attribute) == value }
+    enrichment = enrichments.most_recent.first || enrichments.find_or_initialize_draft
 
-    FEE_ATTRIBUTES.each { |attribute| enrichment.public_send(:"#{attribute}=", fee_attributes[attribute]) }
-    # Leave updated_at alone — withdrawn_at is the latest enrichment's updated_at.
-    enrichment.update_columns(json_data: enrichment.json_data)
+    if enrichment.persisted?
+      return if fee_attributes.all? { |attribute, value| enrichment.public_send(attribute) == value }
+
+      FEE_ATTRIBUTES.each { |attribute| enrichment.public_send(:"#{attribute}=", fee_attributes[attribute]) }
+      # Leave updated_at alone — withdrawn_at is the latest enrichment's updated_at.
+      enrichment.update_columns(json_data: enrichment.json_data)
+    else
+      # A fee-only save on a brand-new course must leave an enrichment behind,
+      # otherwise a #6846 pod creating one for another section would sync nil fees
+      # back onto the course.
+      FEE_ATTRIBUTES.each { |attribute| enrichment.public_send(:"#{attribute}=", fee_attributes[attribute]) }
+      enrichment.save!(validate: false)
+    end
   end
 
   def visa_sponsorship_application_deadline_when_no_sponsorship
