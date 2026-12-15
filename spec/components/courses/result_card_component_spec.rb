@@ -315,6 +315,17 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
       ).tap { |course| course.update_columns(start_date:) }
     end
 
+    # Both fees are always set, as the enrichment factory randomises them.
+    def fee_course(course_code, start_date, fee_uk_eu: 9_535, fee_international: 17_000)
+      apprenticeship(
+        course_code,
+        start_date,
+        funding: "fee",
+        program_type: :higher_education_programme,
+        enrichments: [build(:course_enrichment, :published, fee_uk_eu:, fee_international:)],
+      )
+    end
+
     def study_mode_line(course_code)
       course_details(course_code).css("p.govuk-body").map { |line| line.text.squish }.find { |text| text.start_with?("QTS") }
     end
@@ -328,6 +339,23 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
 
       context "when the courses are the same apart from their start date" do
         it "shows each course's own start month after its study mode" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
+      context "when fee-paying courses with a bursary are the same apart from their start date" do
+        let(:january_course) { fee_course("M001", Date.new(2027, 1, 1)) }
+        let(:september_course) { fee_course("M002", Date.new(2027, 9, 1)) }
+
+        before do
+          FeatureFlag.activate(:bursaries_and_scholarships_announced)
+          mathematics.financial_incentive.update!(bursary_amount: "20000")
+        end
+
+        it "shows each course's own start month" do
+          expect(course_details("M001")).to have_text("£9,535 fee for UK citizens - Bursaries available")
+          expect(course_details("M001")).to have_text("£17,000 fee for non-UK citizens")
           expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
           expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
         end
@@ -388,9 +416,18 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
           end
         end
 
-        context "when it's the fee" do
-          let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1), funding: "fee", program_type: :higher_education_programme, enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_535)]) }
-          let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), funding: "fee", program_type: :higher_education_programme, enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_250)]) }
+        context "when it's the UK fee" do
+          let(:january_course) { fee_course("M001", Date.new(2027, 1, 1), fee_uk_eu: 9_535) }
+          let(:september_course) { fee_course("M002", Date.new(2027, 9, 1), fee_uk_eu: 9_250) }
+
+          it "doesn't show it" do
+            expect(result_card).to have_no_text("starts")
+          end
+        end
+
+        context "when it's the international fee" do
+          let(:january_course) { fee_course("M001", Date.new(2027, 1, 1), fee_international: 17_000) }
+          let(:september_course) { fee_course("M002", Date.new(2027, 9, 1), fee_international: 15_000) }
 
           it "doesn't show it" do
             expect(result_card).to have_no_text("starts")
