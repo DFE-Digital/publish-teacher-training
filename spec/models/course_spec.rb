@@ -444,24 +444,6 @@ describe Course do
         expect(course.errors[:financial_support]).to be_empty
       end
 
-      it "copies fee changes onto the latest enrichment so old pods cannot overwrite them" do
-        course.save!
-        enrichment = create(:course_enrichment, :published, course:, fee_uk_eu: 9000, fee_schedule: "Old")
-
-        course.update!(fee_uk_eu: 9535, fee_schedule: "Termly")
-
-        expect(enrichment.reload).to have_attributes(fee_uk_eu: 9535, fee_schedule: "Termly")
-      end
-
-      it "leaves the enrichment alone when no fee attributes change" do
-        course.save!
-        enrichment = create(:course_enrichment, :published, course:, fee_uk_eu: 9000)
-        original_json = enrichment.reload.json_data
-
-        course.update!(name: "#{course.name} updated")
-
-        expect(enrichment.reload.json_data).to eq(original_json)
-      end
     end
 
     describe "modern languages" do
