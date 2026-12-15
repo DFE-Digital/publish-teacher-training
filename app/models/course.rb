@@ -110,11 +110,15 @@ class Course < ApplicationRecord
 
   before_save :update_program_type!, if: :will_save_change_to_funding?
   after_update :refresh_last_published_at!, if: :bump_last_published_at_on_live_edit?
+  # Keep the latest enrichment's fee JSON in step until those keys are removed.
+  # During the rollout, pods still on the previous release sync enrichment → course
+  # and would otherwise overwrite a fee edit made on a new pod.
+  after_save :sync_fees_to_latest_enrichment, if: :saved_change_to_fee_attribute?
+
+  FEE_ATTRIBUTES = %i[fee_uk_eu fee_international fee_schedule additional_fees financial_support fee_details].freeze
 
   # System/metadata attributes that should not, on their own, refresh the
   # "Last updated" timestamp shown for published courses.
-  FEE_ATTRIBUTES = %i[fee_uk_eu fee_international fee_schedule additional_fees financial_support fee_details].freeze
-
   LIVE_EDIT_IGNORED_ATTRIBUTES = %w[
     updated_at
     changed_at
@@ -1175,6 +1179,21 @@ private
 
   def validate_custom_age_range
     Courses::ValidateCustomAgeRangeService.new.execute(age_range_in_years, self)
+  end
+
+  def saved_change_to_fee_attribute?
+    FEE_ATTRIBUTES.any? { |attribute| saved_change_to_attribute?(attribute) }
+  end
+
+  def sync_fees_to_latest_enrichment
+    enrichment = enrichments.most_recent.first
+    return if enrichment.blank?
+
+    fee_attributes = FEE_ATTRIBUTES.index_with { |attribute| public_send(attribute) }
+    return if fee_attributes.all? { |attribute, value| enrichment.public_send(attribute) == value }
+
+    FEE_ATTRIBUTES.each { |attribute| enrichment.public_send(:"#{attribute}=", fee_attributes[attribute]) }
+    enrichment.update_columns(json_data: enrichment.json_data, updated_at: Time.current)
   end
 
   def visa_sponsorship_application_deadline_when_no_sponsorship
