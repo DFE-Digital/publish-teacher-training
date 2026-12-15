@@ -453,6 +453,16 @@ describe Course do
         expect(enrichment.reload).to have_attributes(fee_uk_eu: 9535, fee_schedule: "Termly")
       end
 
+      it "does not bump the enrichment's updated_at when syncing fees" do
+        course.save!
+        enrichment = create(:course_enrichment, :withdrawn, course:, fee_uk_eu: 9000, updated_at: 2.days.ago)
+        withdrawn_at = enrichment.reload.updated_at
+
+        course.update!(fee_uk_eu: 9535)
+
+        expect(enrichment.reload.updated_at).to eq(withdrawn_at)
+      end
+
       it "leaves the enrichment alone when no fee attributes change" do
         course.save!
         enrichment = create(:course_enrichment, :published, course:, fee_uk_eu: 9000)

@@ -1193,7 +1193,8 @@ private
     return if fee_attributes.all? { |attribute, value| enrichment.public_send(attribute) == value }
 
     FEE_ATTRIBUTES.each { |attribute| enrichment.public_send(:"#{attribute}=", fee_attributes[attribute]) }
-    enrichment.update_columns(json_data: enrichment.json_data, updated_at: Time.current)
+    # Leave updated_at alone — withdrawn_at is the latest enrichment's updated_at.
+    enrichment.update_columns(json_data: enrichment.json_data)
   end
 
   def visa_sponsorship_application_deadline_when_no_sponsorship
