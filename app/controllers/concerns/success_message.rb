@@ -7,12 +7,10 @@ module SuccessMessage
     raise TypeError unless value.is_a?(String)
 
     title = I18n.t("success.saved", value:)
+    body = course_updated_body
 
-    if published_course_for_live_message?
-      flash[:success_with_body] = {
-        "title" => title,
-        "body" => I18n.t("success.changes_now_live"),
-      }
+    if body
+      flash[:success_with_body] = { "title" => title, "body" => body }
     else
       flash[:success] = title
     end
@@ -44,13 +42,18 @@ private
     "#{schools.size} #{'school'.pluralize(schools.size)}"
   end
 
-  def published_course_for_live_message?
-    current_course = if respond_to?(:course, true)
-                       course
-                     elsif instance_variable_defined?(:@course)
-                       @course
-                     end
+  def course_updated_body
+    current_course = course_for_success_message
+    return if current_course.blank?
 
-    current_course.respond_to?(:is_published?) && current_course.is_published?
+    if current_course.respond_to?(:scheduled?) && current_course.scheduled?
+      I18n.t("success.changes_scheduled")
+    elsif current_course.respond_to?(:is_published?) && current_course.is_published?
+      I18n.t("success.changes_now_live")
+    end
+  end
+
+  def course_for_success_message
+    course if respond_to?(:course, true)
   end
 end

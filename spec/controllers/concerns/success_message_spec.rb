@@ -32,6 +32,26 @@ RSpec.describe SuccessMessage do
       end
     end
 
+    context "when the course is scheduled" do
+      before do
+        helper.course = create(
+          :course,
+          :published,
+          provider: create(:provider, :next_recruitment_cycle),
+        )
+      end
+
+      it "sets a success_with_body flash saying the changes are scheduled" do
+        helper.course_updated_message("Fees and financial support")
+
+        expect(helper.flash[:success_with_body]).to eq(
+          "title" => "Fees and financial support updated",
+          "body" => "These changes are scheduled and will go live when Find opens.",
+        )
+        expect(helper.flash[:success]).to be_nil
+      end
+    end
+
     context "when the course is not published" do
       before { helper.course = create(:course, :draft_enrichment) }
 
