@@ -480,18 +480,44 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
       end
 
       # The rule compares what the page has already loaded, so it adds no
-      # queries to the results page. Feature flag lookups aren't counted: a
-      # request serves them from its query cache.
-      it "makes no more course queries than ungrouped results" do
-        preloaded = Course.where(id: courses.map(&:id)).order(:course_code).preload(
-          :schools, :latest_published_enrichment, provider: :recruitment_cycle, subjects: [:financial_incentive]
-        ).to_a
+      # queries to the results page. Fee courses with a bursary read the
+      # enrichment and financial incentive, which salaried and apprenticeship
+      # courses skip, so the card has both. The courses are preloaded as the
+      # search preloads them, and rendered under the query cache, as a request
+      # is. (Fee courses already look up the secondary subjects for their
+      # bursary, which only the query cache keeps to one query.) Feature flag
+      # lookups aren't counted.
+      context "with the courses preloaded as the search preloads them" do
+        let(:courses) do
+          [
+            fee_course("M001", Date.new(2027, 1, 1)),
+            fee_course("M002", Date.new(2027, 9, 1)),
+            apprenticeship("M003", Date.new(2027, 1, 1)),
+            apprenticeship("M004", Date.new(2027, 9, 1)),
+          ]
+        end
+        let!(:preloaded) do
+          Course.where(id: courses.map(&:id)).order(:course_code).preload(
+            :schools, :latest_published_enrichment, provider: :recruitment_cycle, subjects: [:financial_incentive]
+          ).to_a
+        end
 
-        grouped_queries = count_queries { render_inline(described_class.new(courses: preloaded)) }
-        FeatureFlag.deactivate(:group_search_results)
-        ungrouped_queries = count_queries { render_inline(described_class.new(courses: preloaded)) }
+        before do
+          FeatureFlag.activate(:bursaries_and_scholarships_announced)
+          mathematics.financial_incentive.update!(bursary_amount: "20000")
+        end
 
-        expect(grouped_queries).to eq(ungrouped_queries)
+        it "makes no more queries than ungrouped results" do
+          card = nil
+          grouped_queries = count_queries { card = render_inline(described_class.new(courses: preloaded)) }
+          FeatureFlag.deactivate(:group_search_results)
+          ungrouped_queries = count_queries { render_inline(described_class.new(courses: preloaded)) }
+
+          expect(card).to have_text("£9,535 fee for UK citizens - Bursaries available", count: 2)
+          expect(card).to have_text("starts January 2027", count: 2)
+          expect(card).to have_text("starts September 2027", count: 2)
+          expect(grouped_queries).to eq(ungrouped_queries)
+        end
       end
 
       def count_queries(&)
@@ -501,7 +527,7 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
 
           queries += 1
         end
-        ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+        ActiveRecord::Base.cache { ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &) }
         queries
       end
     end
