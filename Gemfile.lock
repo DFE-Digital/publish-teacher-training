@@ -50,12 +50,12 @@ GIT
 
 GIT
   remote: https://github.com/DFE-Digital/omniauth-govuk-one-login.git
-  revision: 1b9ecffa6ea26debccf89222f3c4bfc25581a16c
-  tag: v1.5.2
+  revision: 40639fab89a6003830e5710ef903230ddbd6257d
+  tag: v1.7.1
   specs:
-    omniauth_govuk_one_login (1.5.2)
+    omniauth_govuk_one_login (1.7.1)
       faraday (~> 2.13)
-      jwt (~> 2.10)
+      jwt (>= 2.10, < 4.0)
       omniauth (~> 2.1)
 
 GEM
