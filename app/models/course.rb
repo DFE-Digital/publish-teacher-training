@@ -113,7 +113,9 @@ class Course < ApplicationRecord
   # Keep the latest enrichment's fee JSON in step until those keys are removed.
   # During the rollout, pods still on the previous release sync enrichment → course
   # and would otherwise overwrite a fee edit made on a new pod.
-  after_save :sync_fees_to_latest_enrichment, if: :saved_change_to_fee_attribute?
+  # after_update (not after_save): creating a course with fees must not invent an
+  # enrichment or bump changed_at via TouchCourse. Fee forms always update.
+  after_update :sync_fees_to_latest_enrichment, if: :saved_change_to_fee_attribute?
 
   FEE_ATTRIBUTES = %i[fee_uk_eu fee_international fee_schedule additional_fees financial_support fee_details].freeze
 
@@ -1196,11 +1198,15 @@ private
       # Leave updated_at alone — withdrawn_at is the latest enrichment's updated_at.
       enrichment.update_columns(json_data: enrichment.json_data)
     else
-      # A fee-only save on a brand-new course must leave an enrichment behind,
-      # otherwise a #6846 pod creating one for another section would sync nil fees
-      # back onto the course.
+      # Only when fees are actually set. Clearing fees on a course with no
+      # enrichment must not invent a blank one. A fee-only save on a new course
+      # must leave an enrichment behind, otherwise a #6846 pod creating one for
+      # another section would sync nil fees back onto the course.
+      return if fee_attributes.values.all?(&:blank?)
+
       FEE_ATTRIBUTES.each { |attribute| enrichment.public_send(:"#{attribute}=", fee_attributes[attribute]) }
-      enrichment.save!(validate: false)
+      # Suppress TouchCourse so we don't bump changed_at again after this update.
+      TouchSuppression.suppress { enrichment.save!(validate: false) }
     end
   end
 
