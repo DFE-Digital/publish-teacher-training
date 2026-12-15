@@ -4,7 +4,7 @@ When a retention policy deletes candidate data, or a candidate deletes their own
 
 The table matches Apply's `deleted_entities`, so Data & Insights handle every service the same way.
 
-Only [deleting a candidate](#deleting-a-candidate) with `retention: true` writes to the table. Find's Your account page calls it that way when a candidate deletes their own account. Retention policies and the jobs that apply them come later.
+Only [deleting a candidate](#deleting-a-candidate) with `retention: true` writes to the table. Find's Your account page calls it that way when a candidate deletes their own account, and so does the [inactive candidates](#inactive-candidates) policy.
 
 ## The table
 
@@ -40,6 +40,15 @@ Leave out a table with nothing deleted rather than giving it an empty list.
 
 Every column is listed in [`config/analytics.yml`](../config/analytics.yml). dfe-analytics sends each new entry to BigQuery as an entity event wherever `send_request_data_to_bigquery` is on, and Airbyte replicates the table through the `deleted_entity` stream in [`terraform/aks/workspace_variables/airbyte_stream_config.json`](../terraform/aks/workspace_variables/airbyte_stream_config.json), with `incremental_append` sync. A new column needs both files.
 
+## Inactive candidates
+
+[`CandidateInactivityJob`](../app/jobs/candidate_inactivity_job.rb) runs daily at 04:00 in production and QA, behind the `candidate_inactivity_deletion` feature flag. It does nothing while `candidate_accounts` is off, because nobody could sign in to keep their account. A deletion that fails is reported with the candidate's id and retried the next day.
+
+- **Warning.** A candidate who has not signed in for 3 years gets one email asking them to sign in within 4 weeks. `candidate.last_signed_in_at` holds the last sign-in and `candidate.inactivity_email_sent_at` when the email went. A candidate with no recorded sign-in counts from when they joined.
+- **Keeping the account.** Signing in sets `last_signed_in_at` and clears `inactivity_email_sent_at`. There is no other way to keep it.
+- **Deletion.** 4 weeks after the email, the job deletes the candidate with `retention: true` and sends the account deleted confirmation.
+- **Backfill.** `last_signed_in_at` was backfilled from each candidate's latest session, session audit, saved course, recent search and email alert creation, or from when they joined if they have none of those. Email alert `updated_at` is left out, because sending a digest touches it.
+
 ## Deleting a candidate
 
 [`Candidates::DeleteService`](../app/services/candidates/delete_service.rb) deletes a candidate and all their personal data in one transaction. Support's "Remove candidate" calls it with no options. A retention policy passes `retention: true`, which also writes the `deleted_entity` entry, and so does [`Find::Candidates::AccountsController#destroy`](../app/controllers/find/candidates/accounts_controller.rb) when a candidate deletes their own account. Without the entry Data & Insights could not purge the BigQuery copies of `audit` and `candidate_recent_search`, which send no `delete_entity` events.
@@ -72,7 +81,7 @@ The service does not reach these.
 |---|---|---|---|
 | BigQuery entity events and Airbyte | Every table above, less the columns in `analytics_blocklist.yml`. Email address, session IP and One Login subject are hidden PII; `saved_course.note` and session user agent are not | Data & Insights | Remove what `deleted_entity` names. Support deletions arrive as `delete_entity` events, except from `audit`, which is deleted without callbacks, and `candidate_recent_search`, which sends no entity events at all |
 | BigQuery web requests and custom events | Candidate id as `user_id`, query strings with search terms, note text in the `candidate_note_*` events | Data & Insights | Remove by `user_id` |
-| GOV.UK Notify | Recipient address, email alert body and the account deleted confirmation | GOV.UK Notify | Notify's own retention |
+| GOV.UK Notify | Recipient address, email alert body, the inactivity warning and the account deleted confirmation | GOV.UK Notify | Notify's own retention |
 | Application logs | Session id, IP, user agent, request parameters (`note` and `location` are not filtered), job arguments and mail recipients, so the account deleted confirmation's address | Infrastructure | Platform log retention |
 | `solid_queue_jobs.arguments` | Analytics event payloads, `hidden_data` included, and the account deleted confirmation's recipient address | Find and Publish developers | Finished jobs clear after an hour. Failed jobs stay until discarded |
 | Database backups | Everything | Infrastructure | 7-day blob backups ([`infrastructure.mmd`](infrastructure.mmd)). Azure point-in-time retention is not recorded here |

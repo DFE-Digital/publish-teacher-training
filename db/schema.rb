@@ -148,6 +148,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_111257) do
     t.string "email_address"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "last_signed_in_at"
+    t.datetime "inactivity_email_sent_at"
+    t.index ["last_signed_in_at"], name: "index_candidate_on_last_signed_in_at"
   end
 
   create_table "candidate_email_alerts", force: :cascade do |t|
