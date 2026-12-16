@@ -15,6 +15,7 @@ shared:
     - id
     - provider
     - subject_key
+    - issuer
     - authenticable_id
     - authenticable_type
     - created_at
