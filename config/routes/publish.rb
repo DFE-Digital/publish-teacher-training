@@ -77,7 +77,7 @@ namespace :publish, as: :publish, defaults: { host: URI.parse(Settings.publish_u
 
   resources :providers, path: "organisations", param: :code, only: [:show] do
     resource :check_user, only: %i[show update], controller: "users_check", path: "users/check"
-    resources :users, controller: "users" do
+    resources :users, controller: "users", except: :show do
       resource :edit_check, controller: "users_edit_check", path: "edit/check"
       member do
         get :delete

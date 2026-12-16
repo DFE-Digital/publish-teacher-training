@@ -14,10 +14,6 @@ module Publish
       @pagy, @users = pagy(users, limit: USERS_PER_PAGE)
     end
 
-    def show
-      provider_user
-    end
-
     def delete
       provider_user
     end
@@ -100,7 +96,7 @@ module Publish
     helper_method :user_delete_path_with_return
 
     def user_delete_return_path
-      returning_to_support? ? back_path : publish_provider_user_path(id: params[:id])
+      returning_to_support? ? back_path : publish_provider_users_path(params[:provider_code])
     end
     helper_method :user_delete_return_path
   end

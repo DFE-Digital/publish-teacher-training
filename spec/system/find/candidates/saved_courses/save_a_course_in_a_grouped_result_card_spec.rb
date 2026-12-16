@@ -19,6 +19,14 @@ RSpec.describe "Saving a course in a grouped result card", :js, service: :find d
     and_the_other_course_can_still_be_saved(@first_course)
   end
 
+  scenario "Screen readers can tell the save buttons on the card apart" do
+    when_i_sign_in_as_a_candidate
+    when_i_visit_the_results_page
+
+    then_screen_readers_hear_a_button("Save Mathematics (M001) at Bishop Challoner")
+    then_screen_readers_hear_a_button("Save Mathematics (M002) at Bishop Challoner")
+  end
+
   scenario "A visitor signs in to save one course on the card" do
     when_i_visit_the_results_page
 
@@ -59,7 +67,7 @@ RSpec.describe "Saving a course in a grouped result card", :js, service: :find d
   end
 
   def when_i_save(course)
-    within_course(course) { click_link_or_button("Save", exact: true) }
+    within_course(course) { click_link_or_button("Save #{course.name_and_code} at Bishop Challoner", exact: true) }
   end
 
   def when_i_sign_in_to_save(course)
@@ -77,6 +85,14 @@ RSpec.describe "Saving a course in a grouped result card", :js, service: :find d
     within_course(course) do
       expect(page).to have_css(".save-course-button__text", exact_text: "Save")
     end
+  end
+
+  def then_screen_readers_hear_a_button(name)
+    count = page.driver.with_playwright_page do |playwright_page|
+      playwright_page.get_by_role("button", name:, exact: true).count
+    end
+
+    expect(count).to eq(1)
   end
 
   def then_i_am_asked_to_sign_in_to_save(course)

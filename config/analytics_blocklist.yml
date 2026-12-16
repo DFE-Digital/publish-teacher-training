@@ -142,6 +142,10 @@
   - master_subject_id
   - campaign_name
   - subordinate_subject_id
+  - fee_schedule
+  - additional_fees
+  - financial_support
+  - fee_details
   :blazer_queries:
   - id
   - creator_id

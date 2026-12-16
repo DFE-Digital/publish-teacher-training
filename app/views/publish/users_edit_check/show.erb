@@ -45,7 +45,7 @@
     <% end %>
 
     <p class="govuk-body">
-      <%= govuk_link_to(t("cancel"), publish_provider_user_path(id: params[:user_id])) %>
+      <%= govuk_link_to(t("cancel"), publish_provider_users_path(params[:provider_code])) %>
     </p>
   </div>
 </div>
