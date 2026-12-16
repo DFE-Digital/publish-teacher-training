@@ -5,4 +5,5 @@ en:
         page_title: Are you sure you want to publish your changes to '%{section}'?
         heading: Are you sure you want to publish your changes to '%{section}'?
         body: Your changes will go live immediately.
+        scheduled_body: These changes are scheduled and will go live when Find opens.
         continue: Continue and publish changes
