@@ -41,7 +41,12 @@
 
     <div class="govuk-width-container">
       <%= render SupportTitleBar.new(current_user:) %>
-      <%= yield :breadcrumbs %>
+
+      <% if content_for?(:breadcrumbs) %>
+        <nav aria-label="Back navigation">
+          <%= yield :breadcrumbs %>
+        </nav>
+      <% end %>
     </div>
 
     <%#= render partial: "publish/shared/navigation_bar" %>
