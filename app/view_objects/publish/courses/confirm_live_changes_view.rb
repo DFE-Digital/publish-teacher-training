@@ -36,7 +36,8 @@ module Publish
       end
 
       def body
-        I18n.t("publish.courses.confirm_live_changes.body")
+        key = course.scheduled? ? "scheduled_body" : "body"
+        I18n.t("publish.courses.confirm_live_changes.#{key}")
       end
 
       def continue_label

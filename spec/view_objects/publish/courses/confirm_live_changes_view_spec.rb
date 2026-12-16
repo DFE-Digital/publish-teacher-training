@@ -50,6 +50,14 @@ RSpec.describe Publish::Courses::ConfirmLiveChangesView do
     it "returns the translated body" do
       expect(view.body).to eq("Your changes will go live immediately.")
     end
+
+    context "when the course is scheduled" do
+      before { allow(course).to receive(:scheduled?).and_return(true) }
+
+      it "says the changes are scheduled" do
+        expect(view.body).to eq("These changes are scheduled and will go live when Find opens.")
+      end
+    end
   end
 
   describe "#continue_label" do
