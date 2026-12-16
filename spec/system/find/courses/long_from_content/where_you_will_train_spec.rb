@@ -22,6 +22,7 @@ RSpec.describe "Viewing long form course content for where you will train", serv
 
   def then_i_see_the_where_you_will_train_section
     expect(page).to have_content("Where you will train")
+    expect(page).to have_content("You will spend a minimum of 24 weeks on school placements. This time is spread across at least 2 schools. You will also spend time in a location to study.")
   end
 
   def then_i_see_the_long_form_content
