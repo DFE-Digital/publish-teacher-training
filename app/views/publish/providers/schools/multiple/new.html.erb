@@ -18,8 +18,7 @@
                     url: search_publish_provider_recruitment_cycle_schools_path(@provider.provider_code, @recruitment_cycle.year, **support_return_params)),
           },
           value: @urn_form.values&.join("\n").presence,
-          label: { text: t(".title"), tag: "h1", size: "l"
-          },
+          label: { text: t(".title"), tag: "h1", size: "l" },
         ) %>
         <%= f.govuk_submit %>
     <% end %>
