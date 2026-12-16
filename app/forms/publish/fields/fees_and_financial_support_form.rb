@@ -30,6 +30,17 @@ module Publish
                                 less_than_or_equal_to: 100_000 },
                 if: :fee_based?
 
+      def save!
+        course.transaction do
+          next false unless super
+
+          # Upgrade the same draft that Course#validate_enrichment_publishable checks, even on an unchanged save.
+          draft = course.enrichments.select(&:draft?).last
+          draft.update!(version: 2) if draft&.version == 1
+          true
+        end
+      end
+
     private
 
       def compute_fields

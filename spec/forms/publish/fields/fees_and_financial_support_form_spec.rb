@@ -7,6 +7,51 @@ RSpec.describe Publish::Fields::FeesAndFinancialSupportForm, type: :model do
 
   let(:params) { {} }
 
+  describe "#save!" do
+    let(:course) { create(:course, fee_uk_eu: 9250) }
+
+    it "upgrades a rolled-over enrichment even when the fees are unchanged" do
+      enrichment = course.enrichments.create!(version: 1, status: :rolled_over)
+      params[:fee_uk_eu] = "9250"
+
+      expect(form.save!).to be(true)
+
+      course.valid?(:publish)
+      expect(course.errors[:placement_selection_criteria]).to be_present
+      expect(enrichment.reload).to have_attributes(version: 2, status: "rolled_over")
+    end
+
+    it "leaves a draft alone when the fees are invalid" do
+      draft = course.enrichments.create!(version: 1, status: :draft)
+      params[:fee_uk_eu] = -1
+
+      expect(form.save!).to be(false)
+      expect(draft.reload.version).to eq(1)
+      expect(course.reload.fee_uk_eu).to eq(9250)
+    end
+
+    it "rolls back the fee change if the draft cannot be upgraded" do
+      draft = course.enrichments.create!(version: 1, status: :draft)
+      params[:fee_uk_eu] = 9251
+      allow(draft).to receive(:update!).and_raise(ActiveRecord::RecordInvalid.new(draft))
+
+      expect { form.save! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(course.reload.fee_uk_eu).to eq(9250)
+      expect(draft.reload.version).to eq(1)
+    end
+
+    it "keeps published content on its original version when fees go live" do
+      published = course.enrichments.create!(version: 1, status: :published)
+      params[:fee_uk_eu] = 9251
+
+      form.save!
+
+      expect(course.reload.fee_uk_eu).to eq(9251)
+      expect(course.enrichments).to contain_exactly(published)
+      expect(published.reload).to have_attributes(version: 1, status: "published")
+    end
+  end
+
   context "when course is fee based and can sponsor student visas" do
     let(:course) { create(:course, :fee_type_based, funding: "fee", can_sponsor_student_visa: true, fee_uk_eu: nil, fee_international: nil) }
 
