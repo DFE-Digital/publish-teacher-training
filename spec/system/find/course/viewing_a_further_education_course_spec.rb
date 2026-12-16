@@ -240,6 +240,10 @@ private
       "Teacher training providers can make adjustments if you need support to become a teacher. This includes support for neurodiversity, long-term physical or mental health conditions, or other accessibility needs.",
     )
 
+    expect(find_course_show_page).to have_content(
+      "You will spend a minimum of 250 hours on school placements, including 150 hours of teaching practice.",
+    )
+
     expect(find_course_show_page).to have_link("View list of school placements")
 
     expect(find_course_show_page).to have_course_advice
