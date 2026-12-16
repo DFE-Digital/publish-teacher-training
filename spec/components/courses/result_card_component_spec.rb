@@ -295,8 +295,8 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
     end
   end
 
-  # Courses that are the same in everything the card shows can only be told
-  # apart by their start date, so it follows their study mode.
+  # When a card's courses start in more than one month, each shows its own
+  # start month after its study mode.
   describe "the start date" do
     def apprenticeship(course_code, start_date, **attributes)
       create(
@@ -314,19 +314,8 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
       ).tap { |course| course.update_columns(start_date:) }
     end
 
-    # Both fees are always set, as the enrichment factory randomises them.
-    def fee_course(course_code, start_date, fee_uk_eu: 9_535, fee_international: 17_000)
-      apprenticeship(
-        course_code,
-        start_date,
-        funding: "fee",
-        program_type: :higher_education_programme,
-        enrichments: [build(:course_enrichment, :published, fee_uk_eu:, fee_international:)],
-      )
-    end
-
     def study_mode_line(course_code)
-      course_details(course_code).css("p.govuk-body").map { |line| line.text.squish }.find { |text| text.start_with?("QTS") }
+      course_details(course_code).css("p.govuk-body").map { |line| line.text.squish }.find { |text| text.match?(/\A(QTS|PGCE)/) }
     end
 
     let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1)) }
@@ -343,65 +332,9 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
         end
       end
 
-      context "when fee-paying courses with a bursary are the same apart from their start date" do
-        let(:january_course) { fee_course("M001", Date.new(2027, 1, 1)) }
-        let(:september_course) { fee_course("M002", Date.new(2027, 9, 1)) }
-
-        before do
-          FeatureFlag.activate(:bursaries_and_scholarships_announced)
-          mathematics.financial_incentive.update!(bursary_amount: "20000")
-        end
-
-        it "shows each course's own start month" do
-          expect(course_details("M001")).to have_text("£9,535 fee for UK citizens - Bursaries available")
-          expect(course_details("M001")).to have_text("£17,000 fee for non-UK citizens")
-          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
-          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
-        end
-      end
-
-      # Salaried and apprenticeship courses don't show a fee, so one left over
-      # from their enrichment doesn't tell them apart.
-      context "when the courses only differ by a fee their funding doesn't show" do
-        let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1), enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_535, fee_international: 17_000)]) }
-        let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_250, fee_international: 15_000)]) }
-
-        it "shows each course's own start month" do
-          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
-          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
-        end
-      end
-
-      # Without employing schools the card says so instead of the distance.
-      context "when the courses only differ by a distance the card doesn't show" do
-        let(:options) { { location: "Manchester" } }
-        let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1), publish_without_schools_allowed: true) }
-        let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), publish_without_schools_allowed: true) }
-
-        before do
-          january_course.define_singleton_method(:minimum_distance_to_search_location) { 0.4 }
-          september_course.define_singleton_method(:minimum_distance_to_search_location) { 2.6 }
-        end
-
-        it "shows each course's own start month" do
-          expect(result_card).to have_text("No employing schools listed", count: 2)
-          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
-          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
-        end
-      end
-
-      context "when the courses also start in the same month" do
-        let(:september_course) { apprenticeship("M002", Date.new(2027, 1, 15)) }
-
-        it "doesn't show it, as the month wouldn't tell them apart" do
-          expect(result_card).to have_no_text("starts")
-        end
-      end
-
-      context "when something else the card shows tells the courses apart" do
+      context "when the courses also differ by something else" do
         {
           "funding" => { funding: "salary", program_type: :school_direct_salaried_training_programme },
-          "study mode" => { study_mode: "part_time" },
           "qualification" => { qualification: "pgce_with_qts" },
           "age range" => { age_range_in_years: "11_to_16" },
           "application status" => { application_status: :closed },
@@ -409,47 +342,26 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
           context "when it's the #{difference}" do
             let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), **attributes) }
 
-            it "doesn't show it" do
-              expect(result_card).to have_no_text("starts")
+            it "still shows each course's own start month" do
+              expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+              expect(study_mode_line("M002")).to end_with(", full time, starts September 2027")
             end
           end
         end
 
-        context "when it's the UK fee" do
-          let(:january_course) { fee_course("M001", Date.new(2027, 1, 1), fee_uk_eu: 9_535) }
-          let(:september_course) { fee_course("M002", Date.new(2027, 9, 1), fee_uk_eu: 9_250) }
+        context "when it's the study mode" do
+          let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), study_mode: "part_time") }
 
-          it "doesn't show it" do
-            expect(result_card).to have_no_text("starts")
-          end
-        end
-
-        context "when it's the international fee" do
-          let(:january_course) { fee_course("M001", Date.new(2027, 1, 1), fee_international: 17_000) }
-          let(:september_course) { fee_course("M002", Date.new(2027, 9, 1), fee_international: 15_000) }
-
-          it "doesn't show it" do
-            expect(result_card).to have_no_text("starts")
-          end
-        end
-
-        context "when it's the distance to the nearest school" do
-          let(:options) { { location: "Manchester" } }
-
-          before do
-            january_course.define_singleton_method(:minimum_distance_to_search_location) { 0.4 }
-            september_course.define_singleton_method(:minimum_distance_to_search_location) { 2.6 }
-          end
-
-          it "doesn't show it" do
-            expect(result_card).to have_no_text("starts")
+          it "still shows each course's own start month" do
+            expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+            expect(study_mode_line("M002")).to eq("QTS, part time, starts September 2027")
           end
         end
       end
 
-      # Once any course's start month differs, every course that looks the same
-      # shows its own, not only the one that's different.
-      context "when only one of several identical courses starts in a different month" do
+      # Once any course's start month differs, every course on the card shows
+      # its own, not only the one that's different.
+      context "when only one of several courses starts in a different month" do
         let(:courses) do
           [january_course] + %w[M002 M003 M004 M005 M006].map { |course_code| apprenticeship(course_code, Date.new(2027, 9, 1)) }
         end
@@ -460,14 +372,22 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
         end
       end
 
-      context "when only some of the card's courses differ by start date alone" do
+      context "when a course that differs by something else shares a start month" do
         let(:salaried) { apprenticeship("M003", Date.new(2027, 9, 1), funding: "salary", program_type: :school_direct_salaried_training_programme) }
         let(:courses) { [january_course, september_course, salaried] }
 
-        it "shows it only on those courses" do
+        it "shows it on every course" do
           expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
           expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
-          expect(study_mode_line("M003")).to eq("QTS, full time")
+          expect(study_mode_line("M003")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
+      context "when the courses start in the same month" do
+        let(:september_course) { apprenticeship("M002", Date.new(2027, 1, 15), funding: "salary", program_type: :school_direct_salaried_training_programme) }
+
+        it "doesn't show it, even if they differ by something else" do
+          expect(result_card).to have_no_text("starts")
         end
       end
 
@@ -477,58 +397,6 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
         it "doesn't show it" do
           expect(result_card).to have_no_text("starts")
         end
-      end
-
-      # The rule compares what the page has already loaded, so it adds no
-      # queries to the results page. Fee courses with a bursary read the
-      # enrichment and financial incentive, which salaried and apprenticeship
-      # courses skip, so the card has both. The courses are preloaded as the
-      # search preloads them, and rendered under the query cache, as a request
-      # is. (Fee courses already look up the secondary subjects for their
-      # bursary, which only the query cache keeps to one query.) Feature flag
-      # lookups aren't counted.
-      context "with the courses preloaded as the search preloads them" do
-        let(:courses) do
-          [
-            fee_course("M001", Date.new(2027, 1, 1)),
-            fee_course("M002", Date.new(2027, 9, 1)),
-            apprenticeship("M003", Date.new(2027, 1, 1)),
-            apprenticeship("M004", Date.new(2027, 9, 1)),
-          ]
-        end
-        let!(:preloaded) do
-          Course.where(id: courses.map(&:id)).order(:course_code).preload(
-            :schools, :latest_published_enrichment, provider: :recruitment_cycle, subjects: [:financial_incentive]
-          ).to_a
-        end
-
-        before do
-          FeatureFlag.activate(:bursaries_and_scholarships_announced)
-          mathematics.financial_incentive.update!(bursary_amount: "20000")
-        end
-
-        it "makes no more queries than ungrouped results" do
-          card = nil
-          grouped_queries = count_queries { card = render_inline(described_class.new(courses: preloaded)) }
-          FeatureFlag.deactivate(:group_search_results)
-          ungrouped_queries = count_queries { render_inline(described_class.new(courses: preloaded)) }
-
-          expect(card).to have_text("£9,535 fee for UK citizens - Bursaries available", count: 2)
-          expect(card).to have_text("starts January 2027", count: 2)
-          expect(card).to have_text("starts September 2027", count: 2)
-          expect(grouped_queries).to eq(ungrouped_queries)
-        end
-      end
-
-      def count_queries(&)
-        queries = 0
-        counter = lambda do |*, payload|
-          next if payload[:name].in?(%w[SCHEMA TRANSACTION]) || payload[:cached] || payload[:sql].include?("feature_flag_state")
-
-          queries += 1
-        end
-        ActiveRecord::Base.cache { ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &) }
-        queries
       end
     end
 
