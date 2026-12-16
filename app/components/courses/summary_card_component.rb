@@ -107,7 +107,7 @@ module Courses
     end
 
     def funding_text
-      return t(".funding.#{course.funding}") unless shows_fee?
+      return t(".funding.#{course.funding}") if course.salary? || course.apprenticeship?
 
       uk_fee_line = safe_join([
         (t(".funding.fee.uk", value: number_to_currency(course.fee_uk_eu.to_f)) if course.fee_uk_eu.present?),
@@ -136,26 +136,6 @@ module Courses
       @location.present? && course.respond_to?(:minimum_distance_to_search_location)
     end
 
-    # What the course's details show, apart from its code and start date: two
-    # courses with the same values look the same on a card. Anything added to
-    # the details needs adding here. Raw values rather than the rendered text,
-    # as the card asks before it renders.
-    def shown_details
-      [
-        course.name,
-        course.decorate.saved_status_text_and_colour,
-        (course.age_range_in_years if @show_age_range),
-        (accredited_provider_name if accredited_provider_under_course?),
-        no_employing_schools?,
-        (course.minimum_distance_to_search_location.ceil if search_by_location? && !no_employing_schools?),
-        course.funding,
-        *([enrichment.fee_uk_eu, enrichment.fee_international, incentive_view.has_bursary?] if shows_fee?),
-        course.qualification,
-        course.study_mode,
-        course.show_school_experience?,
-      ]
-    end
-
   private
 
     def build_course_hint
@@ -164,11 +144,6 @@ module Courses
       return t(".accredited_by", provider: accredited_provider_name) if age_range.blank?
 
       t(".age_range_and_accredited_by", range: course.age_range_in_years.humanize, provider: accredited_provider_name)
-    end
-
-    # Salaried and apprenticeship courses show their funding type, not a fee.
-    def shows_fee?
-      !(course.salary? || course.apprenticeship?)
     end
 
     def school_term
