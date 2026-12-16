@@ -9,8 +9,8 @@
   "scripts": {
     "build": "yarn run build:css && yarn run build:js",
     "build:css": "yarn run build:css:publish && yarn run build:css:find",
-    "build:css:publish": "sass  --silence-deprecation=import ./app/assets/stylesheets/publish/application.scss ./app/assets/builds/publish/application.css --no-source-map --load-path=node_modules --load-path=. --quiet-deps",
-    "build:css:find": "sass  --silence-deprecation=import ./app/assets/stylesheets/find/application.scss ./app/assets/builds/find/application.css --no-source-map --load-path=node_modules --load-path=. --quiet-deps",
+    "build:css:publish": "sass --pkg-importer=node --silence-deprecation=import ./app/assets/stylesheets/publish/application.scss ./app/assets/builds/publish/application.css --no-source-map --load-path=node_modules --load-path=. --quiet-deps",
+    "build:css:find": "sass --pkg-importer=node --silence-deprecation=import ./app/assets/stylesheets/find/application.scss ./app/assets/builds/find/application.css --no-source-map --load-path=node_modules --load-path=. --quiet-deps",
     "build:js": "yarn run build:js:publish && yarn run build:js:find",
     "build:js:publish": "esbuild app/javascript/publish/*.* --bundle --sourcemap --outdir=app/assets/builds/publish",
     "build:js:find": "esbuild app/javascript/find/*.* --bundle --sourcemap --outdir=app/assets/builds/find",
