@@ -20,7 +20,7 @@
 
         <%= f.govuk_text_field :query,
             value: params[:query],
-            label: { text: t(".title"), tag: "h1", size: "l" }
+            label: { text: t(".title"), tag: "h1", size: "l" },
             hint: { text: t(".hint") }, link_errors: true,
             form_group: {
               id: "school-autocomplete",
