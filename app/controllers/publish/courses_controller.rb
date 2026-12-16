@@ -37,7 +37,9 @@ module Publish
       @provider = provider
       @course = @course.decorate
 
-      @enrichment = @course.latest_unpublished_enrichment || @course.enrichments.find_or_initialize_draft
+      @enrichment = @course.latest_unpublished_enrichment ||
+        @course.latest_enrichment ||
+        @course.enrichments.find_or_initialize_draft
       @apply_action_column_class = apply_action_column_class
 
       authorize @course
