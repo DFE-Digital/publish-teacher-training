@@ -7,11 +7,11 @@ module DfESignInUserHelper
     click_on "Sign in using DfE Sign-in"
   end
 
-  def user_exists_in_dfe_sign_in(user:)
+  def user_exists_in_dfe_sign_in(user:, subject_key: user.authentications.dfe_signin.first&.subject_key)
     OmniAuth.config.mock_auth[:dfe] = OmniAuth::AuthHash.new(
       fake_dfe_sign_in_auth_hash(
         email: user.email,
-        subject_key: user.authentications.dfe_signin.first&.subject_key,
+        subject_key:,
         first_name: user.first_name,
         last_name: user.last_name,
       ),

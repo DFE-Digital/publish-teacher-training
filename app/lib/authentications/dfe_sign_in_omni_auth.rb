@@ -24,6 +24,10 @@ module Authentications
       }
     end
 
+    def issuer
+      "#{issuer_uri}:#{issuer_uri.port}" if issuer_uri.present?
+    end
+
   private
 
     # Returns the client options hash for OmniAuth configuration
@@ -46,11 +50,6 @@ module Authentications
     # Returns the issuer URI for OmniAuth configuration
     def issuer_uri
       @issuer_uri ||= URI.parse(Settings.dfe_signin.issuer)
-    end
-
-    # Returns the issuer string for OmniAuth configuration
-    def issuer
-      "#{issuer_uri}:#{issuer_uri.port}" if issuer_uri.present?
     end
   end
 end
