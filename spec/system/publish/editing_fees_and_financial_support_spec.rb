@@ -18,6 +18,29 @@ RSpec.describe "Editing fees and financial support section" do
     then_i_see_the_new_fees_and_financial_support_information
   end
 
+  scenario "saving fees on a version 1 draft brings in the version 2 publishing rules", travel: mid_cycle(2027) do
+    given_i_am_authenticated_as_a_provider_user
+    given_a_course_exists(
+      :publishable,
+      :with_schools,
+      fee_uk_eu: 9250,
+      enrichments: [build(:course_enrichment, :v1, placement_selection_criteria: nil)],
+    )
+    expect(course).to be_publishable
+
+    when_i_visit_the_fees_and_financial_support_edit_page
+    fill_in "Fee for UK citizens", with: "9251"
+    and_i_submit_the_form
+    expect(page).to have_content("Fees and financial support updated")
+    expect(course.reload.fee_uk_eu).to eq(9251)
+
+    click_button "Publish course"
+    within ".govuk-error-summary" do
+      expect(page).to have_link("Enter how you decide which schools to place trainees in")
+    end
+    expect(course.reload).not_to be_published
+  end
+
   scenario "entering invalid data" do
     given_i_am_authenticated_as_a_provider_user
     and_there_is_a_course_i_want_to_edit
@@ -34,7 +57,7 @@ private
   end
 
   def then_i_see_markdown_formatting_guidance
-    page.find("span", text: "How to create links and bullet points")
+    page.find("summary", text: "How to create links and bullet points").click
     expect(page).to have_content "How to create a link"
     expect(page).to have_content "How to create bullet points"
   end

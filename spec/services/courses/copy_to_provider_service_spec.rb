@@ -54,6 +54,22 @@ RSpec.describe Courses::CopyToProviderService do
     expect(new_course.can_sponsor_student_visa).to eq course.can_sponsor_student_visa
   end
 
+  it "carries over all six fee fields from the course" do
+    fees = {
+      fee_uk_eu: 9535,
+      fee_international: 17_000,
+      fee_schedule: "Termly",
+      additional_fees: "Uniform",
+      financial_support: "Bursaries",
+      fee_details: "Legacy details",
+    }
+    source = create(:course, :published, provider:, **fees)
+
+    copy = service.execute(course: source, new_provider:)
+
+    expect(copy.reload).to have_attributes(fees)
+  end
+
   it "preserves course_subject positions" do
     service.execute(course:, new_provider:)
 
