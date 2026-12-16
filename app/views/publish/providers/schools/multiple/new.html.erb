@@ -11,9 +11,6 @@
     </div>
     <div class="govuk-grid-column-two-thirds-from-desktop">
       <span class="govuk-caption-l"><%= t(".caption") %></span>
-        <h1 class="govuk-heading-l">
-          <%= t(".title") %>
-        </h1>
         <%= f.govuk_text_area(
           :values,
           hint: {
@@ -21,9 +18,7 @@
                     url: search_publish_provider_recruitment_cycle_schools_path(@provider.provider_code, @recruitment_cycle.year, **support_return_params)),
           },
           value: @urn_form.values&.join("\n").presence,
-          label: {
-            text: t(".title"),
-            hidden: true,
+          label: { text: t(".title"), tag: "h1", size: "l"
           },
         ) %>
         <%= f.govuk_submit %>
