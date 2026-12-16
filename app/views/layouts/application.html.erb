@@ -69,7 +69,11 @@
     <% end %>
 
     <div class="govuk-width-container">
-      <%= yield :breadcrumbs %>
+      <% if content_for?(:breadcrumbs) %>
+        <nav aria-label="Back navigation">
+          <%= yield :breadcrumbs %>
+        </nav>
+      <% end %>
 
       <% if current_user && @provider %>
         <% if render_title_bar?(current_user: current_user, provider: @provider) && !request.path.end_with?(@provider.provider_code.to_s) %>
