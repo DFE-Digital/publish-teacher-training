@@ -54,8 +54,8 @@ RSpec.describe Publish::Courses::ConfirmLiveChangesView do
     context "when the course is scheduled" do
       before { allow(course).to receive(:scheduled?).and_return(true) }
 
-      it "says the changes are scheduled" do
-        expect(view.body).to eq("These changes are scheduled and will go live when Find opens.")
+      it "says the changes will go live when Find opens" do
+        expect(view.body).to eq("Your changes will go live when Find opens.")
       end
     end
   end
