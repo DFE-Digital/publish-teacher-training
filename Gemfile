@@ -210,8 +210,6 @@ group :development, :test do
   # Allow us to freeze time in tests
   gem "timecop"
 
-  gem "fakefs", require: "fakefs/safe"
-
   gem "dotenv"
 
   # Make HTTP requests fun again
