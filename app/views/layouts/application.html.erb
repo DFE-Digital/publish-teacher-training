@@ -69,7 +69,11 @@
     <% end %>
 
     <div class="govuk-width-container">
-      <%= yield :breadcrumbs %>
+      <% if content_for?(:breadcrumbs) %>
+        <nav aria-label="Breadcrumb">
+          <%= yield :breadcrumbs %>
+        </nav>
+      <% end %>
 
       <% if current_user && @provider %>
         <% if render_title_bar?(current_user: current_user, provider: @provider) && !request.path.end_with?(@provider.provider_code.to_s) %>
@@ -79,7 +83,12 @@
     </div>
 
     <div class="govuk-width-container">
-      <%= yield :before_content %>
+      <% if content_for?(:before_content) %>
+        <nav aria-label="Back navigation">
+          <%= yield :before_content %>
+        </nav>
+      <% end %>
+
       <main class="govuk-main-wrapper " id="main-content" role="main">
         <%= render ActiveBannersComponent.new(interface: :publish) %>
         <%= render(FlashBanner.new(flash:)) %>

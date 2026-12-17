@@ -66,7 +66,8 @@ RSpec.describe "Grouped result cards", :js, service: :find do
       focusable = all("a, button").map { |element| element.text.squish }
 
       expect(course_links.size).to eq(@courses.size)
-      expect(focusable).to eq(course_links.flat_map { |link| [link, "Sign in to save this course"] })
+      # Each Save names its course the way the course link does.
+      expect(focusable).to eq(course_links.flat_map { |link| [link, "Sign in to save this course #{link}"] })
     end
   end
 

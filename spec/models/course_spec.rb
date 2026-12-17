@@ -443,7 +443,6 @@ describe Course do
 
         expect(course.errors[:financial_support]).to be_empty
       end
-
     end
 
     describe "modern languages" do

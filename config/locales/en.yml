@@ -335,6 +335,7 @@ en:
         full_time: full time
         part_time: part time
         full_time_or_part_time: full time or part time
+      starts: starts %{date}
   visa_sponsorships:
     student: "Student"
     skilled_worker: "Skilled Worker"
@@ -1228,6 +1229,7 @@ en:
     added: "%{items_added} added"
     changes_ttl: "Changes will appear on Find teacher training courses within 15 minutes."
     changes_now_live: "These changes are now live."
+    changes_scheduled: "These changes are scheduled and will go live when Find opens."
     visa_partner_warning: "Changing your answer will not change visa information for courses you or your training partners have already created."
     visa_warning: "Changing your answer will not change visa information for courses you have already created."
     visa_changes: "Visa sponsorship updated"

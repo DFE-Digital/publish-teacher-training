@@ -79,7 +79,6 @@ export default class extends Controller {
   }
 
   showFailure () {
-    this.iconTarget.alt = this.failedTextValue
     this.textTarget.textContent = this.failedTextValue
     this.statusTarget.textContent = this.failedTextValue
   }
@@ -98,7 +97,6 @@ export default class extends Controller {
     }
 
     this.iconTarget.src = saved ? this.savedIconUrlValue : this.unsavedIconUrlValue
-    this.iconTarget.alt = text
     this.textTarget.textContent = text
     this.statusTarget.textContent = text
   }

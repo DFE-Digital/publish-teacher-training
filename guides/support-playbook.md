@@ -57,7 +57,7 @@ Change `program_type` to the preferred value on the course record.
 course = RecruitmentCycle.current.providers.find_by(provider_code: "2A5").courses.find_by(course_code: "P843")
 course.update(program_type: :school_direct_salaried_training_programme)
 # Don't forget to clear out values for other fields
-course.update(fee_details: nil, fee_uk_eu: nil, fee_international: nil, financial_support: nil)
+course.update(fee_details: nil, fee_uk_eu: nil, fee_international: nil, fee_schedule: nil, additional_fees: nil, financial_support: nil)
 ```
 
 

@@ -5,7 +5,8 @@ module Courses
   # provider once in the heading, then each course's details underneath.
   #
   # The courses share a provider and main subject, so the first course's card
-  # heading is right for all of them. A group of one is today's card.
+  # heading is right for all of them. A group of one is today's card. When the
+  # courses start in different months, each shows its start month.
   class ResultCardComponent < ViewComponent::Base
     attr_reader :courses
 
@@ -23,14 +24,26 @@ module Courses
     end
 
     def card
-      SummaryCardComponent.new(course: courses.first, **@options, show_age_range: show_age_range?(courses.first))
+      SummaryCardComponent.new(course: courses.first, **@options, show_age_range: show_age_range?(courses.first), show_start_date: show_start_dates?)
     end
 
     def course_details(course)
-      SummaryCardComponent.new(course:, **@options, card: false, show_age_range: show_age_range?(course))
+      SummaryCardComponent.new(course:, **@options, card: false, show_age_range: show_age_range?(course), show_start_date: show_start_dates?)
     end
 
   private
+
+    # Courses on a card can be the same in everything but when they start, so
+    # once a card's courses start in more than one month, each shows its own.
+    # Courses that start on different days of one month look the same, as the
+    # card only shows the month.
+    def show_start_dates?
+      return @show_start_dates if defined?(@show_start_dates)
+
+      @show_start_dates = FeatureFlag.active?(:group_search_results) &&
+        courses.many? &&
+        courses.map { |course| course.start_date.beginning_of_month }.uniq.many?
+    end
 
     # Secondary age ranges are nearly all 11 to 16 or 11 to 18, so with grouped
     # results they only show when they tell a card's courses apart.

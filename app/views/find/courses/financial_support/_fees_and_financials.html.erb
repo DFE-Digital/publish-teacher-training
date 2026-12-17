@@ -29,6 +29,20 @@
   </table>
 <% end %>
 
+<% if course.part_time? || course.full_time_or_part_time? %>
+  <h3 class="govuk-heading-s"><%= t(".part_time_course_fee.heading") %></h3>
+  <p class="govuk-body"><%= t(".part_time_course_fee.fees_may_change") %></p>
+  <p class="govuk-body">
+    <% contact_provider = t(".part_time_course_fee.contact_provider", provider_name: course.provider_name) %>
+    <% if preview?(params) %>
+      <%= govuk_link_to(contact_provider, provider_publish_provider_recruitment_cycle_course_path(course.provider_code, course.recruitment_cycle_year, course.course_code)) %>
+    <% else %>
+      <%= tracked_link_to(contact_provider, url: find_provider_path(course.provider_code, course.course_code), utm_content: "part_time_course_fee_contact_provider") %>
+    <% end %>
+    <%= t(".part_time_course_fee.for_more_information") %>
+  </p>
+<% end %>
+
 <% if course.fee_schedule.present? %>
   <%= markdown(course.fee_schedule) %>
 <% end %>

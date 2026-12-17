@@ -126,10 +126,6 @@ class User < ApplicationRecord
     admin? || has_multiple_providers_in_current_recruitment_cycle?
   end
 
-  def has_sign_in_account?
-    authentications.dfe_signin.exists?
-  end
-
 private
 
   def downcase_email

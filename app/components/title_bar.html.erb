@@ -13,7 +13,7 @@
       </div>
 
       <% if change_items.any? %>
-        <div class="title-bar__actions">
+        <nav class="title-bar__actions" aria-label="Page actions">
           <% if change_items.count == 1 %>
             <%= change_items.first %>
           <% else %>
@@ -25,7 +25,7 @@
               <% end %>
             </ul>
           <% end %>
-        </div>
+        </nav>
       <% end %>
     </div>
   </div>

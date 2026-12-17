@@ -295,4 +295,116 @@ RSpec.describe Courses::ResultCardComponent, type: :component do
       end
     end
   end
+
+  # When a card's courses start in more than one month, each shows its own
+  # start month after its study mode.
+  describe "the start date" do
+    def apprenticeship(course_code, start_date, **attributes)
+      create(
+        :course,
+        :secondary,
+        :open,
+        :with_apprenticeship,
+        provider:,
+        name: "Mathematics",
+        course_code:,
+        qualification: "qts",
+        study_mode: "full_time",
+        subjects: [mathematics],
+        **attributes,
+      ).tap { |course| course.update_columns(start_date:) }
+    end
+
+    def study_mode_line(course_code)
+      course_details(course_code).css("p.govuk-body").map { |line| line.text.squish }.find { |text| text.match?(/\A(QTS|PGCE)/) }
+    end
+
+    let(:january_course) { apprenticeship("M001", Date.new(2027, 1, 1)) }
+    let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1)) }
+    let(:courses) { [january_course, september_course] }
+
+    context "with grouped results" do
+      before { FeatureFlag.activate(:group_search_results) }
+
+      context "when the courses are the same apart from their start date" do
+        it "shows each course's own start month after its study mode" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
+      context "when the courses also differ by something else" do
+        {
+          "funding" => { funding: "salary", program_type: :school_direct_salaried_training_programme },
+          "qualification" => { qualification: "pgce_with_qts" },
+          "age range" => { age_range_in_years: "11_to_16" },
+          "application status" => { application_status: :closed },
+        }.each do |difference, attributes|
+          context "when it's the #{difference}" do
+            let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), **attributes) }
+
+            it "still shows each course's own start month" do
+              expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+              expect(study_mode_line("M002")).to end_with(", full time, starts September 2027")
+            end
+          end
+        end
+
+        context "when it's the study mode" do
+          let(:september_course) { apprenticeship("M002", Date.new(2027, 9, 1), study_mode: "part_time") }
+
+          it "still shows each course's own start month" do
+            expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+            expect(study_mode_line("M002")).to eq("QTS, part time, starts September 2027")
+          end
+        end
+      end
+
+      # Once any course's start month differs, every course on the card shows
+      # its own, not only the one that's different.
+      context "when only one of several courses starts in a different month" do
+        let(:courses) do
+          [january_course] + %w[M002 M003 M004 M005 M006].map { |course_code| apprenticeship(course_code, Date.new(2027, 9, 1)) }
+        end
+
+        it "shows the start month on every course" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          %w[M002 M003 M004 M005 M006].each { |course_code| expect(study_mode_line(course_code)).to eq("QTS, full time, starts September 2027") }
+        end
+      end
+
+      context "when a course that differs by something else shares a start month" do
+        let(:salaried) { apprenticeship("M003", Date.new(2027, 9, 1), funding: "salary", program_type: :school_direct_salaried_training_programme) }
+        let(:courses) { [january_course, september_course, salaried] }
+
+        it "shows it on every course" do
+          expect(study_mode_line("M001")).to eq("QTS, full time, starts January 2027")
+          expect(study_mode_line("M002")).to eq("QTS, full time, starts September 2027")
+          expect(study_mode_line("M003")).to eq("QTS, full time, starts September 2027")
+        end
+      end
+
+      context "when the courses start in the same month" do
+        let(:september_course) { apprenticeship("M002", Date.new(2027, 1, 15), funding: "salary", program_type: :school_direct_salaried_training_programme) }
+
+        it "doesn't show it, even if they differ by something else" do
+          expect(result_card).to have_no_text("starts")
+        end
+      end
+
+      context "when a course is on its own card" do
+        let(:courses) { [january_course] }
+
+        it "doesn't show it" do
+          expect(result_card).to have_no_text("starts")
+        end
+      end
+    end
+
+    context "without grouped results" do
+      it "doesn't show it" do
+        expect(result_card).to have_no_text("starts")
+      end
+    end
+  end
 end

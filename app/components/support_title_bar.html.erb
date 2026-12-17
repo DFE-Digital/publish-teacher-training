@@ -6,15 +6,15 @@
           <%= title %>
         </div>
 
-        <div class="title-bar__actions">
-            <ul class="title-bar__actions-list">
-              <% change_items.each do |item| item %>
-                <li class="title-bar__actions-list-item">
-                  <%= item %>
-              <% end %>
-              </li>
-            </ul>
-        </div>
+        <nav class="title-bar__actions" aria-label="Page actions">
+          <ul class="title-bar__actions-list">
+            <% change_items.each do |item| item %>
+              <li class="title-bar__actions-list-item">
+                <%= item %>
+            <% end %>
+            </li>
+          </ul>
+        </nav>
       </div>
     </div>
   </div>
