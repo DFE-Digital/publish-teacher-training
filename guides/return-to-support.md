@@ -38,7 +38,7 @@ A flow has two ways to end, and each has its own destination.
 | --- | --- | --- |
 | Support user page | That Support user page | The link passes `back_to` |
 | Support users list | The Support users list, with the same page and sort | The link does not pass `back_to`, so `back_path` uses `completion_path` |
-| Publish user page | The Publish user page | `user_delete_return_path` in `Publish::UsersController` |
+| Publish users list | The Publish users list | `user_delete_return_path` in `Publish::UsersController`. It gives the same page as `publish_completion_path` |
 
 After the removal, the Support user page does not exist. That is why completion always goes to the list, and only Back and Cancel use `back_to`.
 
@@ -231,7 +231,7 @@ On the first page of the flow, use `back_path` for Back and Cancel. On later pag
 
 If the flow removes or changes the page an admin can start from, make sure `support_completion_path` goes to a page that still exists after the change, such as the list.
 
-If the Publish side needs a different Back target from `publish_completion_path`, write a helper for that action that uses `back_path` only when `returning_to_support?` is true. `user_delete_return_path` in `Publish::UsersController` does this: provider users go back to the Publish user page.
+If the Publish side needs a different Back target from `publish_completion_path`, write a helper for that action that uses `back_path` only when `returning_to_support?` is true. No current flow needs this.
 
 ### 6. Set the flash for each side
 
@@ -291,6 +291,6 @@ The Change links on the Support request page use `publish_return_to_support_para
 - **`url_from` accepts any path on the same host.** A changed `back_to` can send the admin to any page of the service, not only a Support page. This is safe only because `back_path` is used in links and not in redirects.
 - **Only admins return to Support.** `returning_to_support?` checks `current_user.admin?`. A provider user who follows a link with `return_to=support` gets the plain Publish flow.
 - **Only flat values pass through.** `support_return_state` drops hashes and arrays under `support_return`. You cannot carry a filter set such as `support_return[filters][]` to the completion path.
-- **The Publish side has one completion path for each flow.** For provider users, `back_path` is the same as `completion_path`. An action that needs a different Publish Back target needs its own helper, such as `user_delete_return_path`.
+- **The Publish side has one completion path for each flow.** For provider users, `back_path` is the same as `completion_path`. An action that needs a different Publish Back target needs its own helper.
 - **`support_completion_path` decides which state is used.** The concern passes every flat key on, except `back_to`. Slice the keys your Support page understands, so a changed query string cannot add unexpected params to the Support URL.
 - **`success_with_body` bodies are not escaped by the banner.** Escape user or provider data with `ERB::Util.html_escape` before you put it in the flash.
