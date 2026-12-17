@@ -291,7 +291,6 @@ private
       funding: "fee",
       fee_uk_eu: 9250,
       fee_international: 14_000,
-      applications_open_from: RecruitmentCycle.current.application_end_date - 1.minute,
       accrediting_provider:,
       site_statuses:, enrichments: [course_enrichment],
       study_sites: [study_site],

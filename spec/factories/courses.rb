@@ -20,12 +20,6 @@ FactoryBot.define do
     age_range_in_years { "3_to_7" }
     resulting_in_pgce_with_qts
     start_date { Time.zone.local(provider.recruitment_cycle.year.to_i, 9, 1) }
-    applications_open_from do
-      Faker::Time.between(
-        from: provider.recruitment_cycle.application_start_date,
-        to: provider.recruitment_cycle.application_end_date,
-      )
-    end
     degree_grade { :two_one }
     additional_degree_subject_requirements { true }
     degree_subject_requirements { "Completed at least one programming module." }
@@ -255,10 +249,6 @@ FactoryBot.define do
 
     trait :non_salary_type_based do
       program_type { %i[scitt_programme higher_education_programme school_direct_training_programme].sample }
-    end
-
-    trait :applications_open_from_not_set do
-      applications_open_from { nil }
     end
 
     trait :deleted do

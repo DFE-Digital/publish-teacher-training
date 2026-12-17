@@ -24,6 +24,6 @@ private
   end
 
   def attributes_to_compare
-    %w[level is_send age_range_in_years qualification program_type study_mode maths english science applications_open_from start_date]
+    %w[level is_send age_range_in_years qualification program_type study_mode maths english science start_date]
   end
 end

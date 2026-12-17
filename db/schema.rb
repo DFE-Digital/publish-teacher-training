@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_111257) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_154000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "btree_gist"
@@ -218,7 +218,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_111257) do
     t.text "accredited_provider_code"
     t.datetime "discarded_at", precision: nil
     t.string "age_range_in_years"
-    t.date "applications_open_from"
     t.boolean "is_send"
     t.string "level"
     t.uuid "uuid", default: -> { "uuid_generate_v4()" }, null: false

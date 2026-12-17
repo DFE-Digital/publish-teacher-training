@@ -74,7 +74,6 @@ RSpec.describe "Editing a courses interview process with long form content", ser
       enrichments: [course_enrichment],
       sites: [create(:site, location_name: "location 1")],
       study_sites: [create(:site, :study_site)],
-      applications_open_from: recruitment_cycle.application_start_date + 1.day,
       start_date: Date.new(recruitment_cycle.year.to_i, 9, 1),
     )
   end

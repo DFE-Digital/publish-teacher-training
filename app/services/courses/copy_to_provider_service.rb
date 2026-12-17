@@ -30,7 +30,6 @@ module Courses
         new_course.application_status                       = "closed"
         new_course.provider                                 = new_provider
         year_differential                                   = new_course.recruitment_cycle.year.to_i - course.recruitment_cycle.year.to_i
-        new_course.applications_open_from                   = adjusted_applications_open_from_date(course:, new_provider:, year_differential:)
         new_course.start_date                               = course.start_date + year_differential.year
         course.course_subjects.each do |cs|
           new_course.course_subjects.build(subject_id: cs.subject_id, position: cs.position)
@@ -68,24 +67,6 @@ module Courses
                           end
 
       @enrichments_copy_to_course.execute(enrichment: latest_enrichment, new_course:)
-    end
-
-    def adjusted_applications_open_from_date(course:, new_provider:, year_differential:)
-      source_recruitment_cycle = course.recruitment_cycle
-      target_recruitment_cycle = new_provider.recruitment_cycle
-
-      return target_recruitment_cycle.application_start_date if course.applications_open_from.blank?
-
-      source_date_range = source_recruitment_cycle.application_start_date..source_recruitment_cycle.application_end_date
-      return target_recruitment_cycle.application_start_date unless source_date_range.cover?(course.applications_open_from)
-
-      adjusted_date = if course.applications_open_from == source_recruitment_cycle.application_start_date
-                        target_recruitment_cycle.application_start_date
-                      else
-                        course.applications_open_from + year_differential.year
-                      end
-
-      adjusted_date.clamp(target_recruitment_cycle.application_start_date, target_recruitment_cycle.application_end_date)
     end
 
     def copy_schools(course:, new_provider:, new_course:)
