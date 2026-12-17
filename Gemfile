@@ -32,9 +32,6 @@ gem "bootsnap", ">= 1.1.0", require: false
 # Decorate logic to keep it out of the views and helper methods
 gem "draper"
 
-# Custom attributes for endpoints
-gem "active_model_serializers"
-
 # Access to features of the PostGIS geospatial extension
 gem "activerecord-postgis-adapter"
 
@@ -97,7 +94,6 @@ gem "dry-container"
 
 # For geocoding and geographic logic (e.g: filtering sites by ranges)
 gem "geokit-rails"
-gem "rexml"
 
 # Geocoding
 gem "geocoder"
@@ -140,9 +136,6 @@ gem "dfe-autocomplete", github: "DFE-Digital/dfe-autocomplete", tag: "v1.0.0"
 # For running data migrations
 gem "data_migrate", "11.3.1"
 
-# For outgoing http requests
-gem "http"
-
 # For configuring domains and assets
 gem "rack-cors"
 
@@ -169,9 +162,6 @@ group :development, :test do
 
   # Help eliminate N+1 queries
   gem "bullet"
-
-  # Call 'byebug' anywhere in the code to stop execution and get a debugger console
-  gem "byebug", platforms: %i[mri mingw x64_mingw]
 
   # Linters and formatting
   gem "erb_lint", require: false
