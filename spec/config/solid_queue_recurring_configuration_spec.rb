@@ -54,6 +54,7 @@ RSpec.describe "Solid Queue recurring configuration" do
       "cleanup_school_bulk_update_drafts",
       "send_weekly_email_alerts",
       "publish_fauapi_catalogue",
+      "send_recruitment_cycle_emails",
     )
 
     expect(production_tasks["save_statistic"]).to include(
@@ -90,6 +91,11 @@ RSpec.describe "Solid Queue recurring configuration" do
       "class" => "FindAndUseAnAPI::PublishCatalogueJob",
       "queue" => "low_priority",
       "schedule" => "0 6 * * * Europe/London",
+    )
+    expect(production_tasks["send_recruitment_cycle_emails"]).to include(
+      "class" => "SendRecruitmentCycleEmailsJob",
+      "queue" => "low_priority",
+      "schedule" => "0 10 * * * Europe/London",
     )
   end
 

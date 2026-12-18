@@ -35,6 +35,20 @@ module Publish
         END
       SQL
 
+      # A per-course aggregate over its enrichments that CONTENT_STATUS_SQL reads.
+      # course_enrichment.status enum: draft=0 published=1 rolled_over=2 withdrawn=3
+      ENRICHMENT_STATS_JOIN = <<~SQL.squish
+        LEFT JOIN LATERAL (
+          SELECT
+            COUNT(*) AS total,
+            (ARRAY_AGG(status ORDER BY created_at DESC, id DESC))[1] AS latest_status,
+            (ARRAY_AGG(last_published_timestamp_utc ORDER BY created_at DESC, id DESC))[1] AS latest_published_at
+          FROM course_enrichment
+          WHERE course_enrichment.course_id = course.id
+        ) enrichment_stats ON TRUE
+      SQL
+      private_constant :ENRICHMENT_STATS_JOIN
+
       # Filter option -> Course enum keys. Both mirror Courses::Query (the Find
       # search query), and selecting several options unions them. Find also
       # accepts the old qts_with_pgce option, which Publish never offered.
@@ -50,6 +64,13 @@ module Publish
 
       def self.call(...)
         new(...).call
+      end
+
+      # The courses in +scope+ whose content status is one of +statuses+. For
+      # callers outside the courses list, so they do not assemble the join and
+      # CONTENT_STATUS_SQL themselves.
+      def self.with_content_status(scope, statuses)
+        scope.joins(ENRICHMENT_STATS_JOIN).where(Arel.sql(CONTENT_STATUS_SQL).in(statuses))
       end
 
       attr_reader :applied_scopes, :scope, :params
@@ -237,7 +258,6 @@ module Publish
       # Joins the accredited provider (for the heading) and a per-course aggregate
       # over its enrichments. Applied before the filter scopes, which need
       # enrichment_stats in scope; the matching SELECT comes after them.
-      # course_enrichment.status enum: draft=0 published=1 rolled_over=2 withdrawn=3
       def enrichment_join_scope
         accredited_provider_join = sanitize(<<~SQL, cycle_id: provider.recruitment_cycle_id)
           LEFT OUTER JOIN provider accredited_provider
@@ -245,20 +265,9 @@ module Publish
             AND accredited_provider.recruitment_cycle_id = :cycle_id
         SQL
 
-        enrichment_stats_join = <<~SQL.squish
-          LEFT JOIN LATERAL (
-            SELECT
-              COUNT(*) AS total,
-              (ARRAY_AGG(status ORDER BY created_at DESC, id DESC))[1] AS latest_status,
-              (ARRAY_AGG(last_published_timestamp_utc ORDER BY created_at DESC, id DESC))[1] AS latest_published_at
-            FROM course_enrichment
-            WHERE course_enrichment.course_id = course.id
-          ) enrichment_stats ON TRUE
-        SQL
-
         @scope
           .joins(accredited_provider_join)
-          .joins(enrichment_stats_join)
+          .joins(ENRICHMENT_STATS_JOIN)
       end
 
       # Selects the computed columns the list renders from.

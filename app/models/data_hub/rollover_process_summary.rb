@@ -2,6 +2,13 @@
 
 module DataHub
   class RolloverProcessSummary < ProcessSummary
+    # Rollover::MonitoringManager marks a slow rollover as failed, with a
+    # monitoring_timeout entry, while its provider jobs go on to finish. That
+    # counts as completed. A rollover that failed for another reason does not.
+    # A timed out rollover can still have providers to process, so check
+    # all_providers_processed? too.
+    scope :completed, -> { finished.or(failed.where("full_summary ? 'monitoring_timeout'")) }
+
     def initialize_summary!
       update!(
         short_summary: default_short_summary,
