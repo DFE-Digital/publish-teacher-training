@@ -25,6 +25,8 @@ ARG ZLIB_VERSION
 
 RUN apk add --no-cache "zlib>=${ZLIB_VERSION}" libexpat libxml2 yaml-dev
 
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+
 RUN apk add --update --no-cache tzdata && \
   cp /usr/share/zoneinfo/Europe/London /etc/localtime && \
   echo "Europe/London" > /etc/timezone
