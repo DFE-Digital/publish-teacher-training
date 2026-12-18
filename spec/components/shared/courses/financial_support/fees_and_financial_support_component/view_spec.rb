@@ -157,7 +157,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
 
         result = render_inline(described_class.new(course))
 
-        expect(result).to have_css("h3", text: "Total part time course fee")
+        expect(result).to have_css("h3", text: "Fees for part time courses")
         expect(result).to have_link(
           "Contact #{course.provider_name}",
           href: Rails.application.routes.url_helpers.provider_publish_provider_recruitment_cycle_course_path(course.provider_code, course.recruitment_cycle_year, course.course_code),
@@ -170,7 +170,7 @@ describe Shared::Courses::FinancialSupport::FeesAndFinancialSupportComponent::Vi
 
       result = render_inline(described_class.new(course))
 
-      expect(result).to have_no_css("h3", text: "Total part time course fee")
+      expect(result).to have_no_css("h3", text: "Fees for part time courses")
     end
   end
 end
