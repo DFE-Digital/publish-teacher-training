@@ -1,0 +1,46 @@
+en:
+  publish:
+    fees:
+      heading: Updating fees and financial support
+      question: What courses do you want to apply this change to?
+      continue: Continue to view the courses that will be updated
+      select_courses: Select what courses you want to apply this change to
+      no_changes: You have not changed any fees or financial support. Select ‘Only this course’ or go back and make a change.
+      expired: This edit has expired or the course has changed. Check the fees and try again.
+      stale: The courses or changes no longer match your review. Check them again before saving.
+      invalid: We could not update the courses. Check the course details and try again. No changes have been saved.
+      save_failed: We could not update %{course}. Check its details or choose different courses. No changes have been saved.
+      invalid_course: "%{course} – %{error}"
+      fix_errors: Go back and change the fees or choose different courses. No changes have been saved.
+      live: Changes to courses published on Find will go live immediately.
+      review: Check your changes
+      changes: Changes to fees and financial support
+      cleared: This information will be removed
+      unchanged: You have not changed any fees or financial support.
+      courses: Courses that will be updated
+      confirm:
+        one: Update fees and financial support on 1 course
+        other: Update fees and financial support on %{count} courses
+      updated:
+        one: Fees and financial support updated on 1 course
+        other: Fees and financial support updated on %{count} courses
+      fields:
+        fee_uk_eu: Fee for UK citizens
+        fee_international: Fee for non-UK citizens
+        fee_schedule: Fee payment schedule
+        additional_fees: Additional fees or costs
+        financial_support: Financial support
+      scopes:
+        only_this_course: Only this course - %{course}
+        qualification:
+          qts: All QTS fee-paying courses
+          pgce_with_qts: All QTS with PGCE fee-paying courses
+          pgde_with_qts: All QTS with PGDE fee-paying courses
+          undergraduate_degree_with_qts: All Teacher degree apprenticeship (TDA) with QTS fee-paying courses
+          pgce: PGCE only (without QTS) fee-paying courses
+          pgde: PGDE only (without QTS) fee-paying courses
+        study_mode:
+          full_time: All full time fee-paying courses
+          part_time: All part time fee-paying courses
+          full_time_or_part_time: All full time or part time fee-paying courses
+        all: All fee-paying courses

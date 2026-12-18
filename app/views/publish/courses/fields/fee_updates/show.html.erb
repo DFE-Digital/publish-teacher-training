@@ -1,0 +1,38 @@
+<% content_for :page_title, title_with_error_prefix(@heading, @wizard.current_step.errors.any?) %>
+<% content_for :before_content do %>
+  <%= govuk_back_link_to(@wizard.back_link_path) %>
+<% end %>
+
+<%= form_with(model: @wizard.current_step, scope: @wizard.current_step_name, url: @wizard.current_step_path, method: :patch) do |form| %>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <%= form.govuk_error_summary %>
+      <h1 class="govuk-heading-l">
+        <%= render CaptionText.new(text: @course.name_and_code) %>
+        <%= @heading %>
+      </h1>
+
+      <% if @review %>
+        <%= render "changes", review: @review %>
+      <% else %>
+        <%= render "courses", form:, step: @wizard.current_step %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @review %>
+    <%= render Publish::Courses::TableComponent.new(
+          courses: @courses,
+          provider: @provider,
+          course_information_fields: %i[funding qualification study_mode],
+          link_to_courses: false,
+        ) %>
+    <% if @review.errors.empty? && @review.courses.any? %>
+      <%= govuk_warning_text(text: t("publish.fees.live")) if @review.live? %>
+      <%= hidden_field_tag :review_token, @review.token %>
+      <%= form.govuk_submit t("publish.fees.confirm", count: @review.courses.size) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render "cancel" %>

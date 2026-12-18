@@ -1,0 +1,6 @@
+<%= button_to t("cancel"),
+      cancel_fee_update_publish_provider_recruitment_cycle_course_path(
+        @provider.provider_code, @course.recruitment_cycle_year, @course.course_code, state_key: @wizard.state_key
+      ),
+      method: :delete,
+      class: "govuk-link app-button-link govuk-!-font-size-19" %>

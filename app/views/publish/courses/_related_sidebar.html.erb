@@ -4,6 +4,9 @@
     <p class="govuk-body">Fill in this page with content from another course.</p>
     <p class="govuk-body">This will replace any existing content.</p>
     <%= form_for course, url: page_path, data: { qa: "course__copy-content-form" }, method: :get do |form| %>
+      <% local_assigns.fetch(:hidden_fields, {}).each do |name, value| %>
+        <%= hidden_field_tag name, value %>
+      <% end %>
       <div class="govuk-form-group">
         <label class="govuk-label govuk-label--s" for="copy-from">Copy from</label>
         <div data-controller="copy-course-content">

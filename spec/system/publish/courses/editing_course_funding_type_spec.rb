@@ -13,7 +13,7 @@ RSpec.describe "Editing funding type", travel: mid_cycle(2026) do
       when_i_visit_the_fees_and_financial_support_page
       and_i_update_the_fee
       and_i_submit_fees_and_financial_support
-      and_i_confirm_publishing_live_changes
+      and_i_confirm_fees_for_this_course
       then_i_should_see_the_correct_success_message("Fees and financial support updated")
       and_the_course_fee_is_updated
     end
@@ -89,7 +89,7 @@ RSpec.describe "Editing funding type", travel: mid_cycle(2026) do
   end
 
   def and_i_submit_fees_and_financial_support
-    click_on "Update fees and financial support"
+    click_on "Continue to choose which courses to apply this change to"
   end
 
   def and_i_submit_the(form_page)
