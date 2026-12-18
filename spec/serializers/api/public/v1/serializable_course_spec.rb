@@ -187,12 +187,10 @@ RSpec.describe API::Public::V1::SerializableCourse do
         publication_state,
         :with_accrediting_provider,
         application_status:,
-        applications_open_from:,
       )
     end
     let(:publication_state) { :published }
     let(:application_status) { :open }
-    let(:applications_open_from) { 1.day.ago }
 
     it { is_expected.to have_attribute(:open_for_applications).with_value(true) }
 
@@ -202,8 +200,10 @@ RSpec.describe API::Public::V1::SerializableCourse do
       it { is_expected.to have_attribute(:open_for_applications).with_value(false) }
     end
 
-    context "when applications open in the future" do
-      let(:applications_open_from) { 1.day.from_now }
+    context "when the recruitment cycle has not opened applications" do
+      before do
+        allow(course.recruitment_cycle).to receive(:application_start_date).and_return(1.day.from_now)
+      end
 
       it { is_expected.to have_attribute(:open_for_applications).with_value(false) }
     end

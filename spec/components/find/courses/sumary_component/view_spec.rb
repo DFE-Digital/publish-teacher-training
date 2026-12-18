@@ -8,7 +8,7 @@ module Find
       describe View do
         it "renders sub sections" do
           provider = build(:provider).decorate
-          course = create(:course, :fee, :draft_enrichment, applications_open_from: Time.zone.tomorrow, provider:).decorate
+          course = create(:course, :fee, :draft_enrichment, provider:).decorate
           enrichment = course.latest_draft_enrichment
 
           result = render_inline(described_class.new(course, enrichment))

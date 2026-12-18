@@ -32,7 +32,6 @@ module Find
                          has_bursary: false,
                          age_range_in_years: "11_to_18",
                          course_length: "OneYear",
-                         applications_open_from: Time.zone.now,
                          start_date: Time.zone.now,
                          qualification: "pgce",
                          funding: "salaried",
@@ -48,7 +47,6 @@ module Find
                          has_bursary: false,
                          age_range_in_years: "3_to_7",
                          course_length: "OneYear",
-                         applications_open_from: Time.zone.now,
                          start_date: Time.zone.now,
                          qualification: "pgce",
                          funding: "salaried",
@@ -59,7 +57,7 @@ module Find
 
         class FakeCourse
           include ActiveModel::Model
-          attr_accessor(:provider, :accrediting_provider, :course_code, :has_bursary, :age_range_in_years, :course_length, :applications_open_from, :start_date, :qualification, :funding, :subjects, :level, :can_sponsor_student_visa, :fee_uk_eu, :fee_international)
+          attr_accessor(:provider, :accrediting_provider, :course_code, :has_bursary, :age_range_in_years, :course_length, :start_date, :qualification, :funding, :subjects, :level, :can_sponsor_student_visa, :fee_uk_eu, :fee_international)
 
           delegate :provider_name, :provider_code, to: :provider, allow_nil: true
 

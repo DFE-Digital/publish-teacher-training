@@ -227,7 +227,6 @@ describe Courses::CreationService do
     let(:valid_course_params) do
       {
         "age_range_in_years" => "3_to_7",
-        "applications_open_from" => recruitment_cycle.application_start_date,
         "funding" => "fee",
         "is_send" => "1",
         "level" => "primary",
@@ -265,7 +264,6 @@ describe Courses::CreationService do
     let(:valid_course_params) do
       {
         "age_range_in_years" => "12_to_17",
-        "applications_open_from" => recruitment_cycle.application_start_date,
         "funding" => "salary",
         "is_send" => "0",
         "level" => "secondary",
@@ -301,7 +299,6 @@ describe Courses::CreationService do
       let(:valid_course_params) do
         {
           "age_range_in_years" => "12_to_17",
-          "applications_open_from" => recruitment_cycle.application_start_date,
           "funding" => "salary",
           "is_send" => "0",
           "level" => "secondary",
@@ -335,7 +332,6 @@ describe Courses::CreationService do
     let(:further_education_subject) { find_or_create(:further_education_subject) }
     let(:valid_course_params) do
       {
-        "applications_open_from" => recruitment_cycle.application_start_date,
         "is_send" => "1",
         "level" => "further_education",
         "funding" => "fee",
@@ -412,7 +408,6 @@ describe Courses::CreationService do
     let(:valid_course_params) do
       {
         "age_range_in_years" => "3_to_7",
-        "applications_open_from" => recruitment_cycle.application_start_date,
         "funding" => "fee",
         "is_send" => "1",
         "level" => "primary",
@@ -583,7 +578,6 @@ describe Courses::CreationService do
     let(:valid_course_params) do
       {
         "age_range_in_years" => "3_to_7",
-        "applications_open_from" => recruitment_cycle.application_start_date,
         "funding" => "fee",
         "is_send" => "1",
         "level" => "primary",

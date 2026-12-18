@@ -152,14 +152,6 @@ describe UniqueCourseValidator do
       end
     end
 
-    context "Different applications open date" do
-      before do
-        new_course.applications_open_from = existing_course.applications_open_from + 1
-      end
-
-      include_examples "a unique course"
-    end
-
     context "Different course start dates" do
       before do
         new_course.start_date = existing_course.start_date + 1

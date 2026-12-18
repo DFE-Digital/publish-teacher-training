@@ -23,19 +23,6 @@ module FeatureHelpers
       }
     end
 
-    def applications_open_from_params
-      {
-        "course[qualification]" => "qts",
-        "course[funding_type]" => "fee",
-        "course[level]" => "secondary",
-        "course[is_send]" => "0",
-        "course[study_mode][]" => "full_time",
-        "course[age_range_in_years]" => "11_to_16",
-        "course[subjects_ids][]" => "2",
-        "commit" => "Continue",
-      }
-    end
-
     def outcome_params
       {
         "course[is_send]" => "0",
@@ -70,7 +57,6 @@ module FeatureHelpers
       {
         "course[accredited_provider_code]" => provider.courses.first.accrediting_provider.provider_code,
         "course[age_range_in_years]" => "14_to_19",
-        "course[applications_open_from]" => "#{provider.recruitment_cycle_year.to_i - 1}-10-12",
         "course[funding]" => "apprenticeship",
         "course[is_send]" => "0",
         "course[level]" => "secondary",
@@ -91,7 +77,6 @@ module FeatureHelpers
         "course[study_mode][]" => "full_time",
         "course[age_range_in_years]" => "11_to_16",
         "course[subjects_ids][]" => "30",
-        "course[applications_open_from]" => "2021-10-12",
       }
     end
 
