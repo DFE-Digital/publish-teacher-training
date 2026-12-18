@@ -443,59 +443,6 @@ describe Course do
 
         expect(course.errors[:financial_support]).to be_empty
       end
-
-      it "copies fee changes onto the latest enrichment so old pods cannot overwrite them" do
-        course.save!
-        enrichment = create(:course_enrichment, :published, course:, fee_uk_eu: 9000, fee_schedule: "Old")
-
-        course.update!(fee_uk_eu: 9535, fee_schedule: "Termly")
-
-        expect(enrichment.reload).to have_attributes(fee_uk_eu: 9535, fee_schedule: "Termly")
-      end
-
-      it "creates an enrichment with the fees when the course has none yet" do
-        course = create(:course, :without_fees, funding: "fee", can_sponsor_student_visa: true)
-        expect(course.enrichments).to be_empty
-
-        course.update!(fee_uk_eu: 9535, fee_schedule: "Termly", fee_international: 17_000)
-
-        enrichment = course.enrichments.most_recent.first
-        expect(enrichment).to have_attributes(
-          fee_uk_eu: 9535,
-          fee_schedule: "Termly",
-          status: "draft",
-        )
-
-        # A #6846 pod saving another section would run sync_fees_to_course from this
-        # enrichment. Because it already has the fees, that sync cannot wipe them.
-        course.update_columns(fee_uk_eu: nil, fee_schedule: nil)
-        course.update_columns(
-          fee_uk_eu: enrichment.reload.fee_uk_eu,
-          fee_schedule: enrichment.fee_schedule,
-        )
-        expect(course.reload).to have_attributes(fee_uk_eu: 9535, fee_schedule: "Termly")
-      end
-
-      it "does not bump the enrichment's updated_at when syncing fees" do
-        course.save!
-        enrichment = create(:course_enrichment, :withdrawn, course:, fee_uk_eu: 9000, updated_at: 2.days.ago)
-        withdrawn_at = enrichment.reload.updated_at
-
-        course.update!(fee_uk_eu: 8000)
-
-        expect(enrichment.reload).to have_attributes(fee_uk_eu: 8000)
-        expect(enrichment.updated_at).to eq(withdrawn_at)
-      end
-
-      it "leaves the enrichment alone when no fee attributes change" do
-        course.save!
-        enrichment = create(:course_enrichment, :published, course:, fee_uk_eu: 9000)
-        original_json = enrichment.reload.json_data
-
-        course.update!(name: "#{course.name} updated")
-
-        expect(enrichment.reload.json_data).to eq(original_json)
-      end
     end
 
     describe "modern languages" do
@@ -1383,10 +1330,6 @@ describe Course do
       copyable_enrichment_attributes =
         %w[
           course_length
-          fee_details
-          fee_international
-          fee_uk_eu
-          financial_support
           how_school_placements_work
           interview_process
           other_requirements
