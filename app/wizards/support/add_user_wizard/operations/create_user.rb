@@ -25,15 +25,7 @@ class Support::AddUserWizard
     private
 
       def user_attributes
-        store = @wizard.state_store
-
-        {
-          first_name: store.first_name,
-          last_name: store.last_name,
-          email: store.email.to_s.strip.downcase,
-          admin: ActiveModel::Type::Boolean.new.cast(store.admin),
-          state: "new",
-        }
+        @wizard.step(:details).serializable_data.merge("state" => "new")
       end
     end
   end

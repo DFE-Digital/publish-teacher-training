@@ -12,6 +12,11 @@ en:
         available_for_support_users_from_description: Date when courses will become available to support users (in Support and in Publish).
         available_in_publish_from: Available in Publish from
         available_in_publish_from_description: Date when courses will become available to providers in Publish.
+      support/add_user_wizard/steps/details:
+        first_name: First name
+        last_name: Last name
+        email: Email address
+        admin: Admin
       rollover_progress_query:
         providers_summary: Rolled over providers
         courses_summary: Rolled over courses
@@ -33,6 +38,16 @@ en:
           attributes:
             cycle_schedule_name:
               missing_cycle: There is no %{year} recruitment cycle in this environment. Add it in Support or choose another option
+        support/add_user_wizard/steps/details:
+          attributes:
+            first_name:
+              blank: Enter a first name
+            last_name:
+              blank: Enter a last name
+            email:
+              blank: Enter an email address
+              not_department: Enter an email address ending in @education.gov.uk or @digital.education.gov.uk for an admin
+              taken: A user with this email address already exists
         support/banner_form:
           attributes:
             published_at:
