@@ -30,6 +30,15 @@ module Publish
                                 less_than_or_equal_to: 100_000 },
                 if: :fee_based?
 
+      # A browser submits every input, including untouched blank text areas.
+      # Compare typed fees and normalise line endings so only deliberate edits
+      # (including clearing a value) travel to other courses.
+      def changed_fields
+        fields.reject do |field, value|
+          comparable(field, value) == comparable(field, course.public_send(field))
+        end
+      end
+
       def save!
         course.transaction do
           next false unless super
@@ -42,6 +51,10 @@ module Publish
       end
 
     private
+
+      def comparable(field, value)
+        Course.type_for_attribute(field.to_s).cast(value).to_s.gsub("\r\n", "\n")
+      end
 
       def compute_fields
         course.attributes.symbolize_keys.slice(*FIELDS).merge(new_attributes).symbolize_keys

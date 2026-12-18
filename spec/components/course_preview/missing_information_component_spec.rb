@@ -44,5 +44,12 @@ module CoursePreview
       include_examples "course with missing information", :train_with_us, "Enter details about the training provider"
       include_examples "course with missing information", :train_with_disability, "Enter details about training with disabilities and other needs"
     end
+
+    it "does not offer a fee edit from the preview of a withdrawn course" do
+      course = create(:course, :withdrawn)
+      render_inline(described_class.new(course:, information_type: :fees_and_financials, is_preview: true))
+
+      expect(page).to have_no_link("Enter details about fees and financial support")
+    end
   end
 end

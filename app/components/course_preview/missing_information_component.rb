@@ -22,7 +22,9 @@ module CoursePreview
     end
 
     def render?
-      is_preview
+      return false unless is_preview
+
+      information_type != :fees_and_financials || !course.is_withdrawn?
     end
 
     def accrediting_provider_present?(course)

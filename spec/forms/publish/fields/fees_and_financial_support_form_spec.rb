@@ -7,6 +7,18 @@ RSpec.describe Publish::Fields::FeesAndFinancialSupportForm, type: :model do
 
   let(:params) { {} }
 
+  describe "#changed_fields" do
+    let(:course) do
+      build(:course, fee_uk_eu: 9250, fee_international: 14_000, fee_schedule: "One\nTwo", additional_fees: nil)
+    end
+
+    it "distinguishes clearing a field from submitting the same values in browser format" do
+      params.merge!(fee_uk_eu: "9250", fee_international: "", fee_schedule: "One\r\nTwo", additional_fees: "")
+
+      expect(form.changed_fields).to eq(fee_international: "")
+    end
+  end
+
   describe "#save!" do
     let(:course) { create(:course, fee_uk_eu: 9250) }
 

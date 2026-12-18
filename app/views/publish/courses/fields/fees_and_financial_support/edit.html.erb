@@ -20,14 +20,16 @@
             @course.recruitment_cycle_year,
             @course.course_code,
           ),
-          data: { qa: "enrichment-form", module: "form-check-leave" },
+          data: { module: "form-check-leave" },
           method: :patch,
           local: true,
         ) do |f| %>
-      <%= f.hidden_field :goto_preview, value: params[:goto_preview] %>
+      <%= f.hidden_field :goto_preview, value: @goto_preview %>
+      <%= hidden_field_tag :source_token, @wizard.source_token %>
+      <%= hidden_field_tag :state_key, params[:state_key] if params[:state_key].present? %>
 
       <% content_for :before_content do %>
-        <%= govuk_back_link_to(back_link_path(param_form_key: f.object_name.to_sym, params:, provider_code: @provider.provider_code, recruitment_cycle_year: @course.recruitment_cycle_year, course_code: @course.course_code)) %>
+        <%= govuk_back_link_to(@back_path) %>
       <% end %>
 
       <%= f.govuk_error_summary %>
@@ -95,23 +97,21 @@
       <%= f.govuk_submit t(".submit_button") %>
     <% end %>
 
-    <p class="govuk-body">
-      <%= govuk_link_to(
-            t("cancel"),
-            publish_provider_recruitment_cycle_course_path(
-              @provider.provider_code,
-              @provider.recruitment_cycle.year,
-              @course.course_code,
-            ),
-          ) %>
-    </p>
+    <% if params[:state_key].present? %>
+      <%= render "publish/courses/fields/fee_updates/cancel" %>
+    <% else %>
+      <p class="govuk-body">
+        <%= govuk_link_to t("cancel"), @back_path %>
+      </p>
+    <% end %>
   </div>
 
-  <aside class="govuk-grid-column-one-third" data-qa="course__related_sidebar">
+  <aside class="govuk-grid-column-one-third">
     <%= render(
       partial: "publish/courses/related_sidebar",
       locals: {
         course: @course,
+        hidden_fields: { goto_preview: @goto_preview, state_key: params[:state_key] }.compact,
         page_path: fields_fees_and_financial_support_publish_provider_recruitment_cycle_course_path(
           @provider.provider_code,
           @course.recruitment_cycle_year,
