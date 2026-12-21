@@ -12,7 +12,7 @@ module Publish
         @forms = matching_rows(for_update:).filter_map do |course|
           next if course[:content_status] == "withdrawn"
 
-          form = Publish::Fields::FeesAndFinancialSupportForm.new(course, params: changes)
+          form = Publish::Fields::FeesAndFinancialSupportForm.new(course, params: changes, bulk_target: course != wizard.course)
           form if selection.only_this_course? || form.changed_fields.any?
         end
       end

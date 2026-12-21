@@ -6,7 +6,7 @@
 <%= form_with(model: @wizard.current_step, scope: @wizard.current_step_name, url: @wizard.current_step_path, method: :patch) do |form| %>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <%= form.govuk_error_summary %>
+      <%= form.govuk_error_summary link_base_errors_to: :courses %>
       <h1 class="govuk-heading-l">
         <%= render CaptionText.new(text: @course.name_and_code) %>
         <%= @heading %>

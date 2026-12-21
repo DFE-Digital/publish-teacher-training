@@ -7,9 +7,9 @@ RSpec.describe Publish::FeeUpdateWizard, travel: mid_cycle(2027) do
   let(:user) { create(:user, :with_provider, provider:) }
   let(:course) { create(:course, provider:, fee_uk_eu: 9000, qualification: :pgce_with_qts, study_mode: :full_time) }
 
-  def wizard_for(scope, source: course)
+  def wizard_for(scope, source: course, changes: { fee_uk_eu: "9500" })
     wizard = described_class.for(course: source, user:, current_step: :check_answers)
-    wizard.state_store.write(scope:, changes: { fee_uk_eu: "9500" })
+    wizard.state_store.write(scope:, changes:)
     wizard
   end
 
@@ -48,6 +48,55 @@ RSpec.describe Publish::FeeUpdateWizard, travel: mid_cycle(2027) do
   end
 
   describe "review and save" do
+    it "updates support on incomplete drafts without requiring unrelated fees" do
+      uk = create(:course, provider:, fee_uk_eu: nil, enrichments: [build(:course_enrichment, :v1)])
+      visa = create(:course, provider:, can_sponsor_student_visa: true, fee_international: nil)
+      wizard = wizard_for("all", changes: { financial_support: "Bursary" })
+
+      expect(wizard.review.courses).to contain_exactly(course, uk, visa)
+      expect(wizard.review.errors).to be_empty
+      wizard.review_token = wizard.review.token
+      expect(wizard.save_current_step).to be_truthy
+      expect(uk.reload).to have_attributes(financial_support: "Bursary", fee_uk_eu: nil)
+      expect(uk.enrichments.first.version).to eq(2)
+      expect(visa.reload).to have_attributes(financial_support: "Bursary", fee_international: nil)
+      visa.valid?(:publish)
+      expect(visa.errors[:fee_international]).to be_present
+    end
+
+    it "keeps legacy support text and equivalent formatting on other targets" do
+      text = Array.new(60, "Bursary").join(" ")
+      target = create(:course, provider:, fee_uk_eu: 9000, financial_support: text, fee_schedule: "Monthly\n",
+                               enrichments: [build(:course_enrichment, :v1, :published)])
+      wizard = wizard_for("all", changes: { fee_uk_eu: "9500", fee_schedule: "Monthly" })
+
+      expect(wizard.review.errors).to be_empty
+      wizard.review_token = wizard.review.token
+      expect(wizard.save_current_step).to be_truthy
+      expect(target.reload).to have_attributes(fee_uk_eu: 9500, financial_support: text, fee_schedule: "Monthly\n")
+    end
+
+    it "blocks a required fee clear at confirmation even if the review is bypassed" do
+      course.update!(can_sponsor_student_visa: false, fee_international: 12_000)
+      target = create(:course, provider:, can_sponsor_student_visa: true, fee_international: 15_000)
+      wizard = wizard_for("all", changes: { fee_international: "" })
+
+      expect(wizard.review.errors.to_sentence).to include("Enter fee for non-UK citizens")
+      wizard.review_token = wizard.review.token
+      expect(wizard.save_current_step).to be_falsey
+      expect(course.reload.fee_international).to eq(12_000)
+      expect(target.reload.fee_international).to eq(15_000)
+    end
+
+    it "still validates the source in full for single and bulk edits" do
+      course.update!(fee_uk_eu: nil)
+
+      %w[only_this_course all].each do |scope|
+        wizard = wizard_for(scope, changes: { financial_support: "Bursary" })
+        expect(wizard.review.errors.to_sentence).to include("Enter fee for UK citizens")
+      end
+    end
+
     it "only changes eligible courses of this provider in the same cycle" do
       other_cycle = create(:provider, :next_recruitment_cycle, provider_code: provider.provider_code)
       create(:course, provider: other_cycle, fee_uk_eu: 8000)

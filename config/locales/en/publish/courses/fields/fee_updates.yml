@@ -11,7 +11,10 @@ en:
       invalid: We could not update the courses. Check the course details and try again. No changes have been saved.
       save_failed: We could not update %{course}. Check its details or choose different courses. No changes have been saved.
       invalid_course: "%{course} – %{error}"
-      fix_errors: Go back and change the fees or choose different courses. No changes have been saved.
+      invalid_courses: You cannot apply this change to %{count} courses
+      fix_errors: Change the fees or choose different courses. No changes have been saved.
+      change_courses: Change which courses to update
+      change_fees: Change fees and financial support
       live: Changes to courses published on Find will go live immediately.
       review: Check your changes
       changes: Changes to fees and financial support

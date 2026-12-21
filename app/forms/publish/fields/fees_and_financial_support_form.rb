@@ -14,7 +14,7 @@ module Publish
       validates :additional_fees, words_count: { maximum: 50, message: :too_long }
       validates :financial_support, words_count: { maximum: 50, message: :too_long }
 
-      validates :fee_uk_eu, presence: true, if: :fee_based?
+      validates :fee_uk_eu, presence: true, if: -> { fee_based? && fields.key?(:fee_uk_eu) }
       validates :fee_uk_eu,
                 numericality: { allow_blank: true,
                                 only_integer: true,
@@ -22,7 +22,7 @@ module Publish
                                 less_than_or_equal_to: 100_000 },
                 if: :fee_based?
 
-      validates :fee_international, presence: true, if: -> { fee_based? && course.can_sponsor_student_visa? }
+      validates :fee_international, presence: true, if: -> { fee_based? && fields.key?(:fee_international) && course.can_sponsor_student_visa? }
       validates :fee_international,
                 numericality: { allow_blank: true,
                                 only_integer: true,
@@ -30,12 +30,18 @@ module Publish
                                 less_than_or_equal_to: 100_000 },
                 if: :fee_based?
 
-      # A browser submits every input, including untouched blank text areas.
-      # Compare typed fees and normalise line endings so only deliberate edits
-      # (including clearing a value) travel to other courses.
+      def initialize(course, params: {}, bulk_target: false)
+        @bulk_target = bulk_target
+        super(course, params:)
+      end
+
+      # Compare typed fees and ignore whitespace around text. Preserve the
+      # formatting of an actual edit, and turn a deliberate clear into a blank.
       def changed_fields
-        fields.reject do |field, value|
-          comparable(field, value) == comparable(field, course.public_send(field))
+        fields.each_with_object({}) do |(field, value), changes|
+          next if comparable(field, value) == comparable(field, course.public_send(field))
+
+          changes[field] = value.presence || ""
         end
       end
 
@@ -53,11 +59,22 @@ module Publish
     private
 
       def comparable(field, value)
-        Course.type_for_attribute(field.to_s).cast(value).to_s.gsub("\r\n", "\n")
+        return "" if value.blank?
+
+        Course.type_for_attribute(field.to_s).cast(value).to_s.gsub("\r\n", "\n").strip
+      end
+
+      def assign_attributes_to_model
+        course.assign_attributes(changed_fields)
       end
 
       def compute_fields
-        course.attributes.symbolize_keys.slice(*FIELDS).merge(new_attributes).symbolize_keys
+        # Only the source has to answer the whole form. Other courses may
+        # still be drafts or have legacy text with a different word limit.
+        edits = new_attributes.to_h.symbolize_keys.slice(*FIELDS)
+        return edits if @bulk_target
+
+        course.attributes.symbolize_keys.slice(*FIELDS).merge(edits)
       end
     end
   end

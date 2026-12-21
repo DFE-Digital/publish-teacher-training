@@ -14,6 +14,8 @@ RSpec.describe "Publish fee updates", service: :publish, travel: mid_cycle(2027)
       provider.provider_code, provider.recruitment_cycle_year, course.course_code
     )
   end
+  let(:course_path) { publish_provider_recruitment_cycle_course_path(provider.provider_code, provider.recruitment_cycle_year, course.course_code) }
+  let(:preview_path) { preview_publish_provider_recruitment_cycle_course_path(provider.provider_code, provider.recruitment_cycle_year, course.course_code) }
 
   before { login_user(user) }
 
@@ -21,18 +23,22 @@ RSpec.describe "Publish fee updates", service: :publish, travel: mid_cycle(2027)
     response.parsed_body.at_css("input[name='#{name}']")["value"]
   end
 
-  def edit(fee = "9500")
+  def edit(fee = "9500", preview: false)
     get edit_path
-    patch edit_path, params: { source_token: hidden("source_token"), publish_fields_fees_and_financial_support_form: { fee_uk_eu: fee } }
+    patch edit_path, params: {
+      source_token: hidden("source_token"),
+      publish_fields_fees_and_financial_support_form: { fee_uk_eu: fee, goto_preview: preview },
+    }
     @options = response.location
-    @review = @options.sub(%r{/courses\z}, "/check_answers")
   end
 
-  def review(scope = "all")
-    edit
+  def review(scope = "all", preview: false)
+    edit(preview:)
     patch @options, params: { courses: { scope: } }
+    @review = response.location
     follow_redirect!
     @token = hidden("review_token")
+    @cancel = response.parsed_body.at_xpath("//form[button[normalize-space(.)='Cancel']]")["action"]
   end
 
   def confirm
@@ -72,6 +78,7 @@ RSpec.describe "Publish fee updates", service: :publish, travel: mid_cycle(2027)
     edit
     patch @options, params: { courses: { scope: "salary" } }
     expect(response).to have_http_status(:unprocessable_content)
+    @review = @options.sub(%r{/courses\z}, "/check_answers")
     patch @review
     expect(response).to redirect_to(@options)
 
@@ -113,10 +120,65 @@ RSpec.describe "Publish fee updates", service: :publish, travel: mid_cycle(2027)
     confirm
     expect(response).to redirect_to(edit_path)
     login_user(user)
-    delete @options.delete_suffix("/courses")
+    delete @cancel
     confirm
     expect(response).to redirect_to(edit_path)
     expect(course.reload.fee_uk_eu).to eq(9000)
+  end
+
+  it "lets an authorised editor cancel after another edit without losing the preview return" do
+    review(preview: true)
+    wizard = Publish::FeeUpdateWizard.for(course:, user:, state_key: URI(@options).path.split("/")[-2])
+    expect(wizard.state_store.read).to include(scope: "all")
+    course.update!(fee_uk_eu: 9600)
+    delete @cancel
+    expect(response).to redirect_to(preview_path)
+    expect(flash[:warning]).to be_nil
+    expect(wizard.state_store.read).to be_empty
+    expect(course.reload.fee_uk_eu).to eq(9600)
+  end
+
+  it "lets an authorised editor cancel even after expiry" do
+    review(preview: true)
+    travel 25.hours do
+      login_user(user)
+      delete @cancel
+      expect(response).to redirect_to(preview_path)
+      expect(flash[:warning]).to be_nil
+    end
+  end
+
+  it "only clears the cancelling user's own answers" do
+    review
+    login_user(create(:user, :with_provider, provider:))
+    delete @cancel
+    expect(response).to redirect_to(course_path)
+    login_user(user)
+    confirm
+    expect(course.reload.fee_uk_eu).to eq(9500)
+  end
+
+  it "still rejects confirmation after another editor changes the source" do
+    other
+    review
+    course.update!(fee_uk_eu: 9600)
+    confirm
+    expect(response).to redirect_to(edit_path)
+    expect(flash[:warning]).to be_present
+    expect(course.reload.fee_uk_eu).to eq(9600)
+    expect(other.reload.fee_uk_eu).to eq(8000)
+  end
+
+  it "exits a completed preview journey on Back and repeat confirmation without writing twice" do
+    review(preview: true)
+    confirm
+    expect(response).to redirect_to(preview_path)
+    get @options
+    expect(response).to redirect_to(preview_path)
+    expect(flash[:warning]).to be_nil
+    expect { confirm }.not_to(change { course.reload.changed_at })
+    expect(response).to redirect_to(preview_path)
+    expect(flash[:warning]).to be_nil
   end
 
   it "rechecks provider access at confirmation" do
@@ -135,6 +197,7 @@ RSpec.describe "Publish fee updates", service: :publish, travel: mid_cycle(2027)
       login_user(user)
       confirm
       expect(response).to redirect_to(edit_path)
+      expect(flash[:warning]).to be_present
     end
     expect(course.reload.fee_uk_eu).to eq(9000)
   end
@@ -144,13 +207,15 @@ RSpec.describe "Publish fee updates", service: :publish, travel: mid_cycle(2027)
     patch @options, params: { courses: { scope: "all" } }
     expect(response).to have_http_status(:unprocessable_content)
     patch @options, params: { courses: { scope: "only_this_course" } }
+    @review = response.location
     follow_redirect!
     @token = hidden("review_token")
     expect(course.enrichments.first.version).to eq(1)
     confirm
     expect(course.enrichments.reload.first.version).to eq(2)
     expect { confirm }.not_to(change { course.reload.changed_at })
-    expect(response).to redirect_to(edit_path)
+    expect(response).to redirect_to(course_path)
+    expect(flash[:warning]).to be_nil
   end
 
   it "rolls back fees and draft upgrades if another course cannot save" do

@@ -31,9 +31,15 @@ module Publish
       private
 
         def prepare_page
-          @review = @wizard.review if @wizard.final_step?
-          @courses = @review.courses.map(&:decorate) if @review
-          @heading = t(@review ? "publish.fees.review" : "publish.fees.heading")
+          @heading = t(@wizard.final_step? ? "publish.fees.review" : "publish.fees.heading")
+          return unless @wizard.final_step?
+
+          @review = @wizard.review
+          @courses = @review.courses.map(&:decorate)
+          return if @review.errors.empty? || @wizard.current_step.errors.any?
+
+          message = @review.errors.one? ? @review.errors.first : t("publish.fees.invalid_courses", count: @review.errors.size)
+          @wizard.current_step.errors.add(:base, message)
         end
 
         def complete_update

@@ -17,6 +17,19 @@ RSpec.describe Publish::Fields::FeesAndFinancialSupportForm, type: :model do
 
       expect(form.changed_fields).to eq(fee_international: "")
     end
+
+    it "ignores blank and trailing whitespace without flattening lines or losing fee changes" do
+      course.financial_support = "Bursary"
+      params.merge!(fee_uk_eu: "9500", fee_schedule: "One\r\n\r\nTwo", additional_fees: " ", financial_support: "Bursary \r\n")
+
+      expect(form.changed_fields).to eq(fee_uk_eu: "9500", fee_schedule: "One\r\n\r\nTwo")
+    end
+
+    it "treats replacing real content with whitespace as a clear" do
+      params[:fee_schedule] = " \r\n"
+
+      expect(form.changed_fields).to eq(fee_schedule: "")
+    end
   end
 
   describe "#save!" do

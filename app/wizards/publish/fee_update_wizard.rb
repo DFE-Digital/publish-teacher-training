@@ -44,6 +44,8 @@ module Publish
     end
 
     def build_step_path(helpers, step_id, **options)
+      # The return destination still matters after the answers have gone.
+      options[:goto_preview] = true if answers[:goto_preview]
       helpers.fee_update_publish_provider_recruitment_cycle_course_path(
         course.provider_code, course.recruitment_cycle_year, course.course_code, state_key:, step: step_id, **options
       )
