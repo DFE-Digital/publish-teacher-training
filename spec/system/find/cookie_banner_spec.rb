@@ -56,6 +56,19 @@ RSpec.describe "Cookie banner on Find", service: :find do
     and_clarity_is_loaded_with_consent
   end
 
+  # Use a past cycle so the session's expiry is already behind the browser clock.
+  scenario "rejecting via the fallback form keeps my choice across the redirect", :js, travel: mid_cycle(2026) do
+    given_the_cookie_banner_is_switched_on
+    and_the_banner_script_cannot_reach_find
+    when_i_visit_the_find_homepage
+    and_i_reject_analytics_cookies
+    then_i_see_i_have_rejected_analytics_cookies
+    and_clarity_is_not_loaded
+
+    when_i_visit_the_find_homepage
+    then_i_do_not_see_the_cookie_banner
+  end
+
   scenario "rejecting analytics cookies keeps Clarity off" do
     given_the_cookie_banner_is_switched_on
     when_i_visit_the_find_homepage

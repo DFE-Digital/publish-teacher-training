@@ -241,9 +241,9 @@ act. Nothing will remind you.
 default holds the period constant and lets the cycle year float:
 
 ```
-real 2026-09-14   current_year 2026   default 2025-11-30 09:00   cycle 2026
-real 2026-09-28   current_year 2026   default 2025-11-30 09:00   cycle 2026
-real 2026-09-29   current_year 2027   default 2026-11-29 09:00   cycle 2027
+real 2026-09-14   current_year 2026   default 2025-12-07 09:00   cycle 2026
+real 2026-09-28   current_year 2026   default 2025-12-07 09:00   cycle 2026
+real 2026-09-29   current_year 2027   default 2026-12-06 09:00   cycle 2027
 ```
 
 The clock still moves once a year, in a single jump, on the day Find opens for
@@ -389,13 +389,19 @@ with the `no_default_recycle: true` tag.
 ## Traps
 
 **`mid_cycle` is not `today_is_mid_cycle`.** The helper `mid_cycle` is
-`find_opens + 2.months`. The predicate `today_is_mid_cycle` runs from
+`apply_opens + 2.months`. The predicate `today_is_mid_cycle` runs from
 `first_deadline_banner` to `apply_deadline`, which is the end of the cycle, not
 the middle. At the instant `mid_cycle` returns, `today_is_mid_cycle` is false.
 
 What `mid_cycle` actually gives you is the ordinary state: Find open, Apply
 open, no banners, deadline not passed. That is why most specs use it, and it is
 usually the right default. Just do not read the name as naming the predicate.
+
+**The browser keeps its own clock.** Rails calculates cookie expiry from the
+example's time. Capybara sends that time in the HTTP `Date` header so Chromium
+can account for the difference. With Puma's wall-clock date, Chromium can
+discard a fresh session cookie before the next request, losing flash messages
+and the return path after sign-in.
 
 **`travel:` values are evaluated at file load, under the real clock.** A bare
 `travel: mid_cycle` means "mid cycle of whichever year the suite booted in", not
