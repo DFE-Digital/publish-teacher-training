@@ -483,13 +483,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ministryofjustice/frontend@npm:13.0.1":
-  version: 13.0.1
-  resolution: "@ministryofjustice/frontend@npm:13.0.1"
+"@ministryofjustice/frontend@npm:13.1.0":
+  version: 13.1.0
+  resolution: "@ministryofjustice/frontend@npm:13.1.0"
   peerDependencies:
     govuk-frontend: ^6.2.0
     moment: ^2.31.0
-  checksum: 10c0/a98eec531d811d76821d6988573e65f65b0709d8845f77585c1b8677c985c98096f8f7c4d44ef0ec97b40699520ceca8fc58d56dc62d347b509ce99e5efe07ed
+  checksum: 10c0/e62a748f1b5e9ab5960cdccd21c032c99a34c2dfd3e67d259c2939ac4b40df0a2c3058d33c125d40710205a40863b5d07539ae211698601042456d634990521b
   languageName: node
   linkType: hard
 
@@ -5322,7 +5322,7 @@ __metadata:
   dependencies:
     "@govuk-one-login/service-header": "npm:^7.0.1"
     "@hotwired/stimulus": "npm:^3.2.2"
-    "@ministryofjustice/frontend": "npm:13.0.1"
+    "@ministryofjustice/frontend": "npm:13.1.0"
     dfe-autocomplete: "DFE-Digital/dfe-autocomplete#v1.0.0"
     esbuild: "npm:^0.28.2"
     govuk-frontend: "npm:^6.6.0"
