@@ -150,6 +150,22 @@ module Find
       end
     end
 
+    describe ".schedule_courses_by(year)" do
+      it "is the day before Find opens" do
+        expect(described_class.schedule_courses_by(2027)).to eq(Time.zone.local(2026, 9, 28, 9))
+      end
+    end
+
+    describe ".dates_known?(year)" do
+      it "is true for a year in the timetable" do
+        expect(described_class.dates_known?(2027)).to be(true)
+      end
+
+      it "is false for a year not in the timetable" do
+        expect(described_class.dates_known?(1999)).to be(false)
+      end
+    end
+
     describe ".preview_mode?" do
       it "returns true when it is after the Apply deadline but before Find closes" do
         Timecop.travel(Time.zone.local(2021, 9, 21, 19, 0, 0)) do

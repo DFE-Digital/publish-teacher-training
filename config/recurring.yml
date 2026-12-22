@@ -51,6 +51,11 @@ production:
     class: FindAndUseAnAPI::PublishCatalogueJob
     queue: low_priority
     schedule: "0 6 * * * Europe/London"
+  # After Find opens at 09:00, so the cycle open email goes on its first day.
+  send_recruitment_cycle_emails:
+    class: SendRecruitmentCycleEmailsJob
+    queue: low_priority
+    schedule: "0 10 * * * Europe/London"
 
 qa:
   <<: *cleanup
