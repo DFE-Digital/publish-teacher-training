@@ -680,30 +680,6 @@ describe Course do
           expect(error.first).to include("Select a study mode")
         end
 
-        context "Applications open" do
-          it "Empty" do
-            error = errors[:applications_open_from]
-            expect(error).not_to be_empty
-            expect(error.first).to include("Select an applications open date")
-          end
-
-          it "A date outside of the current recruitment cycle" do
-            course.applications_open_from = course.recruitment_cycle.application_start_date - 1
-            course.valid?(:new)
-            error = course.errors.messages[:applications_open_from]
-            expect(error).not_to be_empty
-            expect(error.first).to include("The date when applications open must be between #{recruitment_cycle.application_start_date.to_fs(:govuk_date)} and #{recruitment_cycle.application_end_date.to_fs(:govuk_date)}")
-          end
-
-          it "adds an error when the year only has 2 digits" do
-            course.applications_open_from = "01-01-25"
-            course.valid?(:new)
-            error = course.errors.messages[:applications_open_from]
-            expect(error).not_to be_empty
-            expect(error.first).to include("Year must include 4 numbers")
-          end
-        end
-
         it "Requires at least one school" do
           error = errors[:schools]
           expect(error).not_to be_empty
@@ -716,7 +692,6 @@ describe Course do
         let(:errors) { course.errors.messages }
 
         before do
-          course.applications_open_from = course.recruitment_cycle.application_start_date - 1
           course.valid?(:publish)
         end
 
@@ -724,12 +699,6 @@ describe Course do
           error = errors[:age_range_in_years]
           expect(error).not_to be_empty
           expect(error.first).to include("Select an age range")
-        end
-
-        it "requires a applications_open_from date inside of the current recruitment cycle" do
-          error = course.errors.messages[:applications_open_from]
-          expect(error).not_to be_empty
-          expect(error.first).to include("The date when applications open must be between #{recruitment_cycle.application_start_date.to_fs(:govuk_date)} and #{recruitment_cycle.application_end_date.to_fs(:govuk_date)}")
         end
       end
 
@@ -1586,25 +1555,6 @@ describe Course do
     end
   end
 
-  describe "#applications_open_from" do
-    context "a new course with a given date" do
-      subject { create(:course, applications_open_from:) }
-
-      let(:applications_open_from) { Time.zone.today }
-
-      its(:applications_open_from) { is_expected.to eq applications_open_from }
-    end
-
-    context "a new course within a recruitment cycle" do
-      subject { create(:course, :applications_open_from_not_set, provider:) }
-
-      let(:recruitment_cycle) { build(:recruitment_cycle, :next) }
-      let(:provider)          { build(:provider, recruitment_cycle:) }
-
-      its(:applications_open_from) { is_expected.to eq recruitment_cycle.application_start_date }
-    end
-  end
-
   describe "#is_send=" do
     subject { build(:course) }
 
@@ -1702,12 +1652,7 @@ describe Course do
           expect(course.errors.messages).to eq({})
         end
 
-        it "can assign to applications open from" do
-          expect(course.course_params_assignable({ applications_open_from: "25/08/2019" }, is_admin)).to be(true)
-          expect(course.errors.messages).to eq({})
-        end
-
-        it "can assign to applications open from" do
+        it "can assign to application start date" do
           expect(course.course_params_assignable({ application_start_date: "25/08/2019" }, is_admin)).to be(true)
           expect(course.errors.messages).to eq({})
         end
@@ -1722,12 +1667,7 @@ describe Course do
           expect(course.errors.messages).to eq(is_send: ["cannot be changed after publish"])
         end
 
-        it "cannot assign to applications open from" do
-          expect(course.course_params_assignable({ applications_open_from: "25/08/2019" }, is_admin)).to be(false)
-          expect(course.errors.messages).to eq(applications_open_from: ["cannot be changed after publish"])
-        end
-
-        it "cannot assign to applications open from" do
+        it "cannot assign to application start date" do
           expect(course.course_params_assignable({ application_start_date: "25/08/2019" }, is_admin)).to be(false)
           expect(course.errors.messages).to eq(application_start_date: ["cannot be changed after publish"])
         end

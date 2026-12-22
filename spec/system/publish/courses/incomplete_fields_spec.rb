@@ -54,7 +54,6 @@ RSpec.describe "Incomplete fields on a course", service: :publish do
       provider:,
       enrichments: [build(:course_enrichment, :without_content, :initial_draft)],
       sites: [create(:site)],
-      applications_open_from: recruitment_cycle.application_start_date + 1.day,
       start_date: Date.new(recruitment_cycle.year.to_i, 9, 1),
     )
   end
