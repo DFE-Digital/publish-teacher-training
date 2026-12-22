@@ -3,7 +3,17 @@
 # Use different Capybara ports when running tests in parallel
 Capybara.server_port = 9887 + ENV["TEST_ENV_NUMBER"].to_i if ENV["TEST_ENV_NUMBER"]
 
-Capybara.server = :puma
+# Chromium uses the response Date to adjust cookie expiry for clock skew.
+# Puma uses the real clock, so send the same Timecop clock as Rails instead.
+Capybara.server = lambda do |app, port, host|
+  timed_app = lambda do |env|
+    status, headers, body = app.call(env)
+    headers["date"] ||= Time.current.httpdate
+    [status, headers, body]
+  end
+
+  Capybara.servers[:puma].call(timed_app, port, host)
+end
 
 Capybara.register_driver(:playwright) do |app|
   Capybara::Playwright::Driver.new(
