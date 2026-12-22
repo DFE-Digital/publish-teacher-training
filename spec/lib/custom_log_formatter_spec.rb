@@ -19,14 +19,131 @@ RSpec.describe CustomLogFormatter do
     )
   end
 
-  # rails_semantic_logger's ActiveJob subscriber stores arguments as
-  # JSON.pretty_generate(...), not a Ruby Array.
+  # rails_semantic_logger's Active Job subscriber stores arguments as a JSON string.
   def solid_queue_arguments(*args)
-    JSON.pretty_generate(args)
+    JSON.generate(args)
   end
 
   def parsed_arguments
     JSON.parse(log_hash[:payload][:arguments])
+  end
+
+  describe "structured job logs" do
+    let(:output) { StringIO.new }
+    let(:adapter) { ActiveJob::QueueAdapters::SolidQueueAdapter.new }
+
+    around do |example|
+      SemanticLogger.flush
+      appender = SemanticLogger.add_appender(
+        io: output,
+        level: :info,
+        formatter: described_class.new,
+        filter: described_class.method(:include_log?),
+      )
+      example.run
+    ensure
+      SemanticLogger.remove_appender(appender)
+    end
+
+    def entries
+      SemanticLogger.flush
+      output.string.lines.map { |line| JSON.parse(line, symbolize_names: true) }
+    end
+
+    it "keeps request tags authoritative and filters parameters on ordinary messages" do
+      SemanticLogger.tagged(request_id: "request-1") do
+        Rails.logger.info(message: "Accepted", payload: { request_id: "other", method: "POST", params: { note: "private" } })
+      end
+
+      expect(entries).to include(
+        a_hash_including(message: "Accepted", payload: a_hash_including(request_id: "request-1", params: {})),
+      )
+    end
+
+    it "logs each enqueued provider job with its own identity and keeps the batch context" do
+      allow(RolloverProviderJob).to receive(:queue_adapter).and_return(adapter)
+      summary = DataHub::RolloverProcessSummary.start!
+      summary.initialize_summary!
+      batch = RolloverProvidersBatchJob.new(%w[A01 B02], 123, summary.id)
+
+      SemanticLogger.tagged(request_id: "request-1") { batch.perform_now }
+
+      children = SolidQueue::Job.where(class_name: "RolloverProviderJob").pluck(:active_job_id)
+      expect(children.uniq.size).to eq(2)
+      payloads = entries.pluck(:payload)
+      enqueued = payloads.select { |payload| payload[:event_name] == "enqueue.active_job" }
+      expect(enqueued.pluck(:job_id)).to match_array(children)
+      expect(enqueued).to all(include(job_class: "RolloverProviderJob", request_id: "request-1"))
+      expect(payloads).to include(
+        a_hash_including(
+          event_name: "perform.active_job",
+          job_id: batch.job_id,
+          job_class: "RolloverProvidersBatchJob",
+          request_id: "request-1",
+        ),
+      )
+    end
+
+    context "when Notify rejects a delivery" do
+      let(:recipient) { "private-recipient@example.invalid" }
+      let(:failure) do
+        response = instance_double(Net::HTTPResponse, code: "400", body: "Invalid address #{recipient} private-detail")
+        Notifications::Client::BadRequestError.new(response)
+      end
+
+      before do
+        client = instance_double(Notifications::Client)
+        allow(Notifications::Client).to receive(:new).and_return(client)
+        allow(client).to receive(:send_email).and_raise(failure)
+      end
+
+      it "logs one useful error without the recipient, job arguments or Notify response" do
+        allow(ActionMailer::MailDeliveryJob).to receive(:queue_adapter).and_return(adapter)
+
+        job = CandidateMailer.account_deleted(recipient).deliver_later
+        expect { job.perform_now }.to raise_error(failure)
+
+        records = entries
+        expect(output.string).not_to include(recipient)
+        expect(output.string).not_to include("private-detail")
+        expect(records.pluck(:payload).pluck(:event_name)).to include("enqueue.active_job", "perform_start.active_job")
+        expect(records.select { |record| record[:level] == "error" }).to contain_exactly(
+          a_hash_including(
+            message: "Notifications::Client::BadRequestError (HTTP 400)",
+            exception: a_hash_including(name: failure.class.name, stack_trace: be_present),
+            payload: a_hash_including(job_id: job.job_id, job_class: "ActionMailer::MailDeliveryJob"),
+          ),
+        )
+        expect(failure.message).to include(recipient)
+      end
+
+      it "keeps a direct delivery error without the mail or addresses even with debug details" do
+        allow(ActionMailer::Base.logger).to receive(:debug?).and_return(true)
+
+        expect { CandidateMailer.account_deleted(recipient).deliver_now }.to raise_error(failure)
+
+        errors = entries.select { |record| record[:level] == "error" }
+        expect(errors.sole[:payload]).to include(event_name: "deliver.action_mailer", mailer: "CandidateMailer")
+        expect(errors.sole[:payload]).not_to have_key(:mail)
+        expect(output.string).not_to include(recipient)
+        expect(output.string).not_to include("private-detail")
+      end
+
+      it "redacts a wrapped Notify error and its cause without hiding unrelated errors" do
+        begin
+          raise "Delivery failed: #{failure.message}", cause: failure
+        rescue RuntimeError => e
+          Rails.logger.error("Delivery failed", e)
+        end
+        Rails.logger.error("Another error", RuntimeError.new("normal diagnostic"))
+
+        errors = entries.select { |record| record[:level] == "error" }
+        expect(output.string).not_to include(recipient)
+        expect(output.string).not_to include("private-detail")
+        expect(errors.first.dig(:exception, :cause, :name)).to eq(failure.class.name)
+        expect(errors.last.dig(:exception, :message)).to eq("normal diagnostic")
+      end
+    end
   end
 
   describe "Solid Queue argument redaction" do
