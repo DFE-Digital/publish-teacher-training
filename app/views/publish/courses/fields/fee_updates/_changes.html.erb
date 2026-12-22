@@ -1,0 +1,40 @@
+<% if @wizard.current_step.errors.any? %>
+  <div class="govuk-form-group govuk-form-group--error">
+    <% if review.errors.any? %>
+      <p class="govuk-error-message"><%= t("publish.fees.fix_errors") %></p>
+      <ul class="govuk-list govuk-list--bullet">
+        <% review.errors.each do |error| %>
+          <li><%= error %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <ul class="govuk-list">
+      <li><%= govuk_link_to t("publish.fees.change_courses"), @wizard.back_link_path, id: "check-answers-courses-field" %></li>
+      <li><%= govuk_link_to t("publish.fees.change_fees"), @wizard.exit_path %></li>
+    </ul>
+  </div>
+<% end %>
+
+<h2 class="govuk-heading-m"><%= t("publish.fees.changes") %></h2>
+<% if review.changes.any? %>
+  <%= govuk_summary_list do |summary| %>
+    <% review.changes.each do |field, value| %>
+      <% summary.with_row do |row| %>
+        <% row.with_key(text: t("publish.fees.fields.#{field}")) %>
+        <% row.with_value do %>
+          <% if value.blank? %>
+            <%= t("publish.fees.cleared") %>
+          <% elsif %i[fee_uk_eu fee_international].include?(field) %>
+            <%= number_to_currency(value) %>
+          <% else %>
+            <%= value %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <p class="govuk-body"><%= t("publish.fees.unchanged") %></p>
+<% end %>
+<h2 class="govuk-heading-m"><%= t("publish.fees.courses") %></h2>
+<p class="govuk-body"><%= review.selection.label %></p>
