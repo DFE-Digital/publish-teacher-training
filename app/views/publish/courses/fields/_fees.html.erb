@@ -21,3 +21,14 @@
     </dd>
   </div>
 </dl>
+<% if @course.part_time? || @course.full_time_or_part_time? %>
+  <div class="govuk-inset-text">
+    <h3 class="govuk-heading-s"><%= t(".part_time_course_fee.heading") %></h3>
+    <%= simple_format(t(".part_time_course_fee.fees_may_change"), class: "govuk-body") %>
+    <p class="govuk-body">
+      <% contact_provider = t(".part_time_course_fee.contact_provider", provider_name: @course.provider_name) %>
+      <%= govuk_link_to(contact_provider, "#") %>
+      <%= t(".part_time_course_fee.for_more_information") %>
+    </p>
+  </div>
+<% end %>
