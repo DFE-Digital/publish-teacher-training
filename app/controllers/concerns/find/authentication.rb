@@ -62,6 +62,7 @@ module Find
 
         terminate_session
         user.sessions.destroy_all
+        user.update_columns(last_signed_in_at: Time.current, inactivity_email_sent_at: nil)
 
         user.sessions.create!(session_key: candidate_session, id_token: oauth.credentials.id_token, user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
           Current.session = session

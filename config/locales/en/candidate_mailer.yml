@@ -2,3 +2,5 @@ en:
   candidate_mailer:
     account_deleted:
       subject: Your Find teacher training courses account has been deleted
+    inactivity_warning:
+      subject: Log in to keep your Find teacher training account
