@@ -38,6 +38,14 @@ RSpec.describe CourseWizard::Operations::UpdateCourse, type: :wizard do
 
       expect(enrichment.reload).to have_attributes(fee_uk_eu: nil, financial_support: nil)
     end
+
+    it "clears the course's fees" do
+      course.update!(fee_uk_eu: 9_000, fee_international: 14_000, financial_support: "Bursaries")
+
+      update(:funding_type, { funding_type: "salary", can_sponsor_skilled_worker_visa: false })
+
+      expect(course.reload).to have_attributes(fee_uk_eu: nil, fee_international: nil, financial_support: nil)
+    end
   end
 
   # No funding or visa change brings a question outside the edit onto the

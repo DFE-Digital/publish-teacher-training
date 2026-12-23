@@ -34,7 +34,10 @@ class CourseWizard
         rules = ::Courses::FundingAndVisaRules.new(course)
         rules.reset_opposite_visa
         rules.clear_deadline_unless_sponsoring
-        enrichment = rules.reset_enrichment if funding_changed
+        if funding_changed
+          rules.reset_fees
+          enrichment = rules.reset_enrichment
+        end
 
         save(enrichment)
       end
