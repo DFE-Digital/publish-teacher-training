@@ -193,7 +193,7 @@ group :development, :test do
   gem "rspec-wait"
 
   # Test framework
-  gem "rspec-rails", "8.1.0"
+  gem "rspec-rails", "8.1.2"
 
   gem "capybara-playwright-driver"
 
@@ -228,7 +228,7 @@ group :test do
   gem "simplecov", "< 1.4", require: false
 
   # Page objects
-  gem "site_prism", "~> 6.0"
+  gem "site_prism", "~> 6.1"
 
   # Make diffs of Ruby objects much more readable
   gem "super_diff"
