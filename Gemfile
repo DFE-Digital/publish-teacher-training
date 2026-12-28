@@ -134,7 +134,7 @@ gem "dfe-analytics", github: "DFE-Digital/dfe-analytics", tag: "v1.16.4"
 gem "dfe-autocomplete", github: "DFE-Digital/dfe-autocomplete", tag: "v1.0.0"
 
 # For running data migrations
-gem "data_migrate", "11.3.1"
+gem "data_migrate", "11.5.0"
 
 # For configuring domains and assets
 gem "rack-cors"
