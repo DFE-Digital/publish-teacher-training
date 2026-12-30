@@ -1,5 +1,22 @@
 <% if course.fee_uk_eu.present? && !course.fee_international.present? %>
-  <p class="govuk-body"><%= t(".course_fees", cycle_range: course.cycle_range, fee: number_to_currency(course.fee_uk_eu)) %></p>
+<table class="govuk-table app-table--vertical-align-middle">
+    <caption class="govuk-table__caption govuk-!-font-weight-regular govuk-!-margin-bottom-4">The course fees
+      for <%= course.cycle_range %> are as follows:
+    </caption>
+    <thead class="govuk-table__head">
+    <tr class="govuk-visually-hidden govuk-table__row">
+      <th class="govuk-table__header">Student type</th>
+      <th class="govuk-table__header">Fees to pay</th>
+    </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <th class="govuk-table__header"><%= t(".uk_citizens") %></th>
+
+      <td class="govuk-table__cell"><%= number_to_currency(course.fee_uk_eu) %></td>
+    </tr>
+    </tbody>
+  </table>
 <% else %>
   <%= render CoursePreview::MissingInformationComponent.new(course:, information_type: :fees_and_financials, is_preview: preview?(params)) %>
 <% end %>
@@ -17,12 +34,12 @@
     </thead>
     <tbody class="govuk-table__body">
     <tr class="govuk-table__row">
-      <td class="govuk-table__cell"><%= t(".uk_citizens") %></td>
+      <th class="govuk-table__header"><%= t(".uk_citizens") %></th>
 
       <td class="govuk-table__cell"><%= number_to_currency(course.fee_uk_eu) %></td>
     </tr>
     <tr class="govuk-table__row">
-      <td class="govuk-table__cell"><%= t(".non_uk_citizens") %></td>
+      <th class="govuk-table__header"><%= t(".non_uk_citizens") %></th>
       <td class="govuk-table__cell"><%= number_to_currency(course.fee_international) %></td>
     </tr>
     </tbody>
@@ -30,17 +47,19 @@
 <% end %>
 
 <% if course.part_time? || course.full_time_or_part_time? %>
-  <h3 class="govuk-heading-s"><%= t(".part_time_course_fee.heading") %></h3>
-  <p class="govuk-body"><%= t(".part_time_course_fee.fees_may_change") %></p>
-  <p class="govuk-body">
-    <% contact_provider = t(".part_time_course_fee.contact_provider", provider_name: course.provider_name) %>
-    <% if preview?(params) %>
-      <%= govuk_link_to(contact_provider, provider_publish_provider_recruitment_cycle_course_path(course.provider_code, course.recruitment_cycle_year, course.course_code)) %>
-    <% else %>
-      <%= tracked_link_to(contact_provider, url: find_provider_path(course.provider_code, course.course_code), utm_content: "part_time_course_fee_contact_provider") %>
-    <% end %>
-    <%= t(".part_time_course_fee.for_more_information") %>
-  </p>
+  <div class="govuk-inset-text">
+    <h3 class="govuk-heading-s"><%= t(".part_time_course_fee.heading") %></h3>
+    <%= simple_format(t(".part_time_course_fee.fees_may_change"), class: "govuk-body") %>
+    <p class="govuk-body">
+      <% contact_provider = t(".part_time_course_fee.contact_provider", provider_name: course.provider_name) %>
+      <% if preview?(params) %>
+        <%= govuk_link_to(contact_provider, provider_publish_provider_recruitment_cycle_course_path(course.provider_code, course.recruitment_cycle_year, course.course_code)) %>
+      <% else %>
+        <%= tracked_link_to(contact_provider, url: find_provider_path(course.provider_code, course.course_code), utm_content: "part_time_course_fee_contact_provider") %>
+      <% end %>
+      <%= t(".part_time_course_fee.for_more_information") %>
+    </p>
+  </div>
 <% end %>
 
 <% if course.fee_schedule.present? %>

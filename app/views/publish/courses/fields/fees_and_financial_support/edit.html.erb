@@ -62,6 +62,13 @@
 
         <%= f.govuk_text_area(:fee_schedule,
             label: { text: t(".fee_schedule"), size: "s" },
+            hint: {
+              text: safe_join([
+                t(".fee_schedule_hint"),
+                govuk_link_to(t(".fee_schedule_hint_link"), "https://www.gov.uk/government/publications/initial-teacher-training-criteria"),
+              ], " "),
+              size: "s",
+            },
             value: @copied_fields_values&.dig("fee_schedule"),
             rows: 5,
             max_words: 50,
