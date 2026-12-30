@@ -22,6 +22,7 @@ sandbox:
   <<: *default
   RAILS_ENV: sandbox
   RACK_ENV: sandbox
+  DATABASE_CONNECTION_POOL_SIZE: 8
 
 production:
   <<: *default
