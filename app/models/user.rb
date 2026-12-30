@@ -69,10 +69,7 @@ class User < ApplicationRecord
   validates :last_name, presence: true
   validates :email, presence: true, format: { with: /\A.*@.*\z/, message: "must contain @" }, uniqueness: true
 
-  validates :email, if: :admin?, format: {
-    with: /\A.*@(digital\.){0,1}education\.gov\.uk\z/,
-    message: "must be an @[digital.]education.gov.uk domain",
-  }
+  validates :email, if: :admin?, department_email: { message: "must be an @[digital.]education.gov.uk domain" }
 
   audited
   has_associated_audits

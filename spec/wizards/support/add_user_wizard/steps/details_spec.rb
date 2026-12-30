@@ -42,7 +42,7 @@ RSpec.describe Support::AddUserWizard::Steps::Details do
       wizard_step.email = "not-an-email"
 
       expect(wizard_step).not_to be_valid
-      expect(wizard_step.errors[:email]).to include("must contain @")
+      expect(wizard_step.errors[:email]).to include("Enter an email address in the correct format, like name@example.com")
     end
 
     it "is not valid when the email is already used" do
@@ -76,7 +76,7 @@ RSpec.describe Support::AddUserWizard::Steps::Details do
       wizard_step.admin = true
 
       expect(wizard_step).not_to be_valid
-      expect(wizard_step.errors[:email]).to include("must be an @[digital.]education.gov.uk domain")
+      expect(wizard_step.errors[:email]).to include("Enter an email address ending in @education.gov.uk or @digital.education.gov.uk for an admin")
     end
   end
 

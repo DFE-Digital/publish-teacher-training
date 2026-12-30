@@ -11,9 +11,14 @@ class Support::AddUserWizard
       attribute :email, :string
       attribute :admin, :boolean, default: false
 
-      validate :user_is_valid
-
       before_validation :normalise_email
+
+      validates :first_name, presence: true
+      validates :last_name, presence: true
+      validates :email, presence: true
+      validates :email, email_address: true, allow_blank: true
+      validates :email, department_email: true, if: :admin, allow_blank: true
+      validate :email_taken
 
       def self.permitted_params
         %i[first_name last_name email admin]
@@ -25,11 +30,10 @@ class Support::AddUserWizard
         self.email = email.to_s.strip.downcase
       end
 
-      def user_is_valid
-        user = User.new(first_name:, last_name:, email:, admin:)
-        return if user.valid?
+      def email_taken
+        return if email.blank?
 
-        errors.merge!(user.errors)
+        errors.add(:email, :taken) if User.exists?(email:)
       end
     end
   end
