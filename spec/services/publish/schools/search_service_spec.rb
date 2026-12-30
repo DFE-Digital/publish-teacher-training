@@ -24,6 +24,37 @@ module Publish
           expect(described_class.call(query: school.postcode).schools).to match([school])
         end
 
+        context "when a town contains an apostrophe" do
+          let!(:school) { create(:gias_school, name: "Birch Academy", town: "O'Connellside") }
+
+          it "finds the town by its full name" do
+            expect(described_class.call(query: school.town).schools).to eq([school])
+          end
+
+          it "matches a straight apostrophe when the town has a curly one" do
+            other = create(:gias_school, town: "O’Connellside")
+
+            expect(described_class.call(query: "O'Connellside").schools).to contain_exactly(school, other)
+          end
+
+          it "matches a curly apostrophe and keeps school name matches" do
+            other = create(:gias_school, name: "Acorn OConnell Academy", town: "Leeds")
+            create(:gias_school, :closed, town: "O’Connellside")
+            create(:gias_school, name: "Oxford College", town: "Connellside")
+
+            expect(described_class.call(query: "o’conn").schools).to eq([other, school])
+          end
+
+          it "counts a school matching both name and town once, before applying the limit" do
+            academy = create(:gias_school, name: "King's Lynn Academy", town: "King’s Lynn")
+            create(:gias_school, name: "West School", town: "King’s Lynn")
+            results = described_class.call(query: "King's Ly", limit: 1).schools
+
+            expect(results).to eq([academy])
+            expect(results.unscope(:limit).count).to eq(2)
+          end
+        end
+
         context "database has open and closed schools" do
           let(:open_school) { create(:gias_school) }
           let(:proposed_to_close_school) { create(:gias_school, status_code: :proposed_to_close) }
