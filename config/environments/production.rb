@@ -55,7 +55,7 @@ Rails.application.configure do
       io: $stdout,
       level: config.log_level,
       formatter: CustomLogFormatter.new,
-      filter: proc { |log| log.name != "DfE::Analytics::SendEvents" },
+      filter: CustomLogFormatter.method(:include_log?),
     )
   end
 

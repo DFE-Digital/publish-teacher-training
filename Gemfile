@@ -80,7 +80,7 @@ gem "discard"
 gem "govuk_notify_rails"
 
 # Semantic Logger makes logs pretty
-gem "rails_semantic_logger", "~> 5.4.0"
+gem "rails_semantic_logger", "~> 6.0.0"
 
 # Render nice markdown
 gem "redcarpet"

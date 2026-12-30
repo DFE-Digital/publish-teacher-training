@@ -3,16 +3,25 @@
 class CustomLogFormatter < SemanticLogger::Formatters::Json
   REDACTED = "[REDACTED]"
 
+  def self.include_log?(log)
+    return false if log.name == "DfE::Analytics::SendEvents"
+    return true unless log.payload.is_a?(Hash) && log.payload[:event_name] == "deliver.action_mailer"
+    return true unless log.exception.is_a?(Notifications::Client::RequestError)
+
+    # MailDeliveryJob reports the same Notify failure with the job ID and queue.
+    log.named_tags[:job_class] != "ActionMailer::MailDeliveryJob"
+  end
+
   def call(log, logger)
     super
 
     format_job_data
     format_exception
     format_backtrace
+    remove_mail_details
+    format_payload_with_named_tags
     remove_post_params
     redact_solid_queue_arguments
-
-    format_payload_with_named_tags
 
     hash.to_json
   end
@@ -24,9 +33,11 @@ private
   end
 
   def format_payload_with_named_tags
-    hash[:payload] ||= {}
-    hash[:payload].merge!(log.named_tags)
-    log.named_tags.clear
+    # A child enqueue has its own job ID and class, while the tags describe the parent.
+    hash[:payload] = (hash[:payload] || {}).merge(log.named_tags) do |key, value, tag|
+      key.in?(%i[job_id job_class]) ? value : tag
+    end
+    hash.delete(:named_tags)
   end
 
   def format_job_data
@@ -38,7 +49,24 @@ private
     exception_message = hash.dig(:exception, :message)
     return if exception_message.nil?
 
-    hash[:message] = "Exception occured: #{exception_message}"
+    if (error = notify_error)
+      # Notify's response can contain the recipient, and a wrapper can repeat it.
+      redact_exception_chain(hash[:exception])
+      hash[:message] = "#{error.class} (HTTP #{error.code})"
+    else
+      hash[:message] = "Exception occured: #{exception_message}"
+    end
+  end
+
+  def notify_error
+    log.each_exception { |error, _depth| return error if error.is_a?(Notifications::Client::RequestError) }
+    nil
+  end
+
+  def redact_exception_chain(exception)
+    exception[:message] = REDACTED
+    exception.delete(:details)
+    redact_exception_chain(exception[:cause]) if exception[:cause]
   end
 
   def format_backtrace
@@ -49,6 +77,13 @@ private
 
     hash[:backtrace] = hash[:message]
     hash[:message] = "Exception occured: #{message_lines.first}"
+  end
+
+  def remove_mail_details
+    return unless hash.dig(:payload, :event_name) == "deliver.action_mailer"
+
+    # Debug logging adds the encoded message and addresses to the delivery event.
+    hash[:payload] = hash[:payload].slice(:event_name, :mailer, :message_id, :perform_deliveries, :date)
   end
 
   def remove_post_params
@@ -77,8 +112,7 @@ private
     end
   end
 
-  # rails_semantic_logger stores Active Job args as JSON.pretty_generate(...),
-  # not a Ruby Array.
+  # rails_semantic_logger stores Active Job arguments as a JSON string.
   def filter_json_job_arguments(value)
     filtered = filter_job_arguments(JSON.parse(value))
     JSON.pretty_generate(filtered)
