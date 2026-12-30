@@ -8,5 +8,6 @@
 Rails.application.config.filter_parameters += %i[
   passw email secret token _key key_digest crypt salt certificate otp ssn password email first_name last_name
 ]
+Rails.application.config.filter_parameters += %i[fee_schedule additional_fees financial_support]
 
 Rails.application.config.filter_parameters << ->(_key, value) { APIKeySecret.mask(value) }

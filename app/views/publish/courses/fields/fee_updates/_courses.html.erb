@@ -1,0 +1,11 @@
+<%= form.govuk_radio_buttons_fieldset :scope, legend: { text: t("publish.fees.question"), size: "m", tag: "h2" } do %>
+  <%= form.govuk_radio_button :scope, "only_this_course",
+        label: { text: step.label("only_this_course") },
+        hint: { text: step.hint, class: "govuk-!-font-size-16" },
+        link_errors: true %>
+  <%= form.govuk_radio_divider %>
+  <% step.bulk_options.each do |option| %>
+    <%= form.govuk_radio_button :scope, option, label: { text: step.label(option) } %>
+  <% end %>
+<% end %>
+<%= form.govuk_submit t("publish.fees.continue") %>

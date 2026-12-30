@@ -201,8 +201,8 @@ RSpec.describe "Publishing courses", travel: mid_cycle(2026) do
     fill_in "When are the fees due? Is there a payment schedule? (optional)", with: "some new when are the fees due content"
     fill_in "Are there any additional fees or costs? (optional)", with: "some new additional fees or costs content"
     fill_in "Does your organisation offer any financial support? (optional)", with: "some new financial support content"
-    click_on "Update fees and financial support"
-    and_i_confirm_publishing_live_changes
+    click_on "Continue to choose which courses to apply this change to"
+    and_i_confirm_fees_for_this_course
   end
 
   def then_i_see_the_changes_are_now_live_message

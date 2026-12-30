@@ -38,7 +38,7 @@ private
 
   def when_i_submit_with_too_much_data
     fill_in "When are the fees due? Is there a payment schedule? (optional)", with: "a " * 51
-    click_on "Update fees and financial support"
+    click_on "Continue to choose which courses to apply this change to"
   end
 
   def then_i_can_still_copy_content_from_another_course

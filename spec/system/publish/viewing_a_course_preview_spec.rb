@@ -88,6 +88,7 @@ RSpec.describe "Course show", travel: mid_cycle(2025) do
       and_i_click_link_or_button("Back")
       and_i_click_link_or_button("Enter details about fees and financial support")
       and_i_submit_a_valid_course_fees
+      and_i_confirm_fees_for_this_course
       and_i_see_the_the_course_fee
       then_i_should_be_back_on_the_preview_page
     end
@@ -414,7 +415,7 @@ private
   def and_i_submit_a_valid_course_fees
     fill_in "Fee for UK citizens", with: "100"
 
-    click_link_or_button "Update fees and financial support"
+    click_link_or_button "Continue to choose which courses to apply this change to"
   end
 
   def provider

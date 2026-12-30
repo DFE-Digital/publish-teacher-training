@@ -142,6 +142,13 @@ namespace :publish, as: :publish, defaults: { host: URI.parse(Settings.publish_u
 
         get "/fields/fees-and-financial-support", on: :member, to: "courses/fields/fees_and_financial_support#edit"
         patch "/fields/fees-and-financial-support", on: :member, to: "courses/fields/fees_and_financial_support#update"
+        member do
+          scope "/fees/bulk-update/:state_key", controller: "courses/fields/fee_updates" do
+            get "/:step", action: :show, as: :fee_update, constraints: { step: /courses|check_answers/ }
+            patch "/:step", action: :update, constraints: { step: /courses|check_answers/ }
+            delete "/", action: :destroy, as: :cancel_fee_update
+          end
+        end
 
         get "/fields/interview-process", on: :member, to: "courses/fields/interview_process#edit"
         patch "/fields/interview-process", on: :member, to: "courses/fields/interview_process#update"

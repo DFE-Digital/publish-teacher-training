@@ -50,6 +50,7 @@ RSpec.describe "Updating fees and financial support", service: :publish do
         additional_fees: "Fee additions content",
         financial_support: "Support of financial content",
       )
+      and_i_confirm_fees_for_this_course
 
       then_i_am_redirected_to_the_course_details_page
       and_i_see_a_success_message
@@ -131,7 +132,7 @@ RSpec.describe "Updating fees and financial support", service: :publish do
     fill_in "Are there any additional fees or costs? (optional)", with: additional_fees
     fill_in "Does your organisation offer any financial support? (optional)", with: financial_support
 
-    click_link_or_button "Update fees and financial support"
+    click_link_or_button "Continue to choose which courses to apply this change to"
   end
 
   def given_there_is_a_draft_course

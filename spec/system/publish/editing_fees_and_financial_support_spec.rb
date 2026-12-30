@@ -11,7 +11,7 @@ RSpec.describe "Editing fees and financial support section" do
 
     when_i_enter_information_into_the_fees_and_financial_support_field
     and_i_submit_the_form
-    and_i_confirm_publishing_live_changes
+    and_i_confirm_fees_for_this_course
     then_fees_and_financial_support_data_has_changed
 
     when_i_visit_the_fees_and_financial_support_edit_page
@@ -31,6 +31,7 @@ RSpec.describe "Editing fees and financial support section" do
     when_i_visit_the_fees_and_financial_support_edit_page
     fill_in "Fee for UK citizens", with: "9251"
     and_i_submit_the_form
+    and_i_confirm_fees_for_this_course
     expect(page).to have_content("Fees and financial support updated")
     expect(course.reload.fee_uk_eu).to eq(9251)
 
@@ -75,7 +76,7 @@ private
   end
 
   def and_i_submit_the_form
-    click_on "Update fees and financial support"
+    click_on "Continue to choose which courses to apply this change to"
   end
 
   def then_i_see_the_new_fees_and_financial_support_information
