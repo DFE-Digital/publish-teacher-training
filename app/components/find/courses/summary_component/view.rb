@@ -12,7 +12,6 @@ module Find
         delegate :accrediting_provider,
                  :provider,
                  :age_range_in_years,
-                 :applications_open_from,
                  :find_outcome,
                  :start_date,
                  :secondary_course?,
@@ -67,10 +66,6 @@ module Find
           else
             "Visas cannot be sponsored"
           end
-        end
-
-        def show_apply_from_row?
-          course.applications_open_from&.future?
         end
 
       private

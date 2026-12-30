@@ -759,8 +759,6 @@ en:
               select_a_specialism: "Select at least one specialism"
             study_mode:
               blank: "^Select a study mode"
-            applications_open_from:
-              blank: "Select an applications open date"
             accrediting_provider:
               blank: "Select an accredited provider"
               partnership_missing: "Training provider must have an accredited provider partnership"

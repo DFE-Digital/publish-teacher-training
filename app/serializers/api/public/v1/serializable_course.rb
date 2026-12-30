@@ -139,8 +139,7 @@ module API
         %i[open_for_applications has_vacancies running].each do |attribute_name|
           attribute attribute_name do
             @object.is_published? &&
-              @object.applications_open_from.present? &&
-              @object.applications_open_from <= Time.zone.now &&
+              applications_have_opened? &&
               @object.application_status_open?
           end
         end
@@ -188,6 +187,11 @@ module API
         # Not memoized because JSONAPI::Serializable::Resource freezes instances after initialize
         def course_incentive
           CourseIncentive.new(@object)
+        end
+
+        def applications_have_opened?
+          opens_on = @object.recruitment_cycle&.application_start_date
+          opens_on.present? && opens_on <= Time.zone.now
         end
 
         fee_attribute :additional_fees

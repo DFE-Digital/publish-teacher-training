@@ -106,7 +106,6 @@ class Course < ApplicationRecord
   enum :science, ENTRY_REQUIREMENT_OPTIONS, suffix: :for_science
 
   after_validation :remove_unnecessary_enrichments_validation_message
-  before_save :set_applications_open_from
 
   before_save :update_program_type!, if: :will_save_change_to_funding?
   after_update :refresh_last_published_at!, if: :bump_last_published_at_on_live_edit?
@@ -432,7 +431,6 @@ class Course < ApplicationRecord
   validate :validate_enrichment
   validate :validate_qualification, on: %i[update new]
   validate :validate_start_date, on: :update, if: -> { provider.present? && start_date.present? }
-  validate :validate_applications_open_from, on: %i[publish update new], if: -> { provider.present? }
   validate :validate_modern_languages
   validate :validate_has_languages, if: :has_the_modern_languages_secondary_subject_type?
   validate :validate_subject_count
@@ -991,7 +989,7 @@ private
   end
 
   def assignable_after_publish(course_params, is_admin)
-    params_keys = [*(:is_send unless is_admin), :applications_open_from, :application_start_date]
+    params_keys = [*(:is_send unless is_admin), :application_start_date]
     relevant_params = course_params.slice(*params_keys)
 
     return true if relevant_params.empty? || !is_published?
@@ -1085,29 +1083,12 @@ private
     end
   end
 
-  def set_applications_open_from
-    self.applications_open_from ||= recruitment_cycle.application_start_date
-  end
-
   def update_program_type!
     ::Courses::AssignProgramTypeService.new.execute(funding, self)
   end
 
   def validate_start_date
     errors.add :start_date, "#{start_date.strftime('%B %Y')} is not in the #{recruitment_cycle.year} cycle" unless start_date_options.include?(written_month_year(start_date))
-  end
-
-  def validate_applications_open_from
-    if applications_open_from.blank? || applications_open_from.is_a?(Struct)
-      errors.add(:applications_open_from, :blank)
-    elsif applications_open_from.year.to_s.length != 4
-      errors.add(:applications_open_from, "Year must include 4 numbers")
-    elsif valid_date_range.exclude?(applications_open_from)
-      errors.add(
-        :applications_open_from,
-        "The date when applications open must be between #{recruitment_cycle.application_start_date.to_fs(:govuk_date)} and #{recruitment_cycle.application_end_date.to_fs(:govuk_date)}",
-      )
-    end
   end
 
   def validate_modern_languages
@@ -1229,10 +1210,6 @@ private
     else
       errors.add(:visa_sponsorship_application_deadline_at, :not_a_date)
     end
-  end
-
-  def valid_date_range
-    recruitment_cycle.application_start_date..recruitment_cycle.application_end_date
   end
 
   def services

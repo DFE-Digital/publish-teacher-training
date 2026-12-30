@@ -166,7 +166,6 @@ Rails/FindEach:
 # Include: app/controllers/**/*.rb, app/mailers/**/*.rb
 Rails/LexicallyScopedActionFilter:
   Exclude:
-    - 'app/controllers/publish/courses/applications_open_controller.rb'
     - 'app/controllers/publish/courses/modern_languages_controller.rb'
 
 # Offense count: 6
