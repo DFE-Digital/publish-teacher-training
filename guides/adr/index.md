@@ -23,3 +23,4 @@
 * [21. Find location course search](0021-find-location-course-search.md)
 * [22. Solid Queue on the primary database and Redis independence](0022-solid-queue-and-redis-independence.md)
 * [23. Complete the Sidekiq and Redis retirement](0023-complete-sidekiq-and-redis-retirement.md)
+* [24. Course publication state and CourseEnrichment](0024-store-course-publication-state-and-search-fields-on-course.md)
