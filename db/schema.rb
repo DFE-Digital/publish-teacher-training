@@ -590,6 +590,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_111257) do
     t.date "available_for_support_users_from"
   end
 
+  create_table "recruitment_cycle_email", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "recruitment_cycle_id", null: false
+    t.string "kind", null: false
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recruitment_cycle_id", "kind", "user_id"], name: "index_recruitment_cycle_email_on_cycle_kind_and_user", unique: true
+    t.index ["user_id"], name: "index_recruitment_cycle_email_on_user_id"
+  end
+
   create_table "saved_course", force: :cascade do |t|
     t.bigint "candidate_id", null: false
     t.bigint "course_id", null: false
@@ -918,6 +929,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_111257) do
   add_foreign_key "provider_ucas_preference", "provider", name: "fk_provider_ucas_preference__provider"
   add_foreign_key "providers_onboarding_form_request", "provider"
   add_foreign_key "providers_onboarding_form_request", "user", column: "support_agent_id", name: "FK_onboarding_request_user_support_agent_id"
+  add_foreign_key "recruitment_cycle_email", "recruitment_cycle"
+  add_foreign_key "recruitment_cycle_email", "user", on_delete: :cascade
   add_foreign_key "saved_course", "candidate"
   add_foreign_key "saved_course", "course"
   add_foreign_key "site", "provider", name: "FK_site_provider_provider_id", on_delete: :cascade

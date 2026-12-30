@@ -1,0 +1,9 @@
+en:
+  users:
+    recruitment_cycle_mailer:
+      rollover:
+        subject: "Action required by %{schedule_by}: check and schedule your teacher training courses in Publish"
+      publish_reminder:
+        subject: "Schedule your courses by %{schedule_by}"
+      cycle_open:
+        subject: "The %{cycle_year_range} recruitment cycle is now open: publish your courses"

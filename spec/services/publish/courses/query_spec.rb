@@ -695,6 +695,19 @@ RSpec.describe Publish::Courses::Query do
     end
   end
 
+  describe ".with_content_status" do
+    it "returns the courses in the scope with one of the statuses" do
+      provider = create(:provider)
+      draft = create(:course, :draft_enrichment, provider:)
+      rolled_over = create(:course, :rolled_over_enrichment, provider:)
+      create(:course, :published, provider:)
+      create(:course, :withdrawn, provider:)
+
+      expect(described_class.with_content_status(Course.where(provider:), %w[draft rolled_over]))
+        .to contain_exactly(draft, rolled_over)
+    end
+  end
+
   describe "content_status column matches the canonical Ruby" do
     let(:provider) { create(:provider, :accredited_provider) }
 
