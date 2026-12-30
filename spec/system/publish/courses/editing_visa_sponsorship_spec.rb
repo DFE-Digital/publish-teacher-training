@@ -3,6 +3,16 @@
 require "rails_helper"
 
 RSpec.describe "Editing visa sponsorship" do
+  # The visa pages this covers, which the course edit wizard replaces when
+  # course_edit_wizard is on (further education courses still use them)
+  around do |example|
+    previous = Settings.features.course_edit_wizard
+    Settings.features.course_edit_wizard = false
+    example.run
+  ensure
+    Settings.features.course_edit_wizard = previous
+  end
+
   context "fee paying course" do
     scenario "i can update the student visa" do
       and_i_am_authenticated_as_a_lead_school_provider_user
