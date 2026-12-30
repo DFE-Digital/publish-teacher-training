@@ -94,6 +94,16 @@ module Find
             expect { request_callback }.to change { candidate.sessions.reload.count }.by(1)
           end
 
+          it "records the sign-in and clears a pending inactivity warning" do
+            candidate.update!(last_signed_in_at: 3.years.ago, inactivity_email_sent_at: 1.week.ago)
+
+            freeze_time do
+              request_callback
+
+              expect(candidate.reload).to have_attributes(last_signed_in_at: Time.current, inactivity_email_sent_at: nil)
+            end
+          end
+
           it "does not create a new candidate" do
             candidate
             expect { request_callback }.not_to change(Candidate, :count)

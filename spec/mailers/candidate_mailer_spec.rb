@@ -19,4 +19,22 @@ describe CandidateMailer do
       )
     end
   end
+
+  describe "#inactivity_warning" do
+    let(:candidate) { build(:candidate, email_address: "inactive@example.com") }
+    let(:mail) { described_class.inactivity_warning(candidate) }
+
+    it "asks the candidate to sign in to keep their account" do
+      expect(mail.govuk_notify_template).to eq(Settings.govuk_notify.candidate_inactivity_warning_template_id)
+      expect(mail.to).to eq(["inactive@example.com"])
+      expect(mail.govuk_notify_personalisation).to include(
+        subject: "Log in to keep your Find teacher training account",
+        body: include(
+          "You have not logged in to your Find teacher training courses account for 3 years.",
+          "[Sign in to keep your account](http://find.localhost/candidate/account)",
+          "If you do not log in within 4 weeks, we will automatically delete your account.",
+        ),
+      )
+    end
+  end
 end

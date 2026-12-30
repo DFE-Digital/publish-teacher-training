@@ -53,6 +53,7 @@ RSpec.describe "Solid Queue recurring configuration" do
       "cleanup_recent_searches",
       "cleanup_school_bulk_update_drafts",
       "send_weekly_email_alerts",
+      "candidate_inactivity",
       "publish_fauapi_catalogue",
     )
 
@@ -86,6 +87,11 @@ RSpec.describe "Solid Queue recurring configuration" do
       "queue" => "low_priority",
       "schedule" => "0 3 * * 5 Europe/London",
     )
+    expect(production_tasks["candidate_inactivity"]).to include(
+      "class" => "CandidateInactivityJob",
+      "queue" => "low_priority",
+      "schedule" => "0 4 * * * Europe/London",
+    )
     expect(production_tasks["publish_fauapi_catalogue"]).to include(
       "class" => "FindAndUseAnAPI::PublishCatalogueJob",
       "queue" => "low_priority",
@@ -100,7 +106,9 @@ RSpec.describe "Solid Queue recurring configuration" do
       "save_statistic",
       "cleanup_recent_searches",
       "cleanup_school_bulk_update_drafts",
+      "candidate_inactivity",
     )
+    expect(qa_tasks["candidate_inactivity"]).to eq(application_job_tasks("production")["candidate_inactivity"])
     expect(qa_tasks["save_statistic"]["queue"]).to eq("low_priority")
     expect(qa_tasks["cleanup_recent_searches"]["queue"]).to eq("low_priority")
     expect(qa_tasks["cleanup_school_bulk_update_drafts"]["queue"]).to eq("low_priority")

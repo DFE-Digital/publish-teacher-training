@@ -87,6 +87,8 @@ erDiagram
 	Candidate {
 		string email_address
 		integer id PK
+		datetime inactivity_email_sent_at
+		datetime last_signed_in_at
 	}
 	"Candidate::EmailAlert" {
 		integer candidate_id FK

@@ -15,6 +15,7 @@ class FeatureFlags
       [:api_key_authentication, "Validate public API Authorization headers and record API key use", "Find and Publish team"],
       [:find_analytics_consent, "Show the cookie banner on Find and only load Clarity after analytics consent", "Find and Publish team"],
       [:dfe_sign_in_subject_lookup, "Find Publish and Support users by DfE Sign-in issuer and subject instead of email. While off, sign-in stays by email and logs who would be refused", "Find and Publish team"],
+      [:candidate_inactivity_deletion, "Email candidates inactive for 3 years and delete them 4 weeks later", "Find and Publish team"],
     ]
   end
 end

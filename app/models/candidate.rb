@@ -12,6 +12,16 @@ class Candidate < ApplicationRecord
   has_many :recent_searches, class_name: "::RecentSearch", foreign_key: :find_candidate_id, inverse_of: :find_candidate, dependent: :destroy
   has_many :email_alerts, class_name: "Candidate::EmailAlert", dependent: :destroy
 
+  INACTIVITY_PERIOD = 3.years
+  INACTIVITY_GRACE_PERIOD = 4.weeks
+
+  scope :due_inactivity_warning, lambda {
+    cutoff = INACTIVITY_PERIOD.ago
+    where(inactivity_email_sent_at: nil)
+      .merge(where(last_signed_in_at: ..cutoff).or(where(last_signed_in_at: nil, created_at: ..cutoff)))
+  }
+  scope :due_inactivity_deletion, -> { where(inactivity_email_sent_at: ..INACTIVITY_GRACE_PERIOD.ago) }
+
   def self.lock_for_sign_in(id)
     lock("FOR NO KEY UPDATE").find_by(id:)
   end

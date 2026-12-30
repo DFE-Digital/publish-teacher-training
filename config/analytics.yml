@@ -25,6 +25,8 @@ shared:
     - created_at
     - updated_at
     - email_address
+    - last_signed_in_at
+    - inactivity_email_sent_at
   saved_course:
     - id
     - candidate_id
