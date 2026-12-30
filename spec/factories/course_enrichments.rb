@@ -30,19 +30,6 @@ FactoryBot.define do
         "Academic Year",
       ].sample
     end
-    fee_uk_eu         { Faker::Number.within(range: 0..100_000).to_i }
-    fee_international { Faker::Number.within(range: 0..100_000).to_i }
-    financial_support do
-      [
-        "Please get in contact with the school for any further details.",
-        "The course is Non-Salaried only.",
-        "Find out more about the financial support available within our [financial information section](http://localhost:5000/about/financial_support)",
-        "Bursaries and scholarships are available to trainees",
-        "You may be eligible for a government bursary if you are applying to teach one of our secondary subjects",
-        "DfE bursaries are available for select trainees",
-        "You can find information about tuition fee loans and other financial help on the Gov.uk website - (https://www.gov.uk/student-finance)",
-      ].sample
-    end
     interview_process { Faker::Lorem.sentence }
     required_qualifications { Faker::Educator.degree }
     # Technically, salary_details should align with whether the course is
@@ -67,8 +54,6 @@ FactoryBot.define do
     placement_school_activities { Faker::Lorem.sentence }
     support_and_mentorship { Faker::Lorem.sentence }
     assessment_methods { Faker::Lorem.sentence }
-    fee_schedule { Faker::Lorem.sentence }
-    additional_fees { Faker::Lorem.sentence }
     theoretical_training_activities { Faker::Lorem.sentence }
     interview_location { "both" }
 
@@ -76,14 +61,6 @@ FactoryBot.define do
       version { 1 }
       how_school_placements_work { Faker::Lorem.sentence }
       about_course { Faker::Lorem.sentence }
-      fee_details do
-        [
-          "This apprenticeship programme is funded via the apprentice levy from eligible schools.",
-          "You will not have to pay these fees upfront. Eligible UK and EU students can apply for a tuition fee loan to cover the cost of tuition fees from the government.",
-          "Student grants are available to eligible applicants.",
-          "Fees are made payable to the University.",
-        ].sample
-      end
     end
 
     trait :rolled_over do
@@ -110,8 +87,6 @@ FactoryBot.define do
     end
 
     trait :without_content do
-      fee_uk_eu { nil }
-      fee_international { nil }
       required_qualifications { nil }
       how_school_placements_work { nil }
       salary_details { nil }
@@ -125,8 +100,6 @@ FactoryBot.define do
       placement_school_activities { nil }
       support_and_mentorship { nil }
       assessment_methods { nil }
-      fee_schedule { nil }
-      additional_fees { nil }
       theoretical_training_activities { nil }
       interview_location { nil }
     end

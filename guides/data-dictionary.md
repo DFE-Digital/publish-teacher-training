@@ -59,7 +59,7 @@ Soft-deleted via `Discard::Model` using `discarded_at`. Audited via the `audited
 
 Stores the editorial content for a course. Each enrichment record belongs to a `Course` and has a `status` enum: `draft`, `published`, `rolled_over`, or `withdrawn`.
 
-Most content fields are stored in the `json_data` JSONB column and accessed via `jsonb_accessor`. Fields include `about_course`, `fee_details`, `fee_uk_eu`, `fee_international`, `salary_details`, `how_school_placements_work`, and `interview_process`.
+Most content fields are stored in the `json_data` JSONB column and accessed via `jsonb_accessor`. Fields include `about_course`, `course_length`, `salary_details`, `how_school_placements_work`, and `interview_process`. Fees live on `Course` (`fee_uk_eu`, `fee_international`, `fee_schedule`, `additional_fees`, `financial_support` and legacy `fee_details`), so a fee edit goes live without a draft enrichment.
 
 A course can have multiple enrichment records. The most recent published record is the live version shown on Find. Tracks which user created and last updated each enrichment.
 

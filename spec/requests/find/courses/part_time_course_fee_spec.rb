@@ -11,7 +11,8 @@ describe "Part-time course fee notice on Find", service: :find do
       :open,
       study_mode: :part_time,
       funding: "fee",
-      enrichments: [build(:course_enrichment, :published, fee_uk_eu: 9_000)],
+      fee_uk_eu: 9_000,
+      enrichments: [build(:course_enrichment, :published)],
     )
 
     get find_course_path(course.provider_code, course.course_code)
